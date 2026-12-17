@@ -22,21 +22,21 @@
 <style>
 @font-face{font-family:'Overpass';font-style:normal;font-weight:400 800;font-display:swap;src:url(fonts/overpass-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
 @font-face{font-family:'Overpass';font-style:normal;font-weight:400 800;font-display:swap;src:url(fonts/overpass-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
-:root{color-scheme:light;--bg:#eef1f3;--panel:#ffffff;--ink:#1f2933;--mute:#6b7280;--line:#e2e4e6;--hov:#f3f4f5;--acc:#d14000;--acc-v:#fc4c02;--acc-d:#ab3301;--acc-l:#fd9a6a;--acc-xl:#ffeee6;--brown:var(--acc);--hike:var(--acc);--ice:var(--ink);--rock:var(--mute);--ok:var(--acc)}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0d1c24;--panel:#13252f;--ink:#e8eef0;--mute:#9fb2ba;--line:#25404d;--hov:#1a3240}}
-:root[data-theme=dark]{color-scheme:dark;--bg:#0d1c24;--panel:#13252f;--ink:#e8eef0;--mute:#9fb2ba;--line:#25404d;--hov:#1a3240}
+:root{color-scheme:light;--bg:#eef1f3;--panel:#ffffff;--ink:#1f2933;--mute:#6b7280;--line:#e2e4e6;--hov:#f3f4f5;--acc:#d14000;--acc-v:#fc4c02;--acc-d:#ab3301;--acc-l:#fd9a6a;--acc-xl:#ffeee6;--brown:var(--acc);--hike:var(--acc);--ice:var(--ink);--rock:var(--mute);--ok:var(--acc);--acc-t:var(--acc)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0d1c24;--panel:#13252f;--ink:#e8eef0;--mute:#9fb2ba;--line:#25404d;--hov:#1a3240;--acc-t:#fd9a6a;--acc-xl:#3b2318}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0d1c24;--panel:#13252f;--ink:#e8eef0;--mute:#9fb2ba;--line:#25404d;--hov:#1a3240;--acc-t:#fd9a6a;--acc-xl:#3b2318}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Overpass,system-ui,sans-serif;overflow:hidden}
 button{font:inherit;color:inherit}
-a{color:var(--hike)}
+a{color:var(--acc-t)}
 button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--hike);outline-offset:2px}
 /* barre du haut */
 #top{position:fixed;top:0;left:0;right:0;height:56px;display:flex;align-items:center;gap:14px;padding:0 16px;background:var(--panel);border-bottom:1px solid var(--line);z-index:20}
 #top .logo{font-weight:800;font-size:19px;letter-spacing:-.01em;cursor:pointer;border:0;background:none;padding:6px 0;white-space:nowrap}
 #top .logo span{color:var(--brown)}
 #crumbs{display:flex;gap:6px;align-items:center;font-size:14px;color:var(--mute);overflow:hidden;white-space:nowrap}
-#crumbs button{border:0;background:none;color:var(--hike);font-weight:600;cursor:pointer;padding:6px 2px}
+#crumbs button{border:0;background:none;color:var(--acc-t);font-weight:600;cursor:pointer;padding:6px 2px}
 #top .sp{flex:1}
 #top nav{display:flex;gap:4px}
 #top nav button{white-space:nowrap;border:0;background:none;padding:8px 12px;border-radius:6px;cursor:pointer;font-weight:600;font-size:15px;min-height:40px}
@@ -79,7 +79,7 @@ h1.t{font-weight:800;font-size:clamp(24px,2.4vw,30px);line-height:1.08;margin:0 
 h2.s{font-size:15px;font-weight:800;margin:18px 0 6px}
 p{margin:0 0 10px}
 .sub{color:var(--mute);font-size:14px}
-.back{border:0;background:none;color:var(--hike);font-weight:800;cursor:pointer;padding:4px 0;min-height:36px;font-size:15px}
+.back{border:0;background:none;color:var(--acc-t);font-weight:800;cursor:pointer;padding:4px 0;min-height:36px;font-size:15px}
 .row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:9px 6px;border:0;border-bottom:1px solid var(--line);cursor:pointer;border-radius:4px;width:100%;text-align:left;background:none}
 .row:hover,.row.on{background:var(--hov)}
 .row .n{font-weight:600}.row .a{font-weight:800;text-align:right}
@@ -406,6 +406,7 @@ body.mob.map #attr{display:block;bottom:auto;top:calc(60px + env(safe-area-inset
 .legal .toc a{border:1px solid var(--line);border-radius:20px;padding:6px 12px;text-decoration:none;color:var(--ink);font-weight:600;font-size:14px}
 .lglink{border:0;background:none;color:var(--mute);text-decoration:underline;cursor:pointer;font-size:13px;padding:4px 0}
 @media(prefers-reduced-motion:reduce){.card,#panel,#ptog{transition:none}}
+.rtx{margin:2px 0 8px 38px;font-size:13px}.rtx a{color:var(--acc-d,inherit)}
 </style>
 </head>
 <body>
@@ -415,7 +416,7 @@ body.mob.map #attr{display:block;bottom:auto;top:calc(60px + env(safe-area-inset
  <div class="sp"></div>
  <nav><button data-go="">Carte</button><button data-go="pres">Près de moi</button><button data-go="accueil">Catégories</button><button data-go="liste">Sommets</button><button data-go="rando">Randonnées</button><button data-go="carnet">Mon carnet</button><button data-go="amis">Amis</button><button data-go="legal">Légal</button></nav>
  <div id="gs"><input id="gsi" type="search" placeholder="Chercher (sommet, sentier)…" aria-label="Chercher un sommet ou un sentier" autocomplete="off"><div id="gsr" role="listbox"></div></div>
- <button id="theme" title="Thème clair / sombre" aria-label="Changer de thème">◐</button>
+ <button id="theme" title="Thème clair / sombre" aria-label="Thème Auto : changer de thème">◐</button>
  <button id="acct" data-go="compte" aria-label="Mon compte" title="Se connecter"></button>
 </header>
 <main id="page"><div class="in" id="pin"></div></main>
@@ -434,11 +435,11 @@ body.mob.map #attr{display:block;bottom:auto;top:calc(60px + env(safe-area-inset
  <div class="foot in"><button class="lglink" data-go="legal">Mentions légales, conditions d'utilisation et confidentialité</button> · <button class="lglink" data-go="contact">Nous joindre</button><br>Relief : AWS Terrain Tiles (SRTM, USGS NED, CDEM). Images satellite : Copernicus Sentinel-2 (ESA), étés 2022 à 2024. Sentiers : © contributeurs OpenStreetMap (ODbL), via Overture Maps. Voies d'escalade : OpenBeta. Temps de route approximatifs depuis Québec.</div>
 </main>
 
-<div id="stage"></div>
-<div id="labels"></div>
+<div id="stage" role="region" aria-label="Carte en relief 3D"></div>
+<div id="labels" role="region" aria-label="Étiquettes de la carte"></div>
 <aside id="panel"><div id="grab" aria-hidden="true"></div><div id="ph"></div><div id="pb"></div></aside>
 <button id="ptog" aria-label="Masquer le panneau" title="Masquer / afficher le panneau">‹</button>
-<div id="ctrl">
+<div id="ctrl" role="region" aria-label="Réglages de la carte">
  <div class="crow"><div><label for="ex">Relief <span id="exv">×1</span></label>
  <input id="ex" type="range" min="0.3" max="4" step="0.1" value="1"></div>
  <button id="comp" title="Boussole : cliquer pour orienter au nord" aria-label="Orienter au nord"><svg viewBox="0 0 44 44"><g id="cneedle"><path d="M22 6 L27 22 L17 22Z" fill="var(--acc)"/><path d="M22 38 L27 22 L17 22Z" fill="currentColor" opacity=".5"/><text x="22" y="5.5" font-size="7" text-anchor="middle" font-weight="800" fill="currentColor">N</text></g></svg></button></div>
@@ -452,8 +453,8 @@ body.mob.map #attr{display:block;bottom:auto;top:calc(60px + env(safe-area-inset
 </div>
 <div id="ann" role="status" hidden><span></span><button aria-label="Fermer l'annonce">✕</button></div>
 <div id="readout"></div>
-<div id="zoomb" role="group" aria-label="Zoom et position"><button id="zIn" aria-label="Zoomer" title="Zoomer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d='M12 5v14M5 12h14'/></svg></button><button id="zOut" aria-label="Dézoomer" title="Dézoomer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d='M5 12h14'/></svg></button><button id="zLive" aria-label="Suivre ma position en direct" title="Ma position en direct" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d='M12 2v3M12 19v3M2 12h3M19 12h3'/><circle cx='12' cy='12' r='6.5'/><circle cx='12' cy='12' r='2.2' fill='currentColor'/></svg></button></div><div id="live" hidden role="status" aria-live="polite"><div class="lv-main"></div><div class="lv-acts"></div><button class="lv-x" aria-label="Arrêter le suivi">✕</button></div>
-<div id="attr">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a><span class="src"> · Overture · OpenBeta · Copernicus · <a href="https://s2maps.eu" target="_blank" rel="noopener">Sentinel-2 cloudless par EOX</a> · AWS Terrain Tiles</span> · <a href="#legal">Mentions légales</a> · <a href="#contact">Nous joindre</a></div>
+<div id="zoomb" role="region" aria-label="Zoom et position"><button id="zIn" aria-label="Zoomer" title="Zoomer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d='M12 5v14M5 12h14'/></svg></button><button id="zOut" aria-label="Dézoomer" title="Dézoomer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d='M5 12h14'/></svg></button><button id="zLive" aria-label="Suivre ma position en direct" title="Ma position en direct" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d='M12 2v3M12 19v3M2 12h3M19 12h3'/><circle cx='12' cy='12' r='6.5'/><circle cx='12' cy='12' r='2.2' fill='currentColor'/></svg></button></div><div id="live" hidden role="status" aria-live="polite"><div class="lv-main"></div><div class="lv-acts"></div><button class="lv-x" aria-label="Arrêter le suivi">✕</button></div>
+<div id="attr" role="region" aria-label="Sources des données de la carte">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a><span class="src"> · Overture · OpenBeta · Copernicus · <a href="https://s2maps.eu" target="_blank" rel="noopener">Sentinel-2 cloudless par EOX</a> · AWS Terrain Tiles</span> · <a href="#legal">Mentions légales</a> · <a href="#contact">Nous joindre</a></div>
 <div id="wel" role="dialog" aria-modal="true" aria-labelledby="welh" hidden><div class="box"><div class="bd">
  <button class="wx" id="welx" aria-label="Fermer">✕</button>
  <div class="wlogo"><svg viewBox="0 0 24 24"><path d="m3 19 6.5-11 3.5 5.5 2-3 6 8.5Z"/></svg></div>
@@ -521,13 +522,13 @@ const M=[
 {id:'jefferson',n:'Mont Jefferson',alt:1741,st:'NH',t:'≈ 4 h 45',near:1,d:"Sommet rocheux des Presidentials, entre Adams et Washington. Le Caps Ridge Trail en est l'accès le plus court."},
 {id:'monroe',n:'Mont Monroe',alt:1637,st:'NH',t:'≈ 4 h 45',near:1,d:"Juste au sud-ouest du mont Washington, au-dessus du refuge Lakes of the Clouds."},
 {id:'madison',n:'Mont Madison',alt:1636,st:'NH',t:'≈ 4 h 45',near:1,d:"Sommet le plus au nord des Presidentials, une pyramide d'éboulis au-dessus du refuge Madison Spring."},
-{id:'lafayette',n:'Mont Lafayette',alt:1600,st:'NH',t:'≈ 4 h 30',near:1,d:"La crête Franconia, au-dessus de la limite des arbres, est l'une des boucles de randonnée les plus spectaculaires de l'Est."},
+{id:'lafayette',n:'Mont Lafayette',alt:1600,st:'NH',t:'≈ 4 h 30',near:1,d:"La crête Franconia, au-dessus de la limite des arbres, est une boucle de randonnée réputée, très exposée aux intempéries."},
 {id:'lincoln',n:'Mont Lincoln',alt:1555,st:'NH',t:'≈ 4 h 30',near:1,d:"Sur la crête Franconia, entre Lafayette et Little Haystack. La falaise de Cannon est juste en face."},
-{id:'cannon',n:'Mont Cannon',alt:1240,st:'NH',t:'≈ 4 h 30',near:1,d:"La falaise de Cannon domine Franconia Notch : la plus grande paroi de l'Est, avec le Black Dike, voie de glace historique."},
+{id:'cannon',n:'Mont Cannon',alt:1240,st:'NH',t:'≈ 4 h 30',near:1,d:"La falaise de Cannon domine Franconia Notch : l'une des grandes parois rocheuses du nord-est, avec le Black Dike, voie de glace historique."},
 {id:'mansfield',n:'Mont Mansfield',alt:1339,st:'VT',t:'≈ 4 h 30',near:1,d:"Point culminant du Vermont, dont la crête ressemble à un visage couché. Smugglers' Notch est le grand terrain de glace du Vermont.",
  cl:[['Smugglers\' Notch — Elephant\'s Head Gully','WI3',58,2.5,200],['Smugglers\' Notch — Grand Central','WI3–4',48,2.2,150]]},
-{id:'jay',n:'Jay Peak',alt:1177,st:'VT',t:'≈ 3 h 45',near:1,d:"Sommet isolé tout près de la frontière, réputé pour recevoir le plus de neige de l'Est. Le Long Trail passe au sommet."},
-{id:'pisgah',n:'Mont Pisgah (lac Willoughby)',alt:838,st:'VT',t:'≈ 3 h 45',near:1,d:"Les falaises de Pisgah plongent dans le lac Willoughby : de longues lignes de glace raides, parmi les plus sérieuses de l'Est.",
+{id:'jay',n:'Jay Peak',alt:1177,st:'VT',t:'≈ 3 h 45',near:1,d:"Sommet isolé tout près de la frontière, réputé pour ses abondantes chutes de neige. Le Long Trail passe au sommet."},
+{id:'pisgah',n:'Mont Pisgah (lac Willoughby)',alt:838,st:'VT',t:'≈ 3 h 45',near:1,d:"Les falaises de Pisgah plongent dans le lac Willoughby : de longues lignes de glace raides, réputées très exigeantes.",
  cl:[['Twenty Below Zero Gully','WI4',300,1.5,170],['The Promenade','WI4',310,1.7,180],['Called on Account of Rain','WI5',318,1.85,170],['Mindbender','WI5',324,1.95,160],['Last Gasp','WI5',330,2.05,150]]},
 {id:'katahdin',n:'Mont Katahdin',alt:1606,st:'ME',t:'≈ 5 h 30',near:1,d:"Terminus nord du sentier des Appalaches. L'arête Knife Edge et les bassins glaciaires offrent un terrain alpin hivernal (permis du parc Baxter requis).",cl:[['Cilley-Barber','Alpin NEI 3–4 · ≈ 600 m',70,1.0,500]]},
 {id:'sugarloaf',n:'Sugarloaf',alt:1291,st:'ME',t:'≈ 3 h 45',near:1,d:"Station de ski avec les seules pistes desservies au-dessus de la limite des arbres dans l'Est. Le sentier des Appalaches passe juste au sud."},
@@ -545,8 +546,8 @@ const M=[
 {id:'massif',n:'Le Massif',alt:806,st:'QC',t:'≈ 1 h 10',near:1,grp:'quebec',d:"Plus grand dénivelé skiable à l'est des Rocheuses canadiennes. Le Sentier des Caps traverse le secteur."},
 {id:'raoul',n:'Mont Raoul-Blanchard',alt:1181,st:'QC',t:'≈ 1 h 15',near:1,grp:'quebec',d:"Point culminant de la région de Québec. Aucun sentier nommé n'y est cartographié dans OpenStreetMap pour l'instant."},
 {id:'cygnes',n:'Mont du Lac des Cygnes',alt:980,st:'QC',t:'≈ 1 h 45',near:1,grp:'quebec',d:"Sommet dénudé à la végétation de toundra, avec vue sur l'astroblème de Charlevoix."},
-{id:'acropole',n:'Hautes-Gorges (Acropole des Draveurs)',alt:null,lab:'point culminant du secteur (modèle)',st:'QC',t:'≈ 2 h',near:1,grp:'quebec',d:"Parois parmi les plus hautes de l'est du Canada. En hiver : La Pomme d'Or (≈ 360 m) au mont de l'Équerre, Le Triolet, Passion Tropicale."},
-{id:'montmorency',n:'Chute Montmorency',alt:83,lab:'hauteur de chute',st:'QC',t:'≈ 15 min',near:1,grp:'quebec',d:"Pas une montagne, mais le terrain de glace le plus proche de Québec : la chute (83 m) gèle et forme le « pain de sucre ». Escalade avec guide sur place."},
+{id:'acropole',n:'Hautes-Gorges (Acropole des Draveurs)',alt:null,lab:'point culminant du secteur (modèle)',st:'QC',t:'≈ 2 h',near:1,grp:'quebec',d:"Hautes parois rocheuses. En hiver : La Pomme d'Or (≈ 360 m) au mont de l'Équerre, Le Triolet, Passion Tropicale."},
+{id:'montmorency',n:'Chute Montmorency',alt:83,lab:'hauteur de chute',st:'QC',t:'≈ 15 min',near:1,grp:'quebec',d:"Pas une montagne, mais un terrain de glace tout près de Québec : la chute (83 m) gèle et forme le « pain de sucre ». Escalade avec guide sur place."},
 {id:'valin',n:'Pic Dubuc (Monts-Valin)',alt:984,st:'QC',t:'≈ 3 h',near:1,grp:'estqc',d:"Parc national des Monts-Valin, célèbre pour ses « fantômes » : des arbres couverts de neige et de givre."},
 {id:'jcartier',n:'Mont Jacques-Cartier',alt:1268,st:'QC',t:'≈ 6 h',near:0,grp:'estqc',d:"Plus haut sommet du sud du Québec, au-dessus de la limite des arbres, habitat du caribou de la Gaspésie (accès limité selon la saison)."},
 {id:'albert',n:'Mont Albert',alt:1151,st:'QC',t:'≈ 5 h 45',near:0,grp:'estqc',d:"Vaste plateau de serpentine aux paysages de toundra, au cœur du parc national de la Gaspésie."},
@@ -585,7 +586,7 @@ const M=[
 {id:'clingmans',n:'Clingmans Dome',alt:2025,st:'TN',t:'≈ 16 h',d:"Plus haut point des Great Smoky Mountains et du Tennessee, avec une tour d'observation. Le sentier des Appalaches y passe."},
 {id:'craig',n:'Mont Craig',alt:2018,st:'NC',t:'≈ 15 h',d:"Deuxième plus haut sommet de l'Est, voisin du mont Mitchell sur le Black Mountain Crest Trail."},
 {id:'guyot',n:'Mont Guyot',alt:2018,st:'TN',t:'≈ 16 h',d:"Sommet sauvage des Smokies, sans sentier jusqu'à la cime. Le sentier des Appalaches passe sur son flanc."},
-{id:'leconte',n:'Mont LeConte',alt:2010,st:'TN',t:'≈ 16 h',d:"Sommet emblématique des Smokies, avec le refuge LeConte Lodge. L'Alum Cave Trail est l'accès le plus populaire."},
+{id:'leconte',n:'Mont LeConte',alt:2010,st:'TN',t:'≈ 16 h',d:"Sommet emblématique des Smokies, avec le refuge LeConte Lodge. L'Alum Cave Trail est un accès très populaire."},
 {id:'richland',n:'Richland Balsam',alt:1955,st:'NC',t:'≈ 16 h',d:"Sommet couvert d'épinettes et de sapins Fraser, au bord de la Blue Ridge Parkway."},
 {id:'roan',n:'Roan High Knob',alt:1916,st:'NC/TN',t:'≈ 15 h',d:"Les Roan Highlands : prairies d'altitude (balds) et rhododendrons, traversées par le sentier des Appalaches."},
 {id:'waterrock',n:'Waterrock Knob',alt:1878,st:'NC',t:'≈ 16 h',d:"Sommet accessible depuis la Blue Ridge Parkway, avec un belvédère sur les Smokies."},
@@ -620,8 +621,8 @@ const M=[
 {id:'king',n:"Mont King (parc de la Gatineau)",alt:345,st:'QC',t:"≈ 5 h",near:1,grp:'ouest',small:1,d:"Escarpement d'Eardley dans le parc de la Gatineau, avec vue sur la vallée de l'Outaouais."},
 {id:'dominant',n:"Mont Dominant (Aiguebelle)",alt:570,st:'QC',t:"≈ 8 h",grp:'ouest',small:1,d:"Parc national d'Aiguebelle, en Abitibi : collines, failles et passerelle suspendue au-dessus du lac La Haie."},
 {id:'moosilauke',n:"Mont Moosilauke",alt:1468,st:'NH',t:"≈ 4 h 30",near:1,d:"Grand sommet alpin à l'ouest des White Mountains, sur le sentier des Appalaches."},
-{id:'chocorua',n:"Mont Chocorua",alt:1060,st:'NH',t:"≈ 5 h",near:1,d:"Le pic de granit le plus photographié des White Mountains."},
-{id:'monadnock',n:"Mont Monadnock",alt:965,st:'NH',t:"≈ 6 h",d:"Montagne isolée du sud du New Hampshire, l'une des plus gravies au monde."},
+{id:'chocorua',n:"Mont Chocorua",alt:1060,st:'NH',t:"≈ 5 h",near:1,d:"Pic de granit très photographié des White Mountains."},
+{id:'monadnock',n:"Mont Monadnock",alt:965,st:'NH',t:"≈ 6 h",d:"Montagne isolée du sud du New Hampshire, très fréquentée par les randonneurs."},
 {id:'camelshump',n:"Camel's Hump",alt:1243,st:'VT',t:"≈ 4 h 45",near:1,d:"Sommet emblématique du Vermont, sur le Long Trail, avec une zone alpine protégée."},
 {id:'killington',n:"Killington Peak",alt:1293,st:'VT',t:"≈ 5 h 15",d:"Deuxième sommet du Vermont, croisement du Long Trail et du sentier des Appalaches."},
 {id:'whiteface',n:"Mont Whiteface",alt:1466,st:'NY',t:"≈ 5 h",near:1,d:"Un des 46 High Peaks des Adirondacks, au-dessus de Lake Placid, avec une route jusqu'au sommet."},
@@ -704,7 +705,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-ck]');if(!
   if(cur&&document.body.classList.contains('map'))markDone();if(b.dataset.re)window.dispatchEvent(new Event('ckchange'))},true);
 // thème
 const TH=['auto','dark','light'];let theme=LS.get('theme','auto');
-function applyTheme(){if(theme==='auto')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=theme;$('#theme').textContent=({auto:'Auto',dark:'Sombre',light:'Clair'})[theme];$('#theme').title='Thème : '+({auto:'automatique',dark:'sombre',light:'clair'})[theme]}
+function applyTheme(){if(theme==='auto')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=theme;$('#theme').textContent=({auto:'Auto',dark:'Sombre',light:'Clair'})[theme];$('#theme').setAttribute('aria-label','Thème '+$('#theme').textContent+' : changer de thème');$('#theme').title='Thème : '+({auto:'automatique',dark:'sombre',light:'clair'})[theme]}
 $('#theme').onclick=()=>{theme=TH[(TH.indexOf(theme)+1)%3];LS.set('theme',theme);applyTheme()};applyTheme();
 // index de toutes les randonnées (chargé à la demande)
 let TRS=null;
@@ -1175,9 +1176,9 @@ function openTrail(k,fresh){
    </details>
    <div id="outf"></div><div class="revs" id="revs"></div>
    <p><button class="lglink" id="trep">Signaler un problème sur ce sentier</button></p>
-   <h2 class="s">Voir les données exactes</h2>
+   <h2 class="s">Voir les données sources</h2>
    <div class="links">
-    ${osm.map((o,i)=>`<a href="https://www.openstreetmap.org/${o}" target="_blank" rel="noopener">${i?'Autre tronçon':'Tracé exact sur OpenStreetMap'}<small>${o}</small></a>`).join('')}
+    ${osm.map((o,i)=>`<a href="https://www.openstreetmap.org/${o}" target="_blank" rel="noopener">${i?'Autre tronçon':'Tracé sur OpenStreetMap'}<small>${o}</small></a>`).join('')}
     ${start?`<a href="https://www.google.com/maps/dir/?api=1&destination=${start[0].toFixed(5)},${start[1].toFixed(5)}" target="_blank" rel="noopener">Itinéraire routier vers le départ<small>Google Maps</small></a>`:''}
     <a href="https://www.google.com/search?q=${q}+site%3Aalltrails.com" target="_blank" rel="noopener">Chercher sur AllTrails<small>avis, photos, conditions</small></a>
     <a href="https://www.google.com/search?q=${q}+strava" target="_blank" rel="noopener">Chercher sur Strava<small>segments et temps</small></a>
@@ -1224,8 +1225,8 @@ function renderPanelMountain(m,dem,R){
    <div class="facts"><div><b>${fmt(a)} m</b><span>${m.lab||('altitude'+(m.alt?'':' (≈ modèle)'))}</span></div><div><b>${nT}</b><span>sentiers nommés</span></div><div><b>${nG+nR}</b><span>voies d'escalade</span></div></div>
    <div class="acts">${ckBtn('p',m.id,'Gravi','Gravi ?')}${ckBtn('w',m.id,'À faire','À faire')}<button id="plo" title="Tracer mon propre itinéraire sur les sentiers">Tracer un itinéraire</button>${m.t.startsWith('avion')?'':`<a href="https://www.google.com/maps/dir/?api=1&origin=Qu%C3%A9bec%2C%20QC&destination=${dq}" target="_blank" rel="noopener">Route ↗</a>`}<a href="https://www.windy.com/${m.lat.toFixed(3)}/${m.lon.toFixed(3)}?${m.lat.toFixed(3)},${m.lon.toFixed(3)},12" target="_blank" rel="noopener">Météo ↗</a><a href="https://www.google.com/search?q=${encodeURIComponent(m.n.replace(/^Mont /,'Mount ')+' mountain-forecast')}" target="_blank" rel="noopener">Prévisions sommet ↗</a></div>`;
   const idx=it=>items.indexOf(it);
-  const crag=it=>{const c=it.d;return `<details${c.k==='g'?' open':''}><summary class="rt" data-k="${idx(it)}"><i style="background:${it.col}">${c.r.length}</i><span class="t">${esc(short(c.n))}</span><span class="g">${esc(c.p)} · <a href="https://openbeta.io/area/${esc(c.u)}" target="_blank" rel="noopener">OpenBeta ↗</a></span></summary>
-    <ul class="vl">${c.r.map(r=>`<li><a href="https://openbeta.io/climb/${esc(r.u)}" target="_blank" rel="noopener">${esc(r.n)}</a><span>${[r.g,r.l?r.l+' m':'',r.k==='g'?'glace':''].filter(Boolean).map(esc).join(' · ')}</span></li>`).join('')}</ul></details>`};
+  const crag=it=>{const c=it.d;return `<details${c.k==='g'?' open':''}><summary class="rt" data-k="${idx(it)}"><i style="background:${it.col}">${c.r.length}</i><span class="t">${esc(short(c.n))}</span><span class="g">${esc(c.p)}</span></summary>
+    <p class="rtx"><a href="https://openbeta.io/area/${esc(c.u)}" target="_blank" rel="noopener">Voir ce secteur sur OpenBeta ↗</a></p><ul class="vl">${c.r.map(r=>`<li><a href="https://openbeta.io/climb/${esc(r.u)}" target="_blank" rel="noopener">${esc(r.n)}</a><span>${[r.g,r.l?r.l+' m':'',r.k==='g'?'glace':''].filter(Boolean).map(esc).join(' · ')}</span></li>`).join('')}</ul></details>`};
   const iceC=items.filter(i=>i.kind==='c'&&i.d.k==='g'),rockC=items.filter(i=>i.kind==='c'&&i.d.k==='r'),cls=items.filter(i=>i.kind==='cl');
   const so={hi:(a,b)=>b.d.hi-a.d.hi,km:(a,b)=>b.d.km-a.d.km,up:(a,b)=>b.d.up-a.d.up,n:(a,b)=>a.d.n.localeCompare(b.d.n,'fr'),t:(a,b)=>din(a.d.km,a.d.up,a.d.dn)-din(b.d.km,b.d.up,b.d.dn)};
   const trs=items.filter(i=>i.kind==='t').sort(so[sortBy]);
@@ -1237,7 +1238,7 @@ function renderPanelMountain(m,dem,R){
    <div id="tl">${trs.map(it=>{const t=it.d,[dl,dc]=diff(t);return `<button class="rt" data-k="${idx(it)}" data-n="${esc(norm(t.n))}"><i style="background:${it.col}"></i><span class="t"><span class="ok"></span>${esc(t.n)}</span><span class="g"><span class="tag" style="background:${dc}" title="${dl}"></span>${t.km.toLocaleString('fr-CA')} km · +${fmt(t.up)} m · ${fmt(t.hi)} m max · ${hm(TT(t.km,t.up,t.dn))}</span></button>`}).join('')}</div>`;
   else h+=`<h2 class="s">Randonnées</h2><p class="sub">Aucun sentier nommé n'est cartographié ici dans OpenStreetMap.</p>`;
   if(iceC.length)h+=`<h2 class="s">Escalade de glace · OpenBeta</h2>`+iceC.map(crag).join('');
-  if(cls.length)h+=`<h2 class="s">Classiques de glace · position approximative</h2><p class="sub">Absentes d'OpenBeta ; nom et cotation d'après les guides publiés, tracé placé à la main.</p>`+cls.map(it=>`<button class="rt" data-k="${idx(it)}"><i style="background:${COL.cl}">G</i><span class="t">${esc(it.d.n)}</span><span class="g">${esc(it.d.g)} · <a href="https://www.google.com/search?q=${encodeURIComponent(it.d.n+' '+m.n.replace(/^Mont /,'Mount ')+' mountainproject')}" target="_blank" rel="noopener">Mountain Project ↗</a></span></button>`).join('');
+  if(cls.length)h+=`<h2 class="s">Classiques de glace · position approximative</h2><p class="sub">Absentes d'OpenBeta ; nom et cotation d'après les guides publiés, tracé placé à la main.</p>`+cls.map(it=>`<button class="rt" data-k="${idx(it)}"><i style="background:${COL.cl}">G</i><span class="t">${esc(it.d.n)}</span><span class="g">${esc(it.d.g)}</span></button><p class="rtx"><a href="https://www.google.com/search?q=${encodeURIComponent(it.d.n+' '+m.n.replace(/^Mont /,'Mount ')+' mountainproject')}" target="_blank" rel="noopener">Chercher « ${esc(it.d.n)} » sur Mountain Project ↗</a></p>`).join('');
   if(rockC.length)h+=`<h2 class="s">Escalade de rocher · OpenBeta</h2>`+rockC.map(crag).join('');
   h+=offlineHtml(m);h+=winterHtml();h+=`<p><button class="lglink" id="mrep">Signaler un problème sur ce sommet</button></p>`;
   h+=`<p class="note">Sentiers : © contributeurs OpenStreetMap (ODbL) via Overture Maps. Voies : OpenBeta, positionnées au secteur. Image satellite : Copernicus Sentinel-2. Relief ≈ 60 m de résolution. Le point de couleur indique la difficulté estimée.</p>`;
@@ -1425,7 +1426,7 @@ function renderPlanner(){const r=PL.r,m=cur;
     ${tripBox(m.lat,m.lon,t)}
     <h2 class="s">Profil d'altitude</h2><svg id="prof" role="img" aria-label="Profil d'altitude"></svg>
     ${r.names.length?`<p class="sub">Par : ${r.names.slice(0,6).map(esc).join(' · ')}</p>`:''}
-    <h2 class="s">Garder cet itinéraire</h2><div class="tools"><input id="pln" type="text" placeholder="Nom de l'itinéraire" value="${esc(PL.name)}" style="flex:1"></div>
+    <h2 class="s">Garder cet itinéraire</h2><div class="tools"><input id="pln" type="text" aria-label="Nom de l'itinéraire" placeholder="Nom de l'itinéraire" value="${esc(PL.name)}" style="flex:1"></div>
     <div class="acts"><button id="plg">GPX pour ma montre</button><button id="pls">★ Enregistrer dans mon carnet</button></div>
     <p class="note">Tracé calculé sur les sentiers et chemins d'OpenStreetMap (les routes sont évitées quand c'est possible). Le fichier GPX s'importe dans Garmin Connect comme un sentier (voir la fiche d'un sentier pour les étapes). Altitudes du modèle de terrain.</p>`
    :`<div class="empty"><p><b>1.</b> Cliquez près du départ (stationnement, route).</p><p><b>2.</b> Cliquez ensuite sur chaque endroit par où passer : sommet, belvédère, lac…</p><p><b>3.</b> « Boucler » revient au départ par un autre chemin si possible ; « Aller-retour » revient par le même.</p><p class="note">Astuce : les boucles suggérées dans la fiche du sommet s'ouvrent aussi ici, et vous pouvez les modifier.</p></div>`;
@@ -1662,9 +1663,10 @@ PG.legal=()=>{page(`<div class="legal"><h1>Mentions légales</h1><p class="sub">
  <h2 id="l-priv">3. Confidentialité (Loi 25 du Québec, LPRPDE)</h2>
  <p>Le site n'a <b>ni publicité, ni outil de suivi ou de statistiques de navigation</b>. Il ne vend ni ne partage aucune donnée. Le compte est <b>facultatif</b> : tout le site fonctionne sans.</p>
  <h3>Si vous créez un compte</h3>
- <ul><li><b>Renseignements recueillis :</b> votre adresse courriel, le nom ou surnom que vous choisissez (ou celui de votre compte Google), les dates de création et de dernière visite, et le contenu de votre carnet (sommets, randonnées, voies, dates, notes, itinéraires, traces GPX importées). Vos photos ne sont pas envoyées. Les signalements que vous envoyez sont gardés avec votre nom.</li>
- <li><b>Fins :</b> vous connecter, synchroniser votre carnet entre vos appareils, traiter vos signalements et produire des statistiques globales (nombre de comptes, sommets les plus gravis).</li>
- <li><b>Où :</b> chez Google Firebase. Votre carnet, vos amis, vos avis et vos sorties (Cloud Firestore) sont hébergés à <b>Montréal</b> (région northamerica-northeast1). Les données de connexion (courriel, identifiant, mot de passe chiffré, gérés par Firebase Authentication) peuvent être traitées hors du Québec, notamment aux États-Unis, par Google, sous engagement contractuel de protection. Les mots de passe ne sont jamais vus par le site.</li>
+ <ul><li><b>Renseignements recueillis :</b> votre adresse courriel, le nom ou surnom que vous choisissez (ou celui de votre compte Google), les dates de création et de dernière visite, et le contenu de votre carnet (sommets, randonnées, voies, dates, notes, itinéraires, traces GPX importées), vos amis, vos sorties de groupe, et les avis que vous publiez (note, texte, état du sentier, photo s'il y a lieu). Les photos de votre carnet ne sont pas envoyées. Les signalements que vous envoyez sont gardés avec votre nom.</li>
+ <li><b>Formulaire « Nous joindre » (avec ou sans compte) :</b> le sujet, votre courriel et votre message, seulement pour vous répondre.</li>
+ <li><b>Fins :</b> vous connecter, synchroniser votre carnet entre vos appareils, afficher vos avis publics, partager avec vos amis ce que vous avez choisi de partager, traiter vos signalements et vos messages, vous envoyer le courriel de confirmation de votre adresse (aucun courriel promotionnel) et produire des statistiques globales (nombre de comptes, sommets les plus gravis). Aucune autre utilisation n'est faite sans votre consentement.</li>
+ <li><b>Où :</b> chez Google Firebase. Votre carnet, vos amis, vos avis, vos sorties, vos signalements et vos messages (Cloud Firestore) sont hébergés à <b>Montréal</b> (région northamerica-northeast1). Les données de connexion (courriel, identifiant, mot de passe chiffré, gérés par Firebase Authentication) peuvent être traitées hors du Québec, notamment aux États-Unis, par Google, sous engagement contractuel de protection. Les mots de passe ne sont jamais vus par le site.</li>
  <li><b>Amis :</b> si vous ajoutez des amis, eux seuls voient votre nom, votre code d'ami, les sommets, randonnées et voies que vous cochez, vos avis et vos progrès dans les défis. Les sorties de groupe (sentier, date, note, réponses) ne sont visibles que par les personnes invitées. Vous pouvez désactiver le partage de vos sorties ou retirer un ami en tout temps. Pour trouver un ami par son code, votre nom et votre code sont visibles par les membres connectés.</li>
  <li><b>Avis publics :</b> si vous publiez un avis sur un sentier, votre nom, votre note, votre texte, l'état du sentier et votre photo sont visibles par tous les visiteurs du site. Vous pouvez supprimer votre avis en tout temps ; l'administrateur peut retirer un avis inapproprié.</li>
  <li><b>Qui y a accès :</b> vous, et l'administrateur du site (pour la gestion des comptes et des signalements). Personne d'autre, et rien n'est vendu.</li>
@@ -1678,9 +1680,14 @@ PG.legal=()=>{page(`<div class="legal"><h1>Mentions légales</h1><p class="sub">
  <h3>Sans compte</h3>
  <ul><li><b>Données gardées dans votre navigateur seulement</b> (stockage local et IndexedDB) : votre carnet (sommets, randonnées, voies, dates, notes), vos photos, vos traces GPX importées, vos itinéraires, vos réglages et votre dernière position. Elles ne sont jamais envoyées au site. Vous pouvez les exporter ou les effacer dans « Mon carnet », ou en vidant les données du site dans votre navigateur.</li>
  <li><b>Localisation.</b> La fonction « Près de moi » demande votre permission. La position sert uniquement à trier les randonnées dans votre navigateur ; elle n'est pas transmise. Vous pouvez la refuser et choisir une ville à la place.</li>
- <li><b>Services tiers.</b> Pour s'afficher, la page télécharge des bibliothèques de code (cdnjs, jsDelivr) ; la police est hébergée sur le site. Aucun outil de statistiques, de publicité ou de pistage n'est utilisé. Ces fournisseurs reçoivent votre adresse IP, comme pour toute page Web, selon leurs propres politiques. Les liens externes (Google Maps, Windy, OpenStreetMap, OpenBeta, AllTrails, Strava, Garmin Connect) mènent à des sites qui ont leurs propres conditions.</li>
- <li><b>Hébergement.</b> L'hébergeur du site (par ex. Anthropic pour la version Claude, ou GitHub/Netlify) peut conserver des journaux techniques selon ses propres règles.</li>
- <li>Le site ne s'adresse pas spécifiquement aux enfants et ne recueille sciemment aucun renseignement personnel.</li></ul>
+ <li><b>Services tiers.</b> Pour s'afficher, la page télécharge des bibliothèques de code (three.js par cdnjs, Firebase par jsDelivr) ; la police est hébergée sur le site. En mode « Satellite », les images de fond de la carte générale sont chargées directement depuis les serveurs d'EOX IT Services (Autriche). Si vous choisissez « Continuer avec Google », la connexion se fait dans une fenêtre de Google. Aucun outil de statistiques, de publicité ou de pistage n'est utilisé, et aucun contenu tiers (vidéo, réseau social, carte externe) n'est intégré dans les pages. Ces fournisseurs reçoivent votre adresse IP, comme pour toute page Web, selon leurs propres politiques. Les liens externes (Google Maps, Windy, OpenStreetMap, OpenBeta, AllTrails, Strava, Garmin Connect) mènent à des sites qui ont leurs propres conditions.</li>
+ <li><b>Hébergement.</b> Le site est hébergé par GitHub Pages (GitHub, Inc., États-Unis), qui peut conserver des journaux techniques (dont l'adresse IP) pour la sécurité du service, selon sa propre politique de confidentialité.</li>
+ <li>Le site ne s'adresse pas spécifiquement aux enfants et ne recueille sciemment aucun renseignement personnel d'un enfant de moins de 14 ans sans le consentement d'un parent ou tuteur.</li></ul>
+ <h3>Témoins (cookies) et stockage dans le navigateur</h3>
+ <ul><li><b>Aucun témoin de suivi, de publicité ou de statistiques.</b> Le site ne dépose lui-même aucun témoin (cookie). Comme aucune technologie de suivi ou de profilage n'est utilisée, aucun bandeau de consentement n'est requis.</li>
+ <li><b>Stockage local strictement nécessaire :</b> le stockage local et IndexedDB de votre navigateur gardent vos réglages, votre acceptation des conditions, votre carnet sans compte et, si vous êtes connecté, votre session Firebase. Un service worker garde une copie du site et des sommets consultés pour le mode hors ligne. Ces éléments restent sur votre appareil.</li>
+ <li><b>Connexion avec Google :</b> seulement si vous choisissez ce bouton, Google peut utiliser ses propres témoins dans sa fenêtre de connexion, selon sa politique.</li>
+ <li><b>Effacer :</b> « Mon carnet › Effacer », la déconnexion, ou l'effacement des données du site dans les réglages de votre navigateur suppriment ces éléments.</li></ul>
  <h2 id="l-lic">4. Données, licences et crédits</h2>
  <ul><li><b>Sentiers, routes, repères, pistes d'hiver, sommets :</b> © contributeurs <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>, sous licence <a href="https://opendatacommons.org/licenses/odbl/" target="_blank" rel="noopener">ODbL 1.0</a>, obtenus via <a href="https://overturemaps.org" target="_blank" rel="noopener">Overture Maps Foundation</a> (CDLA Permissive 2.0 / ODbL). Les données dérivées (fichiers GPX, itinéraires) restent soumises à l'ODbL.</li>
  <li><b>Voies d'escalade :</b> <a href="https://openbeta.io" target="_blank" rel="noopener">OpenBeta</a>, licence <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr" target="_blank" rel="noopener">CC BY-SA 4.0</a>.</li>
@@ -1929,7 +1936,7 @@ async function loadReviews(m,k,t){const box=$('#revs');if(!box)return;const ok=a
   for(const r of L.slice(0,30)){const d=document.createElement('div');d.className='rv';
     d.innerHTML=`<div class="h"><span class="stars">${starsTxt(r.rating||0)}</span><b></b><small>${esc(when(r))}${r.date?' · sortie du '+esc(r.date):''}</small>${r.cond?`<span class="cond${condWarn(r.cond)?' warn':''}">${esc(condTxt(r.cond))}</span>`:''}</div><p></p>`;
     d.querySelector('b').textContent=r.name||'Membre';d.querySelector('p').textContent=r.text||'';
-    if(typeof r.photo==='string'&&r.photo.startsWith('data:image/jpeg;base64,')){const im=document.createElement('img');im.src=r.photo;im.alt='Photo du sentier';im.loading='lazy';im.onclick=()=>window.open().document.write(`<img src="${im.src}" style="max-width:100%">`);d.appendChild(im)}
+    if(typeof r.photo==='string'&&r.photo.startsWith('data:image/jpeg;base64,')){const im=document.createElement('img');im.src=r.photo;im.alt='Photo du sentier';im.loading='lazy';im.onclick=()=>window.open().document.write(`<img src="${im.src}" alt="Photo du sentier" style="max-width:100%">`);d.appendChild(im)}
     if(FB.user&&(r.uid===FB.user.uid||FB.admin)){const b=document.createElement('button');b.className='lglink';b.textContent=r.uid===FB.user.uid?'Supprimer mon avis':'Supprimer (admin)';b.onclick=async()=>{if(confirm('Supprimer cet avis ?')){await FB.db.collection('reviews').doc(r.id).delete();loadReviews(m,k,t)}};d.appendChild(b)}
     list.appendChild(d)}
   const F=$('#rvform');
@@ -1942,6 +1949,7 @@ async function loadReviews(m,k,t){const box=$('#revs');if(!box)return;const ok=a
      <label class="sub">Date de la sortie <input type="date" id="rvd" value="${todayLocal()}" max="${todayLocal()}"></label>
      <textarea id="rvt" rows="3" maxlength="700" placeholder="Comment c'était ? Conseils, stationnement, vue, difficulté…"></textarea>
      <label class="impbtn" style="margin:0;align-self:flex-start">＋ Ajouter une photo<input type="file" accept="image/*" id="rvp" hidden></label><img id="rvpv" alt="" hidden style="max-height:140px;border-radius:8px;align-self:flex-start">
+     <p class="sub" style="font-size:13px">Votre avis sera <b>public</b> : votre nom, votre note, votre texte, l'état du sentier et votre photo seront visibles par tous. Publiez seulement vos propres photos, sans personne reconnaissable sans son accord, et aucun renseignement personnel. Vous pourrez le supprimer en tout temps. Voir les <a href="#legal">mentions légales</a>.</p>
      <p class="aerr" id="rve"></p><div class="acts"><button id="rvs" style="background:var(--acc);color:#fff;border-color:var(--acc)">Publier l'avis</button><button id="rvc">Annuler</button></div>
      <p class="note" style="margin:0">Votre nom, votre avis et votre photo seront visibles par tous les visiteurs.</p></div>`;
     F.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{st=+b.dataset.s;F.querySelectorAll('[data-s]').forEach(x=>x.classList.toggle('on',+x.dataset.s<=st))});
@@ -2021,7 +2029,7 @@ PG.amis=async()=>{const ok=await fbLoad();
   try{
   if(amisTab==='list'){
     B.innerHTML=`<div class="fcard"><div><span class="sub">Mon code d'ami</span><div class="fcode">${esc(FB.code||'…')}</div></div><div class="acts" style="margin:0"><button id="fcopy">Copier mon lien d'invitation</button>${navigator.share?'<button id="fshare">Partager</button>':''}</div></div>
-     <form id="fadd" class="tools" style="margin:14px 0;flex-wrap:wrap"><input id="fcin" placeholder="Code d'un ami (ex. K7Q2XM)" maxlength="10" autocapitalize="characters" style="flex:1;min-width:180px;font:16px Overpass,sans-serif;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:transparent;color:inherit;text-transform:uppercase"><button class="abtn" style="min-height:42px;padding:8px 16px">Ajouter</button></form><p class="aerr" id="ferr"></p>
+     <form id="fadd" class="tools" style="margin:14px 0;flex-wrap:wrap"><input id="fcin" aria-label="Code d'un ami" placeholder="Code d'un ami (ex. K7Q2XM)" maxlength="10" autocapitalize="characters" style="flex:1;min-width:180px;font:16px Overpass,sans-serif;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:transparent;color:inherit;text-transform:uppercase"><button class="abtn" style="min-height:42px;padding:8px 16px">Ajouter</button></form><p class="aerr" id="ferr"></p>
      ${pend.length?`<h2 class="s">Demandes reçues</h2>${pend.map(f=>`<div class="frow"><span class="aav sm">${esc((f.name||'?').charAt(0).toUpperCase())}</span><b>${esc(f.name||'Membre')}</b><span style="flex:1"></span><button class="abtn sm" data-acc="${esc(f.id)}">Accepter</button><button class="lk" data-rm="${esc(f.id)}">Refuser</button></div>`).join('')}`:''}
      <h2 class="s">Mes amis · ${acc.length}</h2>${acc.length?`<div id="facc">${acc.map(f=>`<div class="frow" data-fid="${esc(f.id)}"><span class="aav sm">${esc((f.name||'?').charAt(0).toUpperCase())}</span><div><b>${esc(f.name||'Ami')}</b><div class="sub fst">…</div></div><span style="flex:1"></span><button class="lk" data-rm="${esc(f.id)}" data-n="${esc(f.name||'')}">Retirer</button></div>`).join('')}</div>`:'<p class="sub">Partagez votre code ou votre lien : dès que votre ami accepte, vous voyez ses sorties.</p>'}
      ${sent.length?`<h2 class="s">Demandes envoyées</h2>${sent.map(f=>`<div class="frow"><b>${esc(f.name||'Membre')}</b><span class="sub">en attente</span><span style="flex:1"></span><button class="lk" data-rm="${esc(f.id)}">Annuler</button></div>`).join('')}`:''}

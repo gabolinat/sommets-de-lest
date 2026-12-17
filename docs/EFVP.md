@@ -22,6 +22,7 @@ Non recueilli : position (reste dans le navigateur), photos du carnet (restent s
 - **Cloud Firestore** (contenu des comptes) : région `northamerica-northeast1` (Montréal).
 - **Firebase Authentication** (courriel, identifiant, empreinte du mot de passe) : Google LLC, traitement possible aux États-Unis.
 - Bibliothèques de code : cdnjs et jsDelivr (adresse IP seulement). Hébergement : GitHub Pages (journaux techniques).
+- Fond satellite de la carte générale (mode « Satellite » seulement) : EOX IT Services, Autriche (adresse IP seulement, aucune donnée de compte).
 
 **Analyse :** les renseignements communiqués hors Québec se limitent aux données de connexion. Google offre des engagements contractuels de protection (Data Processing Terms de Google Cloud, chiffrement en transit et au repos, certifications ISO 27001/27018 et SOC 2). La sensibilité est faible (pas de renseignements de santé, financiers ou de localisation en continu). **Conclusion : protection jugée adéquate**, conformément aux principes de protection des renseignements personnels généralement reconnus.
 
