@@ -406,7 +406,14 @@ body.mob.map #attr{display:block;bottom:auto;top:calc(60px + env(safe-area-inset
 .legal .toc a{border:1px solid var(--line);border-radius:20px;padding:6px 12px;text-decoration:none;color:var(--ink);font-weight:600;font-size:14px}
 .lglink{border:0;background:none;color:var(--mute);text-decoration:underline;cursor:pointer;font-size:13px;padding:4px 0}
 @media(prefers-reduced-motion:reduce){.card,#panel,#ptog{transition:none}}
-.rtx{margin:2px 0 8px 38px;font-size:13px}.rtx a{color:var(--acc-d,inherit)}
+.rtx{margin:2px 0 8px 38px;font-size:13px}.rtx a{color:var(--acc-t)}
+.cst{font-size:13.5px;margin:4px 0 6px 34px;display:grid;gap:3px}.cst.big{margin:8px 0;font-size:14.5px;padding:10px 12px;background:var(--hov);border-radius:8px}
+.cst b{color:var(--ink);font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.03em;margin-right:6px;display:inline-block;min-width:64px}
+.ctg{display:inline-block;border:1px solid var(--line);border-radius:10px;padding:0 7px;margin:1px 4px 1px 0;font-size:12.5px;white-space:nowrap}.ctg.on{border-color:var(--acc-t);color:var(--acc-t);font-weight:700}
+.row .m .lvl{color:var(--mute);font-size:12.5px;white-space:nowrap}
+.ctypes{margin:8px 0;font-size:14px}.ctypes summary{cursor:pointer;color:var(--acc-t);font-weight:700;padding:4px 0}.ctypes dl{margin:6px 0;display:grid;grid-template-columns:max-content 1fr;gap:4px 10px}.ctypes dt{font-weight:800}.ctypes dd{margin:0;color:var(--mute)}
+#cseg{flex-wrap:wrap;gap:6px;border:0;overflow:visible}#cseg button{flex:0 0 auto;border:1px solid var(--line);border-radius:16px;padding:6px 12px;min-height:36px}
+.vl li>a{flex:1;min-width:0}
 </style>
 </head>
 <body>
@@ -1226,7 +1233,7 @@ function renderPanelMountain(m,dem,R){
    <div class="acts">${ckBtn('p',m.id,'Gravi','Gravi ?')}${ckBtn('w',m.id,'À faire','À faire')}<button id="plo" title="Tracer mon propre itinéraire sur les sentiers">Tracer un itinéraire</button>${m.t.startsWith('avion')?'':`<a href="https://www.google.com/maps/dir/?api=1&origin=Qu%C3%A9bec%2C%20QC&destination=${dq}" target="_blank" rel="noopener">Route ↗</a>`}<a href="https://www.windy.com/${m.lat.toFixed(3)}/${m.lon.toFixed(3)}?${m.lat.toFixed(3)},${m.lon.toFixed(3)},12" target="_blank" rel="noopener">Météo ↗</a><a href="https://www.google.com/search?q=${encodeURIComponent(m.n.replace(/^Mont /,'Mount ')+' mountain-forecast')}" target="_blank" rel="noopener">Prévisions sommet ↗</a></div>`;
   const idx=it=>items.indexOf(it);
   const crag=it=>{const c=it.d;return `<details${c.k==='g'?' open':''}><summary class="rt" data-k="${idx(it)}"><i style="background:${it.col}">${c.r.length}</i><span class="t">${esc(short(c.n))}</span><span class="g">${esc(c.p)}</span></summary>
-    <p class="rtx"><a href="https://openbeta.io/area/${esc(c.u)}" target="_blank" rel="noopener">Voir ce secteur sur OpenBeta ↗</a></p><ul class="vl">${c.r.map(r=>`<li><a href="https://openbeta.io/climb/${esc(r.u)}" target="_blank" rel="noopener">${esc(r.n)}</a><span>${[r.g,r.l?r.l+' m':'',r.k==='g'?'glace':''].filter(Boolean).map(esc).join(' · ')}</span></li>`).join('')}</ul></details>`};
+    ${cStatsHtml(cStats(c.r))}<p class="rtx"><a href="https://openbeta.io/area/${esc(c.u)}" target="_blank" rel="noopener">Voir ce secteur sur OpenBeta ↗</a></p><ul class="vl">${c.r.map(r=>`<li><a href="https://openbeta.io/climb/${esc(r.u)}" target="_blank" rel="noopener">${esc(r.n)}</a><span>${[r.g,r.l?r.l+' m':'',rTypeTxt(r)].filter(Boolean).map(esc).join(' · ')}</span></li>`).join('')}</ul></details>`};
   const iceC=items.filter(i=>i.kind==='c'&&i.d.k==='g'),rockC=items.filter(i=>i.kind==='c'&&i.d.k==='r'),cls=items.filter(i=>i.kind==='cl');
   const so={hi:(a,b)=>b.d.hi-a.d.hi,km:(a,b)=>b.d.km-a.d.km,up:(a,b)=>b.d.up-a.d.up,n:(a,b)=>a.d.n.localeCompare(b.d.n,'fr'),t:(a,b)=>din(a.d.km,a.d.up,a.d.dn)-din(b.d.km,b.d.up,b.d.dn)};
   const trs=items.filter(i=>i.kind==='t').sort(so[sortBy]);
@@ -1237,9 +1244,9 @@ function renderPanelMountain(m,dem,R){
    <div class="tools"><label class="sub" style="flex:1">Temps selon mon rythme</label>${paceSel()}</div>
    <div id="tl">${trs.map(it=>{const t=it.d,[dl,dc]=diff(t);return `<button class="rt" data-k="${idx(it)}" data-n="${esc(norm(t.n))}"><i style="background:${it.col}"></i><span class="t"><span class="ok"></span>${esc(t.n)}</span><span class="g"><span class="tag" style="background:${dc}" title="${dl}"></span>${t.km.toLocaleString('fr-CA')} km · +${fmt(t.up)} m · ${fmt(t.hi)} m max · ${hm(TT(t.km,t.up,t.dn))}</span></button>`}).join('')}</div>`;
   else h+=`<h2 class="s">Randonnées</h2><p class="sub">Aucun sentier nommé n'est cartographié ici dans OpenStreetMap.</p>`;
-  if(iceC.length)h+=`<h2 class="s">Escalade de glace · OpenBeta</h2>`+iceC.map(crag).join('');
+  if(iceC.length)h+=`<h2 class="s">Escalade de glace · OpenBeta</h2>`+(rockC.length?'':ctypesHelp())+iceC.map(crag).join('');
   if(cls.length)h+=`<h2 class="s">Classiques de glace · position approximative</h2><p class="sub">Absentes d'OpenBeta ; nom et cotation d'après les guides publiés, tracé placé à la main.</p>`+cls.map(it=>`<button class="rt" data-k="${idx(it)}"><i style="background:${COL.cl}">G</i><span class="t">${esc(it.d.n)}</span><span class="g">${esc(it.d.g)}</span></button><p class="rtx"><a href="https://www.google.com/search?q=${encodeURIComponent(it.d.n+' '+m.n.replace(/^Mont /,'Mount ')+' mountainproject')}" target="_blank" rel="noopener">Chercher « ${esc(it.d.n)} » sur Mountain Project ↗</a></p>`).join('');
-  if(rockC.length)h+=`<h2 class="s">Escalade de rocher · OpenBeta</h2>`+rockC.map(crag).join('');
+  if(rockC.length)h+=`<h2 class="s">Escalade de rocher · OpenBeta</h2>`+cStatsHtml(cStats(rockC.flatMap(i=>i.d.r)),1)+ctypesHelp()+rockC.map(crag).join('');
   h+=offlineHtml(m);h+=winterHtml();h+=`<p><button class="lglink" id="mrep">Signaler un problème sur ce sommet</button></p>`;
   h+=`<p class="note">Sentiers : © contributeurs OpenStreetMap (ODbL) via Overture Maps. Voies : OpenBeta, positionnées au secteur. Image satellite : Copernicus Sentinel-2. Relief ≈ 60 m de résolution. Le point de couleur indique la difficulté estimée.</p>`;
   $('#pb').innerHTML=h;markDone();
@@ -1536,23 +1543,49 @@ document.addEventListener('change',e=>{if(e.target.classList&&e.target.classList
 document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.jdate){const i=t.dataset.jdate.indexOf('|'),k=t.dataset.jdate.slice(0,i),key=t.dataset.jdate.slice(i+1);if(t.value&&CK[k][key]){CK[k][key]=t.value;saveCK()}}
   if(t.dataset&&t.dataset.jnote!=null){const v=t.value.trim();if(v)CK.n[t.dataset.jnote]=v;else delete CK.n[t.dataset.jnote];saveCK()}});
 
+// --- types d'escalade, niveau et hauteur d'une paroi ---
+const CT={S:['Sportive','sportives','Voie équipée de points fixes (goujons) : on y mousquetonne ses dégaines. La plus répandue en falaise.'],
+ T:['Trad','trad','Escalade traditionnelle : on place et retire soi-même ses protections (coinceurs, cames). Demande de l\'expérience.'],
+ M:['Moulinette','moulinette','La corde passe par un relais au sommet (top rope) : la façon la plus sûre de débuter.'],
+ B:['Bloc','blocs','Petits rochers de quelques mètres, sans corde, au-dessus d\'un matelas (crash pad).'],
+ G:['Glace','glace','Cascades et parois gelées en hiver, avec piolets, crampons et broches à glace.'],
+ X:['Mixte','mixte','Roche et glace mêlées, en hiver, avec piolets et crampons.'],
+ L:['Alpine','alpines','Grande voie en montagne, engagée et souvent en plusieurs longueurs, exposée à la météo.'],
+ A:['Artificielle','artificielles','On progresse en se tirant sur les protections, avec des étriers (« artif »).']};
+const CTO='SMTBGXLA';
+const rType=r=>Array.isArray(r)?(r[5]||({g:'G',x:'X',b:'B'})[r[2]]||''):(r.t||(r.k==='g'?'G':''));
+function gRank(g){g=String(g||'').trim();let m=g.match(/^5\.(\d+)([abcd])?(?:\/([abcd]))?([+-])?/i);
+  if(m){let v=+m[1]*4;if(m[2])v+='abcd'.indexOf(m[2].toLowerCase())+(m[3]?.5:0);else v+=m[4]==='+'?2.5:m[4]==='-'?.5:1.5;return ['y',v]}
+  m=g.match(/^v(\d+)/i);if(m)return ['v',+m[1]+(/\+$/.test(g)?.3:/-$/.test(g)?-.3:0)];return null}
+const yLvl=v=>v<32?'débutant':v<44?'intermédiaire':v<52?'avancé':'expert',vLvl=v=>v<3?'débutant':v<6?'intermédiaire':v<9?'avancé':'expert';
+function cStats(rs){const st={n:rs.length,t:{},y:null,v:null,l:[]};
+  for(const r of rs){const t=rType(r);for(const c of t)st.t[c]=(st.t[c]||0)+1;const g=Array.isArray(r)?r[1]:r.g,l=Array.isArray(r)?r[3]:r.l,k=gRank(g);
+    if(l>0)st.l.push(l);if(k){const o=st[k[0]];if(!o)st[k[0]]={lo:k[1],hi:k[1],a:g,b:g};else{if(k[1]<o.lo){o.lo=k[1];o.a=g}if(k[1]>o.hi){o.hi=k[1];o.b=g}}}}
+  return st}
+function cStatsHtml(st,big){const ty=CTO.split('').filter(c=>st.t[c]).map(c=>`<span class="ctg" title="${esc(CT[c][2])}">${st.t[c]} ${st.t[c]>1?CT[c][1]:CT[c][0].toLowerCase()}</span>`).join('');
+  const lv=[];const rg=(o,f)=>o.a===o.b?`${esc(o.a)} (${f(o.lo)})`:`${esc(o.a)} → ${esc(o.b)} (${f(o.lo)===f(o.hi)?f(o.lo):f(o.lo)+' à '+f(o.hi)})`;
+  if(st.y)lv.push(rg(st.y,yLvl));if(st.v)lv.push('bloc '+rg(st.v,vLvl));
+  const L=st.l,ht=L.length?(Math.min(...L)===Math.max(...L)?`${Math.max(...L)} m`:`${Math.min(...L)} à ${Math.max(...L)} m`):'';
+  return `<div class="cst${big?' big':''}">${ty?`<div><b>Types</b> ${ty}</div>`:''}<div><b>Niveau</b> ${lv.length?lv.join(' · '):'non coté'}</div><div><b>Hauteur</b> ${ht?`voies de ${ht}`:'non indiquée'}${L.length&&L.length<st.n?` <small>(${L.length} voie${L.length>1?'s':''} sur ${st.n})</small>`:''}</div></div>`}
+const ctypesHelp=()=>`<details class="ctypes"><summary>Les types d'escalade, c'est quoi ?</summary><dl>${CTO.split('').map(c=>`<dt>${CT[c][0]}</dt><dd>${CT[c][2]}</dd>`).join('')}</dl><p class="sub">Cotations : système américain (5.6 facile → 5.13 très difficile) ; bloc : échelle V (V0 → V10+). Niveau indicatif : débutant ≤ 5.7, intermédiaire 5.8 à 5.10, avancé 5.11, expert 5.12 et plus.</p></details>`;
+const rTypeTxt=r=>rType(r).split('').map(c=>CT[c]?CT[c][0].toLowerCase():'').filter(Boolean).join(', ');
 // ================= ESCALADE AU QUÉBEC (OpenBeta) =================
 let CLB=null,climbF='',climbQ='';
-const CKD={r:[PAL.ink,'Rocher'],g:[PAL.a,'Glace'],x:[PAL.d,'Mixte'],b:[PAL.g2,'Bloc']};
-async function climbData(){if(CLB)return CLB;const S=await getJSON('data/climb.json','Voies d\'escalade');S.forEach((s,i)=>{s.i=i;s.k={};for(const c of s.c)for(const r of c.r)s.k[r[2]]=(s.k[r[2]]||0)+1;s.nr=s.c.reduce((a,c)=>a+c.r.length,0)});return CLB=S}
+const CKD={r:[PAL.ink,'Rocher'],g:[PAL.d,'Glace'],x:[PAL.dd,'Mixte'],b:[PAL.g1,'Bloc']};
+async function climbData(){if(CLB)return CLB;const S=await getJSON('data/climb.json','Voies d\'escalade');S.forEach((s,i)=>{s.i=i;s.k={};for(const c of s.c)for(const r of c.r)s.k[r[2]]=(s.k[r[2]]||0)+1;s.nr=s.c.reduce((a,c)=>a+c.r.length,0);s.st=cStats(s.c.flatMap(c=>c.r))});return CLB=S}
 const sKind=s=>(s.k.g||s.k.x)&&!(s.k.r||s.k.b)?'g':(s.k.g||s.k.x)?'gr':s.k.b&&!s.k.r?'b':'r';
 const kTags=k=>Object.entries(CKD).filter(([c])=>k[c]).map(([c,[col,n]])=>`<span><span class="tag" style="background:${col}"></span>${k[c]} ${n.toLowerCase()}</span>`).join(' ');
 function climbPins(S,on){for(const s of S){if(s.L)dropLabel(s.L);const [x,z]=W2(s.la,s.lo);s.L=addLabel(new THREE.Vector3(x,0,z),`<b>${esc(short(s.n))}</b><small>${s.nr}</small>`,'lb pin cpin cp-'+sKind(s)+(on!=null&&on!==s?' dim':''),()=>{location.hash='esc-'+s.i},{dc:true,pri:(on===s?200:20)+Math.log(s.nr+1)*5,ll:1})}}
-const climbMatch=s=>(!climbF||(climbF==='g'?(s.k.g||s.k.x):climbF==='b'?s.k.b:s.k.r))&&(!climbQ||s._q.includes(climbQ));
+const climbMatch=s=>(!climbF||s.st.t[climbF])&&(!climbQ||s._q.includes(climbQ));
 async function showClimbs(){await mapReady();makePins();const S=await climbData();if(location.hash!=='#esc')return;leaveMountain();curCat=null;setPins([]);climbPins(S);
   for(const s of S)s._q=s._q||norm(s.n+' '+s.g+' '+s.c.map(c=>c.n+' '+c.r.map(r=>r[0]).join(' ')).join(' '));
   frameList(S.filter(s=>s.la<49.5&&s.lo>-76).map(s=>({lat:s.la,lon:s.lo})),200);
   const N=S.reduce((a,s)=>a+s.nr,0),NI=S.reduce((a,s)=>a+(s.k.g||0)+(s.k.x||0),0);
   $('#ph').innerHTML=`<button class="back" data-go="">← Toute la carte</button><h1 class="t">Escalade au Québec</h1><p class="sub">${fmt(N)} voies dont ${fmt(NI)} de glace et de mixte, dans ${S.length} sites. Données OpenBeta (base ouverte et collaborative) : certaines falaises y manquent encore.</p>
-   <div class="seg" role="group" aria-label="Type d'escalade" id="cseg">${[['','Tout'],['r','Rocher'],['g','Glace'],['b','Bloc']].map(([k,n])=>`<button data-cf="${k}" aria-pressed="${climbF===k}">${n}</button>`).join('')}</div>
+   <div class="seg" role="group" aria-label="Type d'escalade" id="cseg">${[['','Tout'],...CTO.split('').map(c=>[c,CT[c][0]])].map(([k,n])=>`<button data-cf="${k}" aria-pressed="${climbF===k}"${k?` title="${esc(CT[k][2])}"`:''}>${n}</button>`).join('')}</div>${ctypesHelp()}
    <div class="tools"><input id="cq" type="search" placeholder="Site, secteur ou voie" aria-label="Chercher" value="${esc(climbQ)}" style="flex:1"></div>`;
   const draw=()=>{let h='',g='';const L=S.filter(climbMatch);for(const s of S)if(s.L)s.L.off=!climbMatch(s);
-    for(const s of L){if(s.g!==g){g=s.g;h+=`<h2 class="s">${esc(g)}</h2>`}h+=`<button class="row" data-go="esc-${s.i}"><span class="n">${esc(s.n)}</span><span class="a">${s.nr}</span><span class="m">${kTags(s.k)}</span></button>`}
+    for(const s of L){if(s.g!==g){g=s.g;h+=`<h2 class="s">${esc(g)}</h2>`}h+=`<button class="row" data-go="esc-${s.i}"><span class="n">${esc(s.n)}</span><span class="a">${s.nr}</span><span class="m">${CTO.split('').filter(c=>s.st.t[c]).map(c=>`<span class="ctg${climbF===c?' on':''}">${s.st.t[c]} ${s.st.t[c]>1?CT[c][1]:CT[c][0].toLowerCase()}</span>`).join('')}${s.st.y?` <span class="lvl">${esc(s.st.y.a)}${s.st.y.a!==s.st.y.b?' → '+esc(s.st.y.b):''}</span>`:''}${s.st.l.length?` <span class="lvl">≤ ${Math.max(...s.st.l)} m</span>`:''}</span></button>`}
     $('#pb').innerHTML=(h||'<p class="sub">Aucun site ne correspond.</p>')+`<p class="note">Source : OpenBeta (openbeta.io), licence CC BY-SA. Les positions sont celles des secteurs. Vérifiez l'accès (terrain privé, fermetures saisonnières, Fédération québécoise de la montagne et de l'escalade) avant de grimper.</p>`};
   draw();$('#cq').oninput=e=>{climbQ=norm(e.target.value.trim());draw()};
   $('#cseg').querySelectorAll('button').forEach(b=>b.onclick=()=>{climbF=b.dataset.cf;$('#cseg').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));draw()})}
@@ -1561,10 +1594,10 @@ async function showClimbSite(i){await mapReady();makePins();const S=await climbD
   if(s.c.length>1)for(const c of s.c){const [cx,cz]=W2(c.la,c.lo);addLabel(new THREE.Vector3(cx,0,cz),`<b>${esc(short(c.n))}</b><small>${c.r.length}</small>`,'lb',()=>{const d=document.querySelector(`[data-cu="${c.u}"]`);if(d){d.open=true;d.scrollIntoView({block:'start',behavior:'smooth'})}},{dc:true,pri:150,ll:1})}
   const near=M.map(m=>[m,Math.hypot((m.lat-s.la)*111,(m.lon-s.lo)*111*Math.cos(s.la*D2R))]).filter(a=>a[1]<9).sort((a,b)=>a[1]-b[1])[0];
   const done=s.c.reduce((a,c)=>a+c.r.filter(r=>CK.v[r[4]]).length,0);
-  $('#ph').innerHTML=`<button class="back" data-go="esc">← Escalade au Québec</button><h1 class="t">${esc(s.n)}</h1><p class="sub">${esc(s.g)} · ${s.nr} voie${s.nr>1?'s':''}${done?` · ${done} faite${done>1?'s':''}`:''}</p><div class="legend">${kTags(s.k)}</div>
+  $('#ph').innerHTML=`<button class="back" data-go="esc">← Escalade au Québec</button><h1 class="t">${esc(s.n)}</h1><p class="sub">${esc(s.g)} · ${s.nr} voie${s.nr>1?'s':''}${done?` · ${done} faite${done>1?'s':''}`:''}</p>${cStatsHtml(s.st,1)}${ctypesHelp()}
    <div class="acts">${near?`<button data-go="m-${near[0].id}">Voir en 3D : ${esc(near[0].n)}</button>`:''}<a href="https://www.google.com/maps/dir/?api=1&destination=${s.la},${s.lo}" target="_blank" rel="noopener">Route ↗</a><a href="https://www.windy.com/${s.la.toFixed(3)}/${s.lo.toFixed(3)}?${s.la.toFixed(3)},${s.lo.toFixed(3)},12" target="_blank" rel="noopener">Météo ↗</a></div>`;
-  $('#pb').innerHTML=s.c.map(c=>`<details data-cu="${c.u}"${s.c.length<=3?' open':''}><summary class="rt"><i style="background:${CKD[c.r.some(r=>r[2]==='g'||r[2]==='x')?'g':c.r.every(r=>r[2]==='b')?'b':'r'][0]}">${c.r.length}</i><span class="t">${esc(c.n)}</span><span class="g">${kTags(c.r.reduce((k,r)=>(k[r[2]]=(k[r[2]]||0)+1,k),{}))} · <a href="https://openbeta.io/area/${c.u}" target="_blank" rel="noopener">OpenBeta ↗</a></span></summary>
-    <ul class="vl">${c.r.map(r=>`<li>${ckBtn('v',r[4],'','')}<a href="https://openbeta.io/climb/${r[4]}" target="_blank" rel="noopener">${esc(r[0])}</a><span>${[r[1],r[3]?r[3]+' m':'',CKD[r[2]][1].toLowerCase()].filter(Boolean).map(esc).join(' · ')}</span></li>`).join('')}</ul></details>`).join('')
+  $('#pb').innerHTML=s.c.map(c=>`<details data-cu="${c.u}"${s.c.length<=3?' open':''}><summary class="rt"><i style="background:${CKD[c.r.some(r=>r[2]==='g'||r[2]==='x')?'g':c.r.every(r=>r[2]==='b')?'b':'r'][0]}">${c.r.length}</i><span class="t">${esc(c.n)}</span></summary>
+    ${cStatsHtml(cStats(c.r))}<p class="rtx"><a href="https://openbeta.io/area/${c.u}" target="_blank" rel="noopener">Voir ce secteur sur OpenBeta ↗</a></p><ul class="vl">${c.r.map(r=>`<li>${ckBtn('v',r[4],'','')}<a href="https://openbeta.io/climb/${r[4]}" target="_blank" rel="noopener">${esc(r[0])}</a><span>${[r[1],r[3]?r[3]+' m':'',rTypeTxt(r)||CKD[r[2]][1].toLowerCase()].filter(Boolean).map(esc).join(' · ')}</span></li>`).join('')}</ul></details>`).join('')
    +`<p><button class="lglink" id="crep">Signaler un problème sur ce site</button></p><p class="note">Voies et cotations : OpenBeta (CC BY-SA), position au secteur. Cochez ✓ les voies que vous avez faites : elles s'ajoutent à votre carnet.</p>`;$('#crep').onclick=()=>report(`Site d'escalade « ${s.n} »`)}
 
 // ================= PRÈS DE MOI (localisation en direct) =================
