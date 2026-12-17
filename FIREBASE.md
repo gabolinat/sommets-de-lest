@@ -2,7 +2,7 @@
 
 1. **Créer le projet** : https://console.firebase.google.com › « Ajouter un projet » (Google Analytics : pas nécessaire).
 2. **Connexion** : *Build › Authentication › Commencer* › onglet « Mode de connexion » : activer **Adresse e-mail/Mot de passe** et **Google**.
-   Puis *Authentication › Paramètres › Domaines autorisés* › ajouter `gabolinat.github.io`.
+   Puis *Authentication › Paramètres › Domaines autorisés* › ajouter `sommets-quebec.github.io`.
 3. **Base de données** : *Build › Firestore Database › Créer une base de données* › mode **production** › région `northamerica-northeast1 (Montréal)`.
    Onglet **Règles** : coller tout le contenu de `firestore.rules`, puis **Publier**.
 4. **Configuration Web** : *Paramètres du projet (⚙) › Vos applications › </>* (application Web) › copier l'objet `firebaseConfig`
