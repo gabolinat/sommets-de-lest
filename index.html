@@ -291,6 +291,18 @@ body.mob #page h1{font-size:28px}
 
 
 
+
+/* ======== BIENVENUE / CRÉER UN COMPTE ======== */
+#wel{position:fixed;inset:0;z-index:61;background:#0008;display:flex;align-items:center;justify-content:center;padding:16px}
+#wel[hidden]{display:none}
+#wel .box{background:var(--panel);color:var(--ink);border-radius:16px;max-width:430px;width:100%;max-height:calc(100% - 24px);overflow-y:auto;box-shadow:0 10px 40px #0004;position:relative}
+#wel .bd{padding:26px 24px calc(20px + env(safe-area-inset-bottom))}
+#wel h2{margin:10px 0 4px;font-size:24px;font-weight:800}#wel .aform{margin:8px 0 4px;gap:10px}
+.wlogo{width:52px;height:52px;border-radius:12px;background:var(--acc);display:grid;place-items:center}.wlogo svg{width:34px;height:34px;fill:#fff}
+.wx{position:absolute;top:10px;right:10px;border:0;background:none;font-size:18px;cursor:pointer;color:var(--mute);width:36px;height:36px}
+.wsw{text-align:center;margin:10px 0 2px;font-size:14px}.wsw .lglink{font-size:14px;font-weight:700;color:var(--acc)}
+.wlater{display:block;width:100%;border:0;background:none;color:var(--mute);font-weight:600;cursor:pointer;padding:10px;font-size:14px}
+#wel.login .wup{display:none}
 /* ======== AMIS ======== */
 [data-badge]:not([data-badge=""]){position:relative}
 [data-badge]:not([data-badge=""])::after{content:attr(data-badge);position:absolute;top:-4px;right:-4px;min-width:17px;height:17px;border-radius:9px;background:var(--acc);color:#fff;font-size:11px;font-weight:800;line-height:17px;text-align:center;padding:0 4px;border:2px solid var(--panel)}
@@ -430,6 +442,24 @@ body.mob.map #attr{display:block;bottom:auto;top:calc(60px + env(safe-area-inset
 <div id="readout"></div>
 <div id="zoomb" role="group" aria-label="Zoom et position"><button id="zIn" aria-label="Zoomer" title="Zoomer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d='M12 5v14M5 12h14'/></svg></button><button id="zOut" aria-label="Dézoomer" title="Dézoomer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d='M5 12h14'/></svg></button><button id="zLive" aria-label="Suivre ma position en direct" title="Ma position en direct" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d='M12 2v3M12 19v3M2 12h3M19 12h3'/><circle cx='12' cy='12' r='6.5'/><circle cx='12' cy='12' r='2.2' fill='currentColor'/></svg></button></div><div id="live" hidden role="status" aria-live="polite"><div class="lv-main"></div><div class="lv-acts"></div><button class="lv-x" aria-label="Arrêter le suivi">✕</button></div>
 <div id="attr">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a><span class="src"> · Overture · OpenBeta · Copernicus · AWS Terrain Tiles</span> · <a href="#legal">Mentions légales</a></div>
+<div id="wel" role="dialog" aria-modal="true" aria-labelledby="welh" hidden><div class="box"><div class="bd">
+ <button class="wx" id="welx" aria-label="Fermer">✕</button>
+ <div class="wlogo"><svg viewBox="0 0 24 24"><path d="m3 19 6.5-11 3.5 5.5 2-3 6 8.5Z"/></svg></div>
+ <h2 id="welh">Créez votre compte</h2>
+ <p class="sub" id="welsub">Gratuit. Gardez votre carnet sur tous vos appareils, ajoutez vos amis et organisez des sorties ensemble.</p>
+ <button class="agoogle" id="welg"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23 12.3c0-.8-.1-1.6-.2-2.3H12v4.4h6.2a5.3 5.3 0 0 1-2.3 3.5v2.9h3.7c2.2-2 3.4-5 3.4-8.5Z"/><path fill="#34A853" d="M12 23.5c3.1 0 5.7-1 7.6-2.8L15.9 18c-1 .7-2.3 1.1-3.9 1.1-3 0-5.5-2-6.4-4.7H1.8v2.9a11.5 11.5 0 0 0 10.2 6.2Z"/><path fill="#FBBC05" d="M5.6 14.4a6.9 6.9 0 0 1 0-4.4V7.1H1.8a11.5 11.5 0 0 0 0 10.2l3.8-2.9Z"/><path fill="#EA4335" d="M12 4.9c1.7 0 3.2.6 4.4 1.7l3.3-3.3A11.5 11.5 0 0 0 1.8 7.1l3.8 2.9C6.5 7.2 9 4.9 12 4.9Z"/></svg>Continuer avec Google</button>
+ <div class="aor"><span>ou avec votre courriel</span></div>
+ <form id="welf" class="aform" novalidate>
+  <label class="wup">Nom ou surnom<input name="n" autocomplete="nickname" maxlength="40"></label>
+  <label>Courriel<input name="e" type="email" autocomplete="email" required></label>
+  <label class="wup">Confirmer le courriel<input name="e2" type="email" autocomplete="off"></label>
+  <label>Mot de passe<input name="p" type="password" autocomplete="new-password" minlength="6" required></label>
+  <p class="aerr" role="alert"></p><button type="submit" class="abtn" id="welb">Créer mon compte</button>
+ </form>
+ <p class="wsw"><span id="welq">Vous avez déjà un compte ?</span> <button class="lglink" id="welm">Se connecter</button></p>
+ <button class="wlater" id="well">Plus tard, continuer sans compte</button>
+ <p class="note" style="margin-top:8px">Le site reste entièrement utilisable sans compte. Votre courriel et votre carnet sont gardés chez Google Firebase ; voir les <a href="#legal" id="wellg">mentions légales</a>.</p>
+</div></div></div>
 <div id="tos" role="dialog" aria-modal="true" aria-labelledby="tosh" hidden><div class="box"><div class="bd">
  <h2 id="tosh">Conditions d'utilisation</h2>
  <p>Bienvenue sur <b>Sommets de l'Est en 3D</b>. En utilisant ce site, vous acceptez ce qui suit :</p>
@@ -1566,7 +1596,7 @@ PG.legal=()=>{page(`<div class="legal"><h1>Mentions légales</h1><p class="sub">
   $('#lgreset').onclick=()=>{LS.set('tos',null);showTos()};
   document.querySelectorAll('.legal .toc a').forEach(a=>a.onclick=e=>{e.preventDefault();const t=document.getElementById(a.getAttribute('href').slice(1));if(t)t.scrollIntoView({behavior:'smooth'})})};
 function showTos(){$('#tos').hidden=false;setTimeout(()=>$('#tosok').focus(),50)}
-$('#tosok').onclick=()=>{LS.set('tos',TOSV);$('#tos').hidden=true};
+$('#tosok').onclick=()=>{LS.set('tos',TOSV);$('#tos').hidden=true;maybeWelcome()};
 $('#toslink').onclick=()=>{$('#tos').hidden=true};
 if(LS.get('tos',null)!==TOSV&&location.hash!=='#legal')showTos();
 
@@ -1589,7 +1619,7 @@ const TS=()=>firebase.firestore.FieldValue.serverTimestamp();
 const uref=uid=>FB.db.collection('users').doc(uid);
 function authMsg(e){const c=(e&&e.code)||'';if(/api-key/.test(c))return 'Configuration Firebase invalide : vérifiez firebase-config.js.';if(/configuration-not-found/.test(c))return 'La connexion n\'est pas encore activée dans Firebase (Authentication › Commencer).';return ({'auth/invalid-email':"Adresse courriel invalide.",'auth/missing-password':'Entrez un mot de passe.','auth/weak-password':'Mot de passe trop faible (6 caractères minimum).','auth/email-already-in-use':'Un compte existe déjà avec ce courriel. Connectez-vous.','auth/invalid-credential':'Courriel ou mot de passe incorrect.','auth/wrong-password':'Courriel ou mot de passe incorrect.','auth/user-not-found':'Aucun compte avec ce courriel.','auth/too-many-requests':'Trop d\'essais. Réessayez dans quelques minutes.','auth/popup-closed-by-user':'Connexion annulée.','auth/network-request-failed':'Pas de connexion Internet.','auth/requires-recent-login':'Pour cette action, reconnectez-vous d\'abord.','auth/unauthorized-domain':'Ce domaine n\'est pas autorisé dans Firebase (Authentication › Paramètres › Domaines autorisés).','auth/operation-not-allowed':'Ce mode de connexion n\'est pas activé dans Firebase.'})[c]||('Erreur : '+(e&&e.message||c))}
 // --- connexion ---
-async function onAuth(u){FB.user=u;FB.admin=false;FB.blocked=false;FB.prof=null;
+async function onAuth(u){FB.user=u;setTimeout(()=>authReadyRes&&authReadyRes(),0);if(u&&!$('#wel').hidden){$('#wel').hidden=true;LS.set('welcome',Date.now())}FB.admin=false;FB.blocked=false;FB.prof=null;
   if(u){try{const r=uref(u.uid),s=await r.get();
       if(!s.exists)await r.set({name:u.displayName||(u.email||'').split('@')[0],email:u.email||'',createdAt:TS(),lastSeen:TS(),blocked:false});
       else await r.update({lastSeen:TS(),email:u.email||''}).catch(()=>{});
@@ -1874,6 +1904,22 @@ async function handleInvite(code){const ok=await fbLoad();if(!ok)return;if(!FB.u
   if(!FB.code)await ensureProfile();await loadFriends();
   try{const m=await addFriendByCode(code);toast(m)}catch(x){toast(x.message||authMsg(x))}amisTab='list';location.replace('#amis')}
 
+
+// --- fenêtre de bienvenue : proposer de créer un compte dès la première visite ---
+let authReadyRes;const authReady=new Promise(r=>authReadyRes=r);
+async function maybeWelcome(force){if(!force&&LS.get('welcome',null))return;const ok=await fbLoad();if(!ok)return;
+  await Promise.race([authReady,new Promise(r=>setTimeout(r,6000))]);if(FB.user)return;if(!$('#tos').hidden)return;showWelcome('up')}
+function showWelcome(mode){const W=$('#wel'),f=$('#welf'),err=f.querySelector('.aerr');let m=mode;
+  const set=v=>{m=v;W.classList.toggle('login',m==='in');$('#welh').textContent=m==='in'?'Se connecter':'Créez votre compte';$('#welb').textContent=m==='in'?'Se connecter':'Créer mon compte';
+    $('#welq').textContent=m==='in'?'Pas encore de compte ?':'Vous avez déjà un compte ?';$('#welm').textContent=m==='in'?'Créer un compte':'Se connecter';f.p.autocomplete=m==='in'?'current-password':'new-password';err.textContent=''};
+  set(mode);W.hidden=false;if(!MOB)setTimeout(()=>(m==='in'?f.e:f.n).focus(),80);
+  const close=()=>{W.hidden=true;LS.set('welcome',Date.now())};
+  $('#welx').onclick=close;$('#well').onclick=close;$('#wellg').onclick=close;$('#welm').onclick=()=>set(m==='in'?'up':'in');
+  $('#welg').onclick=async()=>{err.textContent='';try{await signGoogle();close();toast('Bienvenue !')}catch(x){err.textContent=authMsg(x)}};
+  f.onsubmit=async e=>{e.preventDefault();err.textContent='';const em=f.e.value.trim();
+    if(m==='up'&&em.toLowerCase()!==f.e2.value.trim().toLowerCase()){err.textContent='Les deux adresses courriel ne sont pas identiques.';f.e2.focus();return}
+    const b=$('#welb');b.disabled=true;try{if(m==='up')await signUp(f.n.value.trim(),em,f.p.value);else await signIn(em,f.p.value);close();if(m==='in')toast('Content de vous revoir !')}catch(x){err.textContent=authMsg(x)}b.disabled=false}}
+
 // --- page « Mon compte » ---
 PG.compte=async()=>{const ok=await fbLoad();
   if(!ok){page(`<h1>Mon compte</h1><div class="empty" style="max-width:640px">${FB.cfg&&FB.cfg.apiKey?`<p>Les comptes ne sont pas disponibles ici (connexion à Firebase impossible). Ils fonctionnent sur le site public : <a href="https://sommets-quebec.github.io/#compte">sommets-quebec.github.io</a>.</p>`:`<p>Les comptes ne sont pas encore activés sur ce site.</p><p class="sub">Administrateur : remplissez le fichier <code>firebase-config.js</code> (voir FIREBASE.md).</p>`}<p>Vous pouvez utiliser tout le site sans compte : votre carnet reste dans ce navigateur.</p></div>`);return}
@@ -1953,7 +1999,7 @@ PG.admin=async()=>{const ok=await fbLoad();if(!ok||!FB.user||!FB.admin){page(`<h
     B.innerHTML=`<div class="facts" style="max-width:760px;grid-template-columns:repeat(4,minmax(0,1fr))"><div><b>${U.length}</b><span>comptes</span></div><div><b>${act}</b><span>actifs (30 jours)</span></div><div><b>${U.reduce((a,u)=>a+(u.np||0),0)}</b><span>sommets cochés</span></div><div><b>${U.reduce((a,u)=>a+(u.nt||0),0)}</b><span>randos faites</span></div></div>
      <div class="tops" style="margin-top:20px"><div><h2>Sommets les plus gravis</h2><ol>${top.map(([k,n])=>`<li>${esc(pn(k))}<small>${n} membre${n>1?'s':''}</small></li>`).join('')||'<li>—</li>'}</ol></div><div><h2>Randonnées les plus faites</h2><ol>${tt.map(([k,n])=>`<li>${esc(tn(k))}<small>${n} membre${n>1?'s':''}</small></li>`).join('')||'<li>—</li>'}</ol></div></div>`}
   }catch(e){B.innerHTML=`<p class="tripr bad">Erreur : ${esc(e.message||e)}. Vérifiez que les règles Firestore (firestore.rules) sont publiées.</p>`}};
-fbLoad();acctBtn();
+fbLoad();acctBtn();if(LS.get('tos',null)===TOSV&&location.hash!=='#legal')maybeWelcome();
 
 PG.liste=()=>{
   page(`<h1>Tableau des sommets</h1><p class="sub">Les ${M.length} sommets et sites du site. Cliquez sur un en-tête pour trier, sur une ligne pour ouvrir la carte 3D. Cochez ceux que vous avez gravis.</p>
