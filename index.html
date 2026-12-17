@@ -552,7 +552,11 @@ h2.s{font-size:16px;font-weight:700;margin:22px 0 8px}
 #tabs button.on{color:var(--acc-t)}
 body.mob #top .logo{font-size:21px}
 @media(max-width:760px){#home .hero{padding-top:30px}#home .stats b{font-size:32px}.sky .pk.m2{display:none}}
-.hero{background:#15302a!important;color:#eef3f1}
+.hero{background:#15302a!important;color:#eef3f1;position:relative}
+.hero::before{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(21,48,42,.94) 0%,rgba(21,48,42,.72) 38%,rgba(21,48,42,.35) 70%,rgba(21,48,42,.55) 100%),url(hero.jpg) center 62%/cover no-repeat;pointer-events:none}
+.hero>*{position:relative}
+@media(max-width:900px){.hero::before{background-image:linear-gradient(180deg,rgba(21,48,42,.94) 0%,rgba(21,48,42,.8) 45%,rgba(21,48,42,.45) 100%),url(hero-m.jpg)}}
+.hcred{position:absolute!important;right:12px;bottom:6px;font-size:11px;color:var(--mute);z-index:3;margin:0}
 #home .hero h1{color:#fff;max-width:14ch}
 #home .hero .lead{color:#c9d6d0;max-width:62ch}
 .hsearch{position:relative;max-width:680px;margin:26px 0 0}
@@ -595,7 +599,7 @@ body.mob #top .logo{font-size:21px}
   <p class="lead">Les montagnes du Québec et de l'Est en 3D, réunies au même endroit : chaque sentier avec son profil, son dénivelé et son temps de marche, chaque voie d'escalade, l'état de la glace et les règles des parcs. Gratuit, sans compte obligatoire.</p>
   <div class="hsearch" role="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><input id="hsi" type="search" placeholder="Chercher un sommet, un sentier ou une falaise" aria-label="Chercher un sommet, un sentier ou une falaise" autocomplete="off"><div id="hsr" class="sres" role="listbox"></div></div>
   <div class="qa"><button data-go="">Ouvrir la carte 3D</button><button class="o" data-go="pres">Randonnées près de moi</button><button class="o" data-go="rando">Trouver une randonnée</button><button class="o" data-go="voies">Escalade</button><button class="o" id="rnd">Sommet au hasard</button></div>
- </div><div class="sky" id="sky"></div></div>
+ </div><div class="sky" id="sky"></div><p class="hcred">Mont Washington en 3D, rendu par le site · images Copernicus Sentinel-2, EOX · sentiers © OpenStreetMap</p></div>
  <div class="hstats"><div class="in"><div class="stats" id="hstats"></div><p class="skycap" id="skycap"></p></div></div>
  <section class="why"><div class="in"><h2>À quoi sert le site</h2><div class="whyg">
   <div><h3>Voir la montagne avant d'y aller</h3><p>Le relief en 3D, en image satellite ou en courbes de niveau, avec les vrais sentiers d'OpenStreetMap posés dessus.</p></div>
