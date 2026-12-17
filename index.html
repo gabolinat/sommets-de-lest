@@ -433,6 +433,18 @@ body.cine #panel,body.cine #ptog,body.cine #ctrl,body.cine #zoomb,body.cine #att
 #panel,#ptog,#ctrl,#zoomb,#attr,#labels,#top{transition:opacity .8s}
 body.cine #tabs,body.cine #fab,body.cine #fLoc,body.cine #fHome{opacity:0;pointer-events:none}
 .accleg{max-width:640px;margin:28px 0 10px;padding-top:16px;border-top:1px solid var(--line)}.accleg h2{font-size:18px;margin:0 0 8px}
+.iceslot{margin:10px 0}.icec{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:6px 0 12px;background:var(--panel)}
+.iceh{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.iceh small{color:var(--mute)}
+.iceb{display:inline-block;color:#fff;font-weight:800;font-size:13px;border-radius:12px;padding:3px 10px}
+.icesp{width:220px;max-width:100%;height:46px;display:block;margin:8px 0 2px;color:var(--mute)}.icel{display:flex;justify-content:space-between;gap:8px;font-size:11.5px;color:var(--mute);max-width:260px}
+.icen{margin:6px 0 0;font-size:13.5px;font-weight:600}
+.icew{margin:10px 0;padding:10px 12px;border-left:4px solid var(--acc-t);background:var(--hov);border-radius:6px;font-size:13.5px;line-height:1.5}
+.vdlg{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px}
+.vbox{background:var(--panel);color:var(--ink);border-radius:12px;padding:18px 20px;max-width:460px;width:100%;max-height:92vh;overflow:auto;box-shadow:0 10px 40px rgba(0,0,0,.4)}.vbox h2{margin:0 0 8px;font-size:20px}
+.vbox .acts button,.vbox .acts .btn{flex:1}.vbox .pri{background:var(--acc);color:#fff;border-color:var(--acc)}.vbox small{font-weight:500;opacity:.85}
+.vbox .btn{display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-weight:700;text-decoration:none;color:inherit;min-height:40px}.vbox a.btn.pri{color:#fff}
+.vprog{height:10px;border-radius:5px;background:var(--hov);overflow:hidden;margin:12px 0 6px}.vprog i{display:block;height:100%;width:0;background:var(--acc);transition:width .2s}
+.vprev{width:100%;max-height:52vh;border-radius:8px;background:#000;margin:6px 0}
 </style>
 </head>
 <body>
@@ -1127,9 +1139,10 @@ async function showMountain(m,keepCam){
   const vb=ice?Math.atan2(ice.pts[0].x-top.x,-(ice.pts[0].z-top.z)):150*D2R;
   const T=toW(new THREE.Vector3(top.x*0.5,0,top.z*0.5)),d=size*KX*(innerWidth<760?1.15:0.9);
   home=viewAt(T.x,T.z,d,1.0,Math.PI-vb);
-  if(!keepCam){sel=-1;const S=toW(top.clone());const info={name:m.n,alt:m.alt||Math.round(best),eye:[m.st,regOf(m),m.t?m.t+' de Québec':''].filter(Boolean).join(' · '),
+  const info={name:m.n,alt:m.alt||Math.round(best),eye:[m.st,regOf(m),m.t?m.t+' de Québec':''].filter(Boolean).join(' · '),
       sub:[m.c.h?m.c.h+' sentier'+(m.c.h>1?'s':''):'',(m.c.g+m.c.r)?(m.c.g+m.c.r)+' voie'+((m.c.g+m.c.r)>1?'s':'')+' d\'escalade':''].filter(Boolean).join(' · ')||'Relief en 3D'};
-    (async()=>{if(mode==='sat'&&cineOn&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const L=$('#load');L.textContent='Chargement des images satellite…';L.style.display='block';
+  cineArgs={m,D,S:toW(top.clone()),T,hd:Math.PI-vb,d,info};
+  if(!keepCam){sel=-1;const S=cineArgs.S;(async()=>{if(mode==='sat'&&cineOn&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const L=$('#load');L.textContent='Chargement des images satellite…';L.style.display='block';
       await Promise.race([Promise.all([satPrefetch(D.lat,D.lon),blendP||Promise.resolve()]),new Promise(r=>setTimeout(r,5000))]);L.style.display='none';
       if(cur!==m||location.hash.slice(1).split('/')[0]!=='m-'+m.id)return}
     if(!cineStart(m,S,T,Math.PI-vb,d,info))fly(home[0].clone(),home[1].clone(),1800)})()}
@@ -1158,6 +1171,122 @@ function setMark(f){if(!mg)return;const it=curIt();if(!it)return;const v=f==null
   if(!v){if(mark)mark.visible=false;return}
   if(!mark){mark=new THREE.Group();const s1=new THREE.Mesh(new THREE.SphereGeometry(6,16,12),new THREE.MeshBasicMaterial({color:0xffffff}));const s2=new THREE.Mesh(new THREE.SphereGeometry(4.2,16,12),new THREE.MeshBasicMaterial({color:0x13242e}));mark.add(s1,s2);mg.add(mark)}
   mark.visible=true;mark.position.copy(v).y+=4}
+// ================= ÉTAT DE LA GLACE (estimation selon les températures) =================
+const ICE_URL='https://api.open-meteo.com/v1/forecast';
+const ICEC=LS.get('icew',null)||{};
+async function iceWeather(pts){const now=Date.now(),need=pts.filter(p=>!ICEC[p.key]||now-ICEC[p.key].t>3*3600e3),out={};
+  for(let i=0;i<need.length;i+=80){const b=need.slice(i,i+80);
+    const u=`${ICE_URL}?latitude=${b.map(p=>p.la.toFixed(3)).join(',')}&longitude=${b.map(p=>p.lo.toFixed(3)).join(',')}&daily=temperature_2m_max,temperature_2m_min&past_days=21&forecast_days=3&timezone=America%2FToronto`;
+    const r=await fetch(u);if(!r.ok)throw new Error('météo '+r.status);let j=await r.json();if(j&&j.error)throw new Error(j.reason||'météo');if(!Array.isArray(j))j=[j];
+    j.forEach((d,k)=>{ICEC[b[k].key]={t:now,d:{time:d.daily.time,mx:d.daily.temperature_2m_max,mn:d.daily.temperature_2m_min}}})}
+  try{const keep={};for(const [k,v] of Object.entries(ICEC))if(now-v.t<6*3600e3)keep[k]=v;LS.set('icew',keep)}catch(e){}
+  for(const p of pts)out[p.key]=ICEC[p.key]&&ICEC[p.key].d;return out}
+const ICECLS={off:['Hors saison','#8a929a'],none:['Pas de glace probable','#6b7280'],thin:['Glace en formation, sans doute trop mince','#4f86c6'],maybe:['Glace possible : à vérifier sur place','#2563a8'],good:['Conditions de glace probables : à vérifier sur place','#163f75']};
+function iceEst(d){const today=new Date().toLocaleDateString('en-CA',{timeZone:'America/Toronto'});let ti=d.time.indexOf(today);if(ti<0)ti=Math.min(d.time.length-1,21);
+  let I=0;const mean=[];for(let i=0;i<d.time.length;i++){const a=d.mx[i],b=d.mn[i];mean.push(a==null||b==null?null:(a+b)/2)}
+  for(let i=0;i<=ti;i++){const tm=mean[i],mx=d.mx[i];if(tm==null)continue;if(tm<0)I+=-tm;if(mx>0)I-=mx*1.5;I=Math.max(0,I)}
+  const thaw=[ti-2,ti-1,ti].some(i=>i>=0&&d.mx[i]>2),warmNext=[ti+1,ti+2].some(i=>d.mx[i]!=null&&d.mx[i]>2),coldNext=[ti+1,ti+2].every(i=>d.mx[i]!=null&&d.mx[i]<-3);
+  const mo=+today.slice(5,7);let cls=mo>=5&&mo<=10?'off':I<15?'none':I<50?'thin':I<120?'maybe':'good';
+  return {cls,I:Math.round(I),thaw,warmNext,coldNext,mean:mean.slice(Math.max(0,ti-13),ti+3),days:d.time.slice(Math.max(0,ti-13),ti+3),ti:Math.min(13,ti)}}
+const ICEWARN=`<p class="icew"><b>⚠ Estimation automatique, pas une observation.</b> Elle est calculée seulement à partir des températures des trois dernières semaines (Open-Meteo). Elle ne voit pas la glace : le soleil, le débit de l'eau, la neige, l'altitude et la qualité de la glace changent tout. <b>Ne partez jamais grimper sur la foi de cette estimation.</b> Vérifiez sur place et auprès des grimpeurs locaux, et renoncez au moindre doute.</p>`;
+function iceSpark(e){const n=e.mean.length,W=220,H=46,mid=H/2,sc=v=>Math.max(-mid+2,Math.min(mid-2,v*1.4));
+  return `<svg class="icesp" viewBox="0 0 ${W} ${H}" role="img" aria-label="Température moyenne des 14 derniers jours et des 2 prochains"><line x1="0" y1="${mid}" x2="${W}" y2="${mid}" stroke="currentColor" opacity=".35"/>${e.mean.map((v,i)=>{if(v==null)return '';const w=W/n-2,x=i*W/n+1,h=Math.abs(sc(v)),y=v<0?mid:mid-h;return `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${Math.max(1,h).toFixed(1)}" fill="${v<0?'#3b82c4':'#d14000'}" opacity="${i>e.ti?.45:1}"><title>${e.days[i]} : ${v.toFixed(1)} °C</title></rect>`}).join('')}</svg>`}
+function iceCardHtml(e,compact){const [lab,col]=ICECLS[e.cls];
+  const notes=[];if(e.cls!=='off'){if(e.thaw)notes.push('Redoux ces derniers jours : glace fragile, chutes de glace possibles.');if(e.warmNext)notes.push('Redoux prévu dans les prochains jours.');else if(e.coldNext&&e.cls!=='good')notes.push('Froid prévu : la glace devrait continuer à se former.')}
+  return `<div class="icec"><div class="iceh"><span class="iceb" style="background:${col}">${esc(lab)}</span>${e.cls!=='off'?`<small>Indice de gel : ${e.I} degrés-jours</small>`:''}</div>${iceSpark(e)}<div class="icel"><span>14 derniers jours</span><span>bleu : sous 0 °C · orange : au-dessus</span></div>${notes.map(n=>`<p class="icen">${esc(n)}</p>`).join('')}${compact?'':ICEWARN}</div>`}
+async function fillIce(el,la,lo,key){if(!el)return;el.innerHTML='<p class="sub">Calcul de l\'état de la glace…</p>';
+  try{const w=await iceWeather([{la,lo,key}]);const d=w[key];if(!d)throw 0;el.innerHTML=`<h2 class="s">État de la glace (estimation)</h2>`+iceCardHtml(iceEst(d))}
+  catch(x){el.innerHTML=`<p class="sub">Estimation de la glace indisponible pour le moment (service météo injoignable).</p>`}}
+const pgGlace=async()=>{page(`<h1>État de la glace (estimation)</h1>${ICEWARN}<p class="sub">Chargement des températures…</p>`);
+  const S=await climbData();if(location.hash!=='#glace')return;
+  const L=S.filter(s=>s.k.g||s.k.x);
+  let W;try{W=await iceWeather(L.map(s=>({la:s.la,lo:s.lo,key:'s'+s.i})))}catch(x){page(`<h1>État de la glace (estimation)</h1>${ICEWARN}<p>Le service météo est injoignable pour le moment. Réessayez plus tard.</p>`);return}
+  if(location.hash!=='#glace')return;
+  const rows=L.map(s=>({s,e:W['s'+s.i]?iceEst(W['s'+s.i]):null})).filter(r=>r.e);
+  const ord={good:4,maybe:3,thin:2,none:1,off:0};rows.sort((a,b)=>ord[b.e.cls]-ord[a.e.cls]||b.e.I-a.e.I);
+  const cnt=c=>rows.filter(r=>r.e.cls===c).length;
+  page(`<h1>État de la glace (estimation)</h1>${ICEWARN}
+   <p class="sub">${rows.length} sites de glace et de mixte. En ce moment : ${cnt('good')} « probables », ${cnt('maybe')} « possibles », ${cnt('thin')} « en formation », ${cnt('none')} « pas de glace probable »${cnt('off')?`, ${cnt('off')} hors saison`:''}. Mis à jour toutes les 3 heures environ.</p>
+   <div style="overflow-x:auto"><table class="tb"><thead><tr><th>Site</th><th>Région</th><th>Estimation</th><th class="num">Indice de gel</th><th>14 jours</th><th>À noter</th></tr></thead><tbody>
+   ${rows.map(({s,e})=>{const [lab,col]=ICECLS[e.cls];return `<tr class="cl" data-go="esc-${s.i}"><td><b>${esc(s.n)}</b><br><small class="sub">${(s.k.g||0)+(s.k.x||0)} voies de glace ou de mixte</small></td><td>${esc(s.g)}</td><td><span class="iceb" style="background:${col}">${esc(lab)}</span></td><td class="num">${e.I}</td><td>${iceSpark(e)}</td><td>${e.thaw?'Redoux récent':''}${e.warmNext?(e.thaw?' · ':'')+'Redoux prévu':''}</td></tr>`}).join('')}
+   </tbody></table></div><p class="note">Températures : <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a> (CC BY 4.0), modèle météo au point du site. Indice de gel : somme des degrés sous 0 °C des trois dernières semaines, réduite par les journées de redoux. Méthode maison, non validée.</p>`)};
+
+// ================= VIDÉO DE LA CINÉMATIQUE (téléchargement) =================
+let REC=null,cineArgs=null;
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function loadMuxer(){return window.Mp4Muxer?Promise.resolve():new Promise((res,rej)=>{const s=document.createElement('script');s.src='vendor/mp4-muxer.js';s.onload=res;s.onerror=()=>rej(new Error('muxer'));document.head.appendChild(s)})}
+async function pickCodec(W,H){if(!('VideoEncoder' in window)||!('VideoFrame' in window))return null;
+  for(const codec of ['avc1.640033','avc1.640028','avc1.4d0033','avc1.4d0028','avc1.42003e','avc1.42002a']){try{const c={codec,width:W,height:H,bitrate:9e6,framerate:30};const s=await VideoEncoder.isConfigSupported(c);if(s.supported)return c}catch(e){}}return null}
+function vidDialog(){if(!cineArgs||!cur)return;const d=document.createElement('div');d.className='vdlg';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-label','Télécharger la vidéo');
+  d.innerHTML=`<div class="vbox"><h2>Vidéo de la cinématique</h2><p class="sub">Une vidéo MP4 de 9 secondes de « ${esc(cur.n)} », prête pour Instagram, TikTok ou Facebook. Elle utilise le fond actuel (${mode==='sat'?'satellite':'relief'}).</p>
+   <div class="acts"><button data-f="v" class="pri">Verticale 1080 × 1920<br><small>Reels, Stories, TikTok</small></button><button data-f="h">Horizontale 1920 × 1080<br><small>YouTube, Facebook</small></button></div>
+   <p class="sub" style="font-size:12.5px">La vidéo est créée dans votre navigateur (rien n'est envoyé au site) et inclut les crédits des données de la carte. Comptez de 20 secondes à 2 minutes selon l'appareil.</p><div class="acts"><button data-x>Annuler</button></div></div>`;
+  document.body.appendChild(d);const close=()=>d.remove();d.querySelector('[data-x]').onclick=close;d.onclick=e=>{if(e.target===d)close()};
+  d.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{close();recCine(b.dataset.f==='v'?[1080,1920]:[1920,1080])});d.querySelector('[data-f]').focus()}
+function drawSpaced(g,txt,x,y,sp){if('letterSpacing' in g){g.letterSpacing=sp+'px';g.fillText(txt,x,y);g.letterSpacing='0px';return}let cx=x;for(const ch of txt){g.fillText(ch,cx,y);cx+=g.measureText(ch).width+sp}}
+function drawCineOverlay(g,W,H,t,info){const E=easeO,cl=v=>Math.max(0,Math.min(1,v)),vert=H>W,U=Math.min(W,H)/1080;
+  const bar=cl(t/0.9)*(t<6.7?1:1-cl((t-6.7)/0.9)),bh=(vert?0.085:0.11)*H*E(bar);
+  // vignette
+  if(bar>0){g.save();g.globalAlpha=bar;let gr=g.createLinearGradient(0,H,0,H*0.45);gr.addColorStop(0,'rgba(0,0,0,.66)');gr.addColorStop(.6,'rgba(0,0,0,.22)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,W,H);
+    gr=g.createRadialGradient(W/2,H/2,Math.min(W,H)*.35,W/2,H/2,Math.max(W,H)*.75);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(0,0,0,.5)');g.fillStyle=gr;g.fillRect(0,0,W,H);g.restore()}
+  // reflet
+  if(t>1.5&&t<3.1){const k=(t-1.5)/1.6,x=-0.45*W+k*1.55*W;g.save();g.globalCompositeOperation='screen';g.translate(x,0);g.transform(1,0,-0.25,1,0,0);const gr=g.createLinearGradient(0,0,0.38*W,0);gr.addColorStop(0,'rgba(255,255,255,0)');gr.addColorStop(.45,'rgba(255,236,210,.28)');gr.addColorStop(.5,'rgba(255,255,255,.5)');gr.addColorStop(.55,'rgba(255,236,210,.28)');gr.addColorStop(1,'rgba(255,255,255,0)');g.globalAlpha=Math.sin(k*Math.PI);g.fillStyle=gr;g.fillRect(0,-H*.2,0.38*W,H*1.4);g.restore()}
+  // titre
+  const ta=t<2.3?0:t<3.3?E(cl((t-2.3)/1)):t<5.9?1:1-cl((t-5.9)/0.9);
+  if(ta>0){const x=W*0.06,base=H-bh-H*(vert?0.07:0.08),dy=(1-ta)*18*U;g.save();g.globalAlpha=ta;g.fillStyle='#fff';g.shadowColor='rgba(0,0,0,.55)';g.shadowBlur=24*U;g.textBaseline='alphabetic';
+    let fs=(vert?104:96)*U;g.font=`900 ${fs}px Overpass, sans-serif`;const sp=fs*0.6*(1-E(cl((t-2.3)/2.2)))+fs*0.01;let nm=info.name;
+    while(g.measureText(nm).width+sp*nm.length>W*0.88&&fs>36*U){fs*=0.93;g.font=`900 ${fs}px Overpass, sans-serif`}
+    const yName=base-fs*1.35+dy;g.font=`700 ${15*U*1.4}px Overpass, sans-serif`;drawSpaced(g,info.eye.toUpperCase(),x,yName-fs*0.95,5*U);
+    g.font=`900 ${fs}px Overpass, sans-serif`;drawSpaced(g,nm,x,yName,sp);
+    const ak=E(cl((t-2.3)/1.5)),af=fs*0.5;g.fillStyle='#ffd2bd';g.font=`800 ${af}px Overpass, sans-serif`;const at=fmt(Math.round(info.alt*ak));g.fillText(at,x,yName+af*1.25);const aw=g.measureText(at).width;g.font=`800 ${af*0.6}px Overpass, sans-serif`;g.fillText(' m',x+aw,yName+af*1.25);
+    g.shadowBlur=0;g.fillStyle='#fc4c02';g.fillRect(x,yName+af*1.6,Math.min(W*0.4,360*U)*E(cl((t-2.7)/1.4)),3*U);
+    g.fillStyle='#fff';g.shadowBlur=12*U;g.font=`600 ${17*U*1.3}px Overpass, sans-serif`;g.fillText(info.sub,x,yName+af*1.6+30*U);g.restore()}
+  // bandes noires
+  g.fillStyle='#000';if(bh>0){g.fillRect(0,0,W,bh);g.fillRect(0,H-bh,W,bh)}
+  // fin : carte titre
+  if(t>7.5){const k=E(cl((t-7.5)/0.7));g.save();g.globalAlpha=k*0.82;g.fillStyle='#0d1c24';g.fillRect(0,0,W,H);g.globalAlpha=k;g.fillStyle='#fff';g.textAlign='center';
+    g.font=`900 ${70*U}px Overpass, sans-serif`;const a="Sommets ",b="de l'Est",wa=g.measureText(a).width,wb=g.measureText(b).width;g.textAlign='left';g.fillText(a,W/2-(wa+wb)/2,H/2);g.fillStyle='#fc4c02';g.fillText(b,W/2-(wa+wb)/2+wa,H/2);
+    g.fillStyle='#fff';g.textAlign='center';g.font=`600 ${30*U}px Overpass, sans-serif`;g.fillText('sommets-quebec.github.io',W/2,H/2+56*U);g.restore()}
+  // filigrane et crédits (obligatoires : licences des données)
+  g.save();g.textAlign='right';g.fillStyle='rgba(255,255,255,.85)';g.shadowColor='rgba(0,0,0,.6)';g.shadowBlur=6*U;g.font=`700 ${22*U}px Overpass, sans-serif`;g.fillText('sommets-quebec.github.io',W-W*0.04,(bh>H*0.03?bh-14*U:H*0.05));
+  g.textAlign='left';g.font=`500 ${14*U}px Overpass, sans-serif`;g.fillStyle='rgba(255,255,255,.75)';g.fillText(`© OpenStreetMap · OpenBeta · AWS Terrain Tiles${mode==='sat'?' · Sentinel-2 cloudless by EOX (2016), Copernicus':''}`,W*0.03,H-Math.max(10*U,bh*0.35));g.restore()}
+async function recCine([W,H]){if(REC||!cineArgs||!cur)return;const m=cur;
+  const ov=document.createElement('div');ov.className='vdlg';ov.innerHTML=`<div class="vbox" role="status" aria-live="polite"><h2>Création de la vidéo…</h2><div class="vprog"><i></i></div><p class="sub" id="vpt">Préparation</p><div class="acts"><button id="vcan">Annuler</button></div></div>`;document.body.appendChild(ov);
+  const setP=(f,txt)=>{ov.querySelector('.vprog i').style.width=(f*100).toFixed(0)+'%';ov.querySelector('#vpt').textContent=txt};
+  let cancel=false;ov.querySelector('#vcan').onclick=()=>{cancel=true};
+  const cfg=await pickCodec(W,H);
+  if(!cfg){ov.querySelector('.vbox').innerHTML=`<h2>Vidéo impossible sur ce navigateur</h2><p>Votre navigateur ne sait pas encore créer de vidéo MP4. Essayez avec Chrome, Edge ou Safari à jour (ordinateur ou téléphone).</p><div class="acts"><button id="vok">OK</button></div>`;ov.querySelector('#vok').onclick=()=>ov.remove();return}
+  try{await loadMuxer();await document.fonts.ready}catch(e){ov.remove();toast('Chargement impossible. Réessayez.');return}
+  const A=cineArgs;cineEnd(true);stopFly();tw=null;
+  const st={pr:renderer.getPixelRatio(),w:innerWidth,h:innerHeight-56,asp:cam.aspect,vo:cam.view&&cam.view.enabled?Object.assign({},cam.view):null,pos:cam.position.clone(),tg:ctl.target.clone()};
+  REC={};ctl.enabled=false;
+  const cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');
+  let muxer,enc,err=null;
+  try{
+    if(mode==='sat'){setP(0,'Chargement des images satellite…');await Promise.race([Promise.all([satPrefetch(A.D.lat,A.D.lon),blendP||Promise.resolve()]),sleep(8000)])}
+    renderer.setPixelRatio(1);renderer.setSize(W,H,false);cam.clearViewOffset();cam.aspect=W/H;cam.updateProjectionMatrix();
+    muxer=new Mp4Muxer.Muxer({target:new Mp4Muxer.ArrayBufferTarget(),video:{codec:'avc',width:W,height:H},fastStart:'in-memory'});
+    enc=new VideoEncoder({output:(c,meta)=>muxer.addVideoChunk(c,meta),error:e=>{err=e}});enc.configure(cfg);
+    const fps=30,cineF=Math.round(7.6*fps),N=Math.round(9*fps);
+    const C={p0:null,t0:null,S:A.S,Tc:A.T,K:[{h:A.hd-1.25,t:1.36,d:A.d*.34},{h:A.hd-.55,t:1.22,d:A.d*.5},{h:A.hd,t:1.0,d:A.d}]};
+    {const [p,t]=viewAt(A.S.x,A.S.z,A.d*2.6,0.8,A.hd-2.4);C.p0=p;C.t0=t}
+    for(let i=0;i<N;i++){if(cancel)throw new Error('annulé');if(err)throw err;
+      const k=Math.min(1,i/cineF),[p,t]=cinePose(k,C);cam.position.copy(p);ctl.target.copy(t);cam.lookAt(t);
+      frameTick();cam.updateMatrixWorld();
+      for(let w=0;w<(i===0?60:14);w++){updTiles();if(!(TM.loading>0||satLoading>0))break;await sleep(i===0?100:40)}updTiles();
+      renderer.render(scene,cam);g.drawImage(renderer.domElement,0,0,W,H);drawCineOverlay(g,W,H,i/fps,A.info);
+      const vf=new VideoFrame(cv,{timestamp:Math.round(i*1e6/fps),duration:Math.round(1e6/fps)});enc.encode(vf,{keyFrame:i%60===0});vf.close();
+      while(enc.encodeQueueSize>3)await sleep(5);
+      if(i%3===0){setP(i/N,`Image ${i} sur ${N}`);await sleep(0)}}
+    setP(1,'Finalisation…');await enc.flush();muxer.finalize();
+    const blob=new Blob([muxer.target.buffer],{type:'video/mp4'}),fn=`${m.id}-sommets-de-l-est-${W>H?'horizontale':'verticale'}.mp4`,file=new File([blob],fn,{type:'video/mp4'}),url=URL.createObjectURL(blob);
+    const canShare=navigator.canShare&&navigator.canShare({files:[file]});
+    ov.querySelector('.vbox').innerHTML=`<h2>Vidéo prête 🎬</h2><video src="${url}" controls playsinline muted autoplay loop class="vprev"></video><div class="acts">${canShare?'<button id="vsh" class="pri">Partager (Instagram…)</button>':''}<a class="btn${canShare?'':' pri'}" href="${url}" download="${fn}">Télécharger le MP4</a><button id="vcl">Fermer</button></div><p class="sub" style="font-size:12.5px">Sur iPhone, « Partager » permet d'enregistrer la vidéo dans Photos ou de l'envoyer directement à Instagram. Gardez les crédits des données visibles dans la vidéo.</p>`;
+    ov.querySelector('#vcl').onclick=()=>{ov.remove();URL.revokeObjectURL(url)};if(canShare)ov.querySelector('#vsh').onclick=()=>navigator.share({files:[file],title:m.n}).catch(()=>{});
+  }catch(e){try{enc&&enc.state!=='closed'&&enc.close()}catch(_){}ov.remove();if(String(e.message||e)!=='annulé')toast('La vidéo n\'a pas pu être créée : '+(e.message||e))}
+  finally{renderer.setPixelRatio(st.pr);renderer.setSize(st.w,st.h);cam.aspect=st.asp;cam.updateProjectionMatrix();REC=null;ctl.enabled=true;resize();
+    if(home)fly(home[0].clone(),home[1].clone(),600)}}
+
 // ================= CINÉMATIQUE D'ARRIVÉE SUR UNE MONTAGNE =================
 let CINE=null,cineOn=LS.get('cine',true)!==false;
 const easeIO=x=>x<.5?4*x*x*x:1-(-2*x+2)**3/2,easeO=x=>1-(1-x)**3;
@@ -1176,7 +1305,7 @@ function cineStart(m,S,Tc,hd,dH,info){const reduce=matchMedia('(prefers-reduced-
   at(5900,()=>ti.classList.remove('on'));
   at(6700,()=>document.body.classList.remove('cin'));
   return true}
-function cinePose(k){const C=CINE,A=.36;
+function cinePose(k,C=CINE){const A=.36;
   const q=(a,b,c,u)=>(1-u)*(1-u)*a+2*(1-u)*u*b+u*u*c;
   if(k<A){const e=easeO(k/A),K=C.K[0],[p,t]=viewAt(C.S.x,C.S.z,K.d,K.t,K.h);
     const pos=new THREE.Vector3().lerpVectors(C.p0,p,e),far=C.t0.distanceTo(C.S);if(far>30)pos.y+=Math.sin(e*Math.PI)*Math.min(1200,far*.45);
@@ -1306,7 +1435,7 @@ function renderPanelMountain(m,dem,R){
   const dq=encodeURIComponent(`${m.lat},${m.lon}`);
   $('#ph').innerHTML=`${cat}<h1 class="t">${esc(m.n)}</h1><p class="sub">${esc(m.st)} · ${m.t.startsWith('avion')?'accès en avion seulement':esc(m.t)+' de Québec'} · ${llTxt(m.lat,m.lon)}</p>
    <div class="facts"><div><b>${fmt(a)} m</b><span>${m.lab||('altitude'+(m.alt?'':' (≈ modèle)'))}</span></div><div><b>${nT}</b><span>sentiers nommés</span></div><div><b>${nG+nR}</b><span>voies d'escalade</span></div></div>
-   <div class="acts">${ckBtn('p',m.id,'Gravi','Gravi ?')}${ckBtn('w',m.id,'À faire','À faire')}<button id="plo" title="Tracer mon propre itinéraire sur les sentiers">Tracer un itinéraire</button>${m.t.startsWith('avion')?'':`<a href="https://www.google.com/maps/dir/?api=1&origin=Qu%C3%A9bec%2C%20QC&destination=${dq}" target="_blank" rel="noopener">Route ↗</a>`}<a href="https://www.windy.com/${m.lat.toFixed(3)}/${m.lon.toFixed(3)}?${m.lat.toFixed(3)},${m.lon.toFixed(3)},12" target="_blank" rel="noopener">Météo ↗</a><a href="https://www.google.com/search?q=${encodeURIComponent(m.n.replace(/^Mont /,'Mount ')+' mountain-forecast')}" target="_blank" rel="noopener">Prévisions sommet ↗</a></div>`;
+   <div class="acts">${ckBtn('p',m.id,'Gravi','Gravi ?')}${ckBtn('w',m.id,'À faire','À faire')}<button id="plo" title="Tracer mon propre itinéraire sur les sentiers">Tracer un itinéraire</button><button id="vidb" title="Télécharger la cinématique en vidéo MP4 (Instagram, TikTok…)">🎬 Vidéo</button>${m.t.startsWith('avion')?'':`<a href="https://www.google.com/maps/dir/?api=1&origin=Qu%C3%A9bec%2C%20QC&destination=${dq}" target="_blank" rel="noopener">Route ↗</a>`}<a href="https://www.windy.com/${m.lat.toFixed(3)}/${m.lon.toFixed(3)}?${m.lat.toFixed(3)},${m.lon.toFixed(3)},12" target="_blank" rel="noopener">Météo ↗</a><a href="https://www.google.com/search?q=${encodeURIComponent(m.n.replace(/^Mont /,'Mount ')+' mountain-forecast')}" target="_blank" rel="noopener">Prévisions sommet ↗</a></div>`;
   const idx=it=>items.indexOf(it);
   const crag=it=>{const c=it.d;return `<details${c.k==='g'?' open':''}><summary class="rt" data-k="${idx(it)}"><i style="background:${it.col}">${c.r.length}</i><span class="t">${esc(short(c.n))}</span><span class="g">${esc(c.p)}</span></summary>
     ${cStatsHtml(cStats(c.r))}<p class="rtx"><a href="https://openbeta.io/area/${esc(c.u)}" target="_blank" rel="noopener">Voir ce secteur sur OpenBeta ↗</a></p><ul class="vl">${c.r.map(r=>`<li><a href="https://openbeta.io/climb/${esc(r.u)}" target="_blank" rel="noopener">${esc(r.n)}</a><span>${[r.g,r.l?r.l+' m':'',rTypeTxt(r)].filter(Boolean).map(esc).join(' · ')}</span></li>`).join('')}</ul></details>`};
@@ -1320,6 +1449,7 @@ function renderPanelMountain(m,dem,R){
    <div class="tools"><label class="sub" style="flex:1">Temps selon mon rythme</label>${paceSel()}</div>
    <div id="tl">${trs.map(it=>{const t=it.d,[dl,dc]=diff(t);return `<button class="rt" data-k="${idx(it)}" data-n="${esc(norm(t.n))}"><i style="background:${it.col}"></i><span class="t"><span class="ok"></span>${esc(t.n)}</span><span class="g"><span class="tag" style="background:${dc}" title="${dl}"></span>${t.km.toLocaleString('fr-CA')} km · +${fmt(t.up)} m · ${fmt(t.hi)} m max · ${hm(TT(t.km,t.up,t.dn))}</span></button>`}).join('')}</div>`;
   else h+=`<h2 class="s">Randonnées</h2><p class="sub">Aucun sentier nommé n'est cartographié ici dans OpenStreetMap.</p>`;
+  if(iceC.length||cls.length)h+=`<div id="miceest" class="iceslot"></div>`;
   if(iceC.length)h+=`<h2 class="s">Escalade de glace · OpenBeta</h2>`+(rockC.length?'':ctypesHelp())+iceC.map(crag).join('');
   if(cls.length)h+=`<h2 class="s">Classiques de glace · position approximative</h2><p class="sub">Absentes d'OpenBeta ; nom et cotation d'après les guides publiés, tracé placé à la main.</p>`+cls.map(it=>`<button class="rt" data-k="${idx(it)}"><i style="background:${COL.cl}">G</i><span class="t">${esc(it.d.n)}</span><span class="g">${esc(it.d.g)}</span></button><p class="rtx"><a href="https://www.google.com/search?q=${encodeURIComponent(it.d.n+' '+m.n.replace(/^Mont /,'Mount ')+' mountainproject')}" target="_blank" rel="noopener">Chercher « ${esc(it.d.n)} » sur Mountain Project ↗</a></p>`).join('');
   if(rockC.length)h+=`<h2 class="s">Escalade de rocher · OpenBeta</h2>`+cStatsHtml(cStats(rockC.flatMap(i=>i.d.r)),1)+ctypesHelp()+rockC.map(crag).join('');
@@ -1330,7 +1460,7 @@ function renderPanelMountain(m,dem,R){
   const q=$('#q');if(q)q.oninput=()=>{const v=norm(q.value.trim());for(const b of document.querySelectorAll('#tl .rt'))b.hidden=v&&!b.dataset.n.includes(v)};
   const so2=$('#sort');if(so2){so2.value=sortBy;so2.onchange=()=>{sortBy=so2.value;renderPanelMountain(m,dem,R)}}
   bindPace(()=>{const st=$('#pb').scrollTop;renderPanelMountain(m,dem,R);$('#pb').scrollTop=st});
-  $('#plo').onclick=()=>openPlanner();{const ob=$('#offb');if(ob)ob.onclick=()=>{ob.disabled=true;saveOffline(m)}}$('#mrep').onclick=()=>report(`Sommet « ${m.n} »`);
+  $('#plo').onclick=()=>openPlanner();$('#vidb').onclick=vidDialog;fillIce(document.getElementById('miceest'),m.lat,m.lon,'m-'+m.id);{const ob=$('#offb');if(ob)ob.onclick=()=>{ob.disabled=true;saveOffline(m)}}$('#mrep').onclick=()=>report(`Sommet « ${m.n} »`);
   if(trs.length)xReady.then(()=>setTimeout(renderLoops,30));
 }
 
@@ -1657,7 +1787,7 @@ async function showClimbs(){await mapReady();makePins();const S=await climbData(
   for(const s of S)s._q=s._q||norm(s.n+' '+s.g+' '+s.c.map(c=>c.n+' '+c.r.map(r=>r[0]).join(' ')).join(' '));
   frameList(S.filter(s=>s.la<49.5&&s.lo>-76).map(s=>({lat:s.la,lon:s.lo})),200);
   const N=S.reduce((a,s)=>a+s.nr,0),NI=S.reduce((a,s)=>a+(s.k.g||0)+(s.k.x||0),0);
-  $('#ph').innerHTML=`<button class="back" data-go="">← Toute la carte</button><h1 class="t">Carte de l'escalade</h1><p class="sub">${fmt(N)} voies dont ${fmt(NI)} de glace et de mixte, dans ${S.length} sites (Québec et sommets voisins). Données OpenBeta (base ouverte et collaborative) : certaines falaises y manquent encore.</p><div class="acts"><button data-go="voies">☰ Tableau de toutes les voies, avec filtres</button></div>
+  $('#ph').innerHTML=`<button class="back" data-go="">← Toute la carte</button><h1 class="t">Carte de l'escalade</h1><p class="sub">${fmt(N)} voies dont ${fmt(NI)} de glace et de mixte, dans ${S.length} sites (Québec et sommets voisins). Données OpenBeta (base ouverte et collaborative) : certaines falaises y manquent encore.</p><div class="acts"><button data-go="voies">☰ Tableau de toutes les voies, avec filtres</button><button data-go="glace">❄ État de la glace</button></div>
    <div class="seg" role="group" aria-label="Type d'escalade" id="cseg">${[['','Tout'],...CTO.split('').map(c=>[c,CT[c][0]])].map(([k,n])=>`<button data-cf="${k}" aria-pressed="${climbF===k}"${k?` title="${esc(CT[k][2])}"`:''}>${n}</button>`).join('')}</div>${ctypesHelp()}
    <div class="tools"><input id="cq" type="search" placeholder="Site, secteur ou voie" aria-label="Chercher" value="${esc(climbQ)}" style="flex:1"></div>`;
   const draw=()=>{let h='',g='';const L=S.filter(climbMatch);for(const s of S)if(s.L)s.L.off=!climbMatch(s);
@@ -1672,9 +1802,9 @@ async function showClimbSite(i){await mapReady();makePins();const S=await climbD
   const done=s.c.reduce((a,c)=>a+c.r.filter(r=>CK.v[r[4]]).length,0);
   $('#ph').innerHTML=`<button class="back" data-go="esc">← Carte de l'escalade</button><h1 class="t">${esc(s.n)}</h1><p class="sub">${esc(s.g)} · ${s.nr} voie${s.nr>1?'s':''}${done?` · ${done} faite${done>1?'s':''}`:''}</p>${cStatsHtml(s.st,1)}${ctypesHelp()}
    <div class="acts">${near?`<button data-go="m-${near[0].id}">Voir en 3D : ${esc(near[0].n)}</button>`:''}<a href="https://www.google.com/maps/dir/?api=1&destination=${s.la},${s.lo}" target="_blank" rel="noopener">Route ↗</a><a href="https://www.windy.com/${s.la.toFixed(3)}/${s.lo.toFixed(3)}?${s.la.toFixed(3)},${s.lo.toFixed(3)},12" target="_blank" rel="noopener">Météo ↗</a></div>`;
-  $('#pb').innerHTML=s.c.map(c=>`<details data-cu="${c.u}"${s.c.length<=3?' open':''}><summary class="rt"><i style="background:${CKD[c.r.some(r=>r[2]==='g'||r[2]==='x')?'g':c.r.every(r=>r[2]==='b')?'b':'r'][0]}">${c.r.length}</i><span class="t">${esc(c.n)}</span></summary>
+  $('#pb').innerHTML=((s.k.g||s.k.x)?`<div id="siceest" class="iceslot"></div>`:'')+s.c.map(c=>`<details data-cu="${c.u}"${s.c.length<=3?' open':''}><summary class="rt"><i style="background:${CKD[c.r.some(r=>r[2]==='g'||r[2]==='x')?'g':c.r.every(r=>r[2]==='b')?'b':'r'][0]}">${c.r.length}</i><span class="t">${esc(c.n)}</span></summary>
     ${cStatsHtml(cStats(c.r))}<p class="rtx"><a href="https://openbeta.io/area/${c.u}" target="_blank" rel="noopener">Voir ce secteur sur OpenBeta ↗</a></p><ul class="vl">${c.r.map(r=>`<li>${ckBtn('v',r[4],'','')}<a href="https://openbeta.io/climb/${r[4]}" target="_blank" rel="noopener">${esc(r[0])}</a><span>${[r[1],r[3]?r[3]+' m':'',rTypeTxt(r)||CKD[r[2]][1].toLowerCase()].filter(Boolean).map(esc).join(' · ')}</span></li>`).join('')}</ul></details>`).join('')
-   +`<p><button class="lglink" id="crep">Signaler un problème sur ce site</button></p><p class="note">Voies et cotations : OpenBeta (CC BY-SA), position au secteur. Cochez ✓ les voies que vous avez faites : elles s'ajoutent à votre carnet.</p>`;$('#crep').onclick=()=>report(`Site d'escalade « ${s.n} »`)}
+   +`<p><button class="lglink" id="crep">Signaler un problème sur ce site</button></p><p class="note">Voies et cotations : OpenBeta (CC BY-SA), position au secteur. Cochez ✓ les voies que vous avez faites : elles s'ajoutent à votre carnet.</p>`;$('#crep').onclick=()=>report(`Site d'escalade « ${s.n} »`);if(s.k.g||s.k.x)fillIce(document.getElementById('siceest'),s.la,s.lo,'s'+s.i)}
 
 // ================= PRÈS DE MOI (localisation en direct) =================
 let ME=LS.get('me',null),meWatch=null,meL=null,meSrc=ME?ME.src:'',meErr='',pickMe=false,nearMax=+LS.get('nearMax',100)||100,nearDur=LS.get('nearDur','');
@@ -1744,7 +1874,7 @@ $('#fComp').onclick=faceNorth;$('#fLoc').onclick=()=>{location.hash='pres'};$('#
 function mobOffset(){if(!MOB||!document.body.classList.contains('map')){if(VO){VO=0;cam.clearViewOffset()}return}
   const cover=($('#panel').offsetHeight||0)+tabH(),tgt=Math.min(cover,availH()*0.7)/2;VO+=(tgt-VO)*0.25;if(Math.abs(tgt-VO)<0.5)VO=tgt;
   const w=innerWidth,h=innerHeight-56;cam.setViewOffset(w,h,0,Math.round(VO),w,h)}
-function mobRoute(h){const tab=h==='pres'?'pres':h==='rando'?'rando':h==='carnet'?'carnet':(h==='amis'||h.startsWith('ami-'))?'amis':(h==='esc'||h==='voies'||h.startsWith('esc-'))?'esc':(h==='accueil'||h==='liste')?'':'carte';
+function mobRoute(h){const tab=h==='pres'?'pres':h==='rando'?'rando':h==='carnet'?'carnet':(h==='amis'||h.startsWith('ami-'))?'amis':(h==='esc'||h==='voies'||h==='glace'||h.startsWith('esc-'))?'esc':(h==='accueil'||h==='liste')?'':'carte';
   document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));document.body.classList.remove('ctrl');$('#fLay').setAttribute('aria-pressed',false);
   if(MOB)setTimeout(()=>setSheet(h===''||h.endsWith('/plan')?'peek':'half'),60)}
 
@@ -1752,7 +1882,7 @@ function mobRoute(h){const tab=h==='pres'?'pres':h==='rando'?'rando':h==='carnet
 // ================= PAGES =================
 const tminOf=m=>{const t=m.t.match(/(\d+)\s*h(?:\s*(\d+))?|(\d+)\s*min/);return !t?9999:t[3]?+t[3]:(+t[1])*60+(+(t[2]||0))};
 const regOf=m=>m.reg==='sud'?'Sud des États-Unis':m.reg==='baffin'?'Baffin':m.reg==='torngat'?'Torngat':m.st==='QC'?'Québec':m.grp==='maritimes'?'Maritimes':'Nouvelle-Angleterre / NY';
-const PG={};
+const PG={};PG.glace=pgGlace;
 // ================= MENTIONS LÉGALES =================
 const TOSV='2026-12-17e';
 PG.legal=()=>{page(`<div class="legal"><h1>Mentions légales</h1><p class="sub">Dernière mise à jour : 17 décembre 2026.</p>
@@ -1766,6 +1896,7 @@ PG.legal=()=>{page(`<div class="legal"><h1>Mentions légales</h1><p class="sub">
  <h2 id="l-secu">2. Sécurité en montagne</h2>
  <p>La randonnée, l'escalade de roche et de glace, le ski de montagne, la raquette et toute activité en milieu naturel comportent des <b>risques importants de blessure grave ou de mort</b> (chutes, avalanches, chutes de glace, hypothermie, météo, égarement, faune). Vous pratiquez ces activités à vos propres risques.</p>
  <ul><li>Les tracés, distances, dénivelés, pentes, temps de marche (norme DIN 33466), cotations, boucles suggérées, itinéraires calculés et heures de coucher du soleil sont des <b>estimations automatiques</b> qui peuvent être fausses.</li>
+ <li><b>État de la glace :</b> c'est une estimation automatique tirée seulement des températures, pas une observation. Elle peut annoncer de la glace qui n'existe pas, ou qui est mince, pourrie ou dangereuse. Ne vous y fiez jamais pour décider de grimper : vérifiez sur place et auprès des grimpeurs locaux.</li>
  <li>Les fichiers GPX ne sont pas des traces vérifiées sur le terrain. Ayez toujours une carte, une boussole ou un autre moyen de navigation fiable.</li>
  <li>Vérifiez avant de partir : météo et avalanches (par ex. Avalanche Québec), état et ouverture des sentiers, règles et réservations des parcs (Sépaq, Parcs Canada, parcs d'État), accès aux falaises (Fédération québécoise de la montagne et de l'escalade).</li>
  <li>Un sentier, une piste ou une voie affiché n'est pas nécessairement public, ouvert ou entretenu. Respectez la propriété privée, les fermetures saisonnières et les zones protégées.</li></ul>
@@ -1789,7 +1920,7 @@ PG.legal=()=>{page(`<div class="legal"><h1>Mentions légales</h1><p class="sub">
  <h3>Sans compte</h3>
  <ul><li><b>Données gardées dans votre navigateur seulement</b> (stockage local et IndexedDB) : votre carnet (sommets, randonnées, voies, dates, notes), vos photos, vos traces GPX importées, vos itinéraires, vos réglages et votre dernière position. Elles ne sont jamais envoyées au site. Vous pouvez les exporter ou les effacer dans « Mon carnet », ou en vidant les données du site dans votre navigateur.</li>
  <li><b>Localisation.</b> La fonction « Près de moi » demande votre permission. La position sert uniquement à trier les randonnées dans votre navigateur ; elle n'est pas transmise. Vous pouvez la refuser et choisir une ville à la place.</li>
- <li><b>Services tiers.</b> Pour s'afficher, la page télécharge des bibliothèques de code (three.js par cdnjs, Firebase par jsDelivr) ; la police est hébergée sur le site. En mode « Satellite », les images de fond de la carte générale sont chargées directement depuis les serveurs d'EOX IT Services (Autriche). Si vous choisissez « Continuer avec Google », la connexion se fait dans une fenêtre de Google. Aucun outil de statistiques, de publicité ou de pistage n'est utilisé, et aucun contenu tiers (vidéo, réseau social, carte externe) n'est intégré dans les pages. Ces fournisseurs reçoivent votre adresse IP, comme pour toute page Web, selon leurs propres politiques. Les liens externes (Google Maps, Windy, OpenStreetMap, OpenBeta, AllTrails, Strava, Garmin Connect) mènent à des sites qui ont leurs propres conditions.</li>
+ <li><b>Services tiers.</b> Pour s'afficher, la page télécharge des bibliothèques de code (three.js par cdnjs, Firebase par jsDelivr) ; la police est hébergée sur le site. En mode « Satellite », les images de fond de la carte générale sont chargées directement depuis les serveurs d'EOX IT Services (Autriche). Pour l'estimation de l'état de la glace, les coordonnées des sites d'escalade (jamais votre position) sont envoyées à Open-Meteo (Suisse) pour obtenir les températures. Si vous choisissez « Continuer avec Google », la connexion se fait dans une fenêtre de Google. Les vidéos de cinématique sont créées dans votre navigateur ; rien n'est envoyé au site. Aucun outil de statistiques, de publicité ou de pistage n'est utilisé, et aucun contenu tiers (vidéo, réseau social, carte externe) n'est intégré dans les pages. Ces fournisseurs reçoivent votre adresse IP, comme pour toute page Web, selon leurs propres politiques. Les liens externes (Google Maps, Windy, OpenStreetMap, OpenBeta, AllTrails, Strava, Garmin Connect) mènent à des sites qui ont leurs propres conditions.</li>
  <li><b>Hébergement.</b> Le site est hébergé par GitHub Pages (GitHub, Inc., États-Unis), qui peut conserver des journaux techniques (dont l'adresse IP) pour la sécurité du service, selon sa propre politique de confidentialité.</li>
  <li>Le site ne s'adresse pas spécifiquement aux enfants et ne recueille sciemment aucun renseignement personnel d'un enfant de moins de 14 ans sans le consentement d'un parent ou tuteur.</li></ul>
  <h3>Témoins (cookies) et stockage dans le navigateur</h3>
@@ -1802,8 +1933,9 @@ PG.legal=()=>{page(`<div class="legal"><h1>Mentions légales</h1><p class="sub">
  <li><b>Voies d'escalade :</b> <a href="https://openbeta.io" target="_blank" rel="noopener">OpenBeta</a>, licence <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr" target="_blank" rel="noopener">CC BY-SA 4.0</a>.</li>
  <li><b>Relief :</b> <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">AWS Terrain Tiles</a> (Mapzen), à partir de SRTM (NASA), USGS 3DEP/NED, CDEM (Ressources naturelles Canada, Licence du gouvernement ouvert – Canada), ETOPO1 et autres sources publiques.</li>
  <li><b>Images satellite :</b> contient des données Copernicus Sentinel-2 modifiées (ESA, 2022–2024). Fond satellite de la carte générale : <a href="https://s2maps.eu" target="_blank" rel="noopener">Sentinel-2 cloudless – s2maps.eu</a> par EOX IT Services GmbH (contient des données Copernicus Sentinel modifiées 2016), licence CC BY 4.0.</li>
+ <li><b>Températures (estimation de la glace) :</b> <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a>, licence CC BY 4.0.</li>
  <li><b>Listes de défis :</b> noms et altitudes publiés par l'Appalachian Mountain Club (4000-Footer Club) et les Adirondack Forty-Sixers ; positions OpenStreetMap. Ces organismes ne sont pas associés au site.</li>
- <li><b>Logiciels :</b> three.js (licence MIT), police Overpass (SIL Open Font License).</li></ul>
+ <li><b>Logiciels :</b> three.js (licence MIT), mp4-muxer (licence MIT, création des vidéos), police Overpass (SIL Open Font License).</li></ul>
  <p>Les marques citées (Garmin, Strava, Google, AllTrails, Sépaq, etc.) appartiennent à leurs propriétaires ; le site n'est affilié à aucune d'elles. La présentation, les textes et le code du site appartiennent à leur auteur, sous réserve des licences ci-dessus.</p>
  <h2 id="l-resp">5. Limitation de responsabilité</h2>
  <p>Le site est fourni « tel quel » et « selon disponibilité », sans garantie d'exactitude, d'exhaustivité ou de disponibilité. Dans toute la mesure permise par la loi applicable, l'auteur n'est pas responsable des dommages directs ou indirects (blessures, pertes, frais de secours, etc.) découlant de l'utilisation du site, de ses données ou des fichiers téléchargés. Rien dans ces conditions ne limite les droits que vous accorde une loi impérative, notamment la Loi sur la protection du consommateur du Québec.</p>
@@ -2322,7 +2454,7 @@ PG.voies=async()=>{
   const S=await climbData();if(location.hash!=='#voies')return;
   const rows=[];for(const s of S)for(const c of s.c)for(const r of c.r){const k=gRank(r[1]);rows.push({n:r[0],g:r[1],y:k&&k[0]==='y'?k[1]:k&&k[0]==='v'?100+k[1]:-1,l:r[3]||0,t:rType(r),u:r[4],c:c.n,s,la:c.la,lo:c.lo})}
   const regs=[...new Set(S.map(s=>s.g))].sort((a,b)=>a.localeCompare(b,'fr'));
-  page(`<h1>Trouver une voie d'escalade</h1><p class="sub">${fmt(rows.length)} voies dans ${S.length} sites, du Québec aux sommets voisins. Cliquez sur une ligne pour ouvrir le site. <button class="lk" data-go="esc">Voir les sites sur la carte ›</button></p>${ctypesHelp()}
+  page(`<h1>Trouver une voie d'escalade</h1><p class="sub">${fmt(rows.length)} voies dans ${S.length} sites, du Québec aux sommets voisins. Cliquez sur une ligne pour ouvrir le site. <button class="lk" data-go="esc">Voir les sites sur la carte ›</button> · <button class="lk" data-go="glace">❄ État de la glace (estimation) ›</button></p>${ctypesHelp()}
    <div class="filters"><label>Chercher<input type="search" id="vq" placeholder="Voie, secteur ou site"></label>
     <label>Type<select id="vt"><option value="">Tous</option>${CTO.split('').map(c=>`<option value="${c}">${CT[c][0]}</option>`).join('')}</select></label>
     <label>Niveau<select id="vn"><option value="">Tous</option><option value="0-32">Débutant (5.0 à 5.7)</option><option value="32-44">Intermédiaire (5.8 à 5.10)</option><option value="44-48">Avancé (5.11)</option><option value="48-99">Expert (5.12 et plus)</option><option value="b">Bloc (échelle V)</option></select></label>
@@ -2432,7 +2564,7 @@ $('#rnd').onclick=()=>{const L=M.filter(m=>m.c.h>0);location.hash='m-'+L[Math.fl
 // ================= ROUTAGE =================
 function route(){
   const h=location.hash.slice(1);tw=null;stopFly();mobRoute(h);
-  if(PG[h]){document.body.classList.remove('map');crumbs([[({liste:'Tableau des sommets',rando:'Randonnées',voies:'Escalade',carnet:'Mon carnet',legal:'Mentions légales',compte:'Mon compte',admin:'Administration',amis:'Amis',contact:'Nous joindre'})[h]]]);rebuild=null;PG[h]();return}
+  if(PG[h]){document.body.classList.remove('map');crumbs([[({liste:'Tableau des sommets',rando:'Randonnées',voies:'Escalade',glace:'État de la glace',carnet:'Mon carnet',legal:'Mentions légales',compte:'Mon compte',admin:'Administration',amis:'Amis',contact:'Nous joindre'})[h]]]);rebuild=null;PG[h]();return}
   document.body.classList.remove('pg');
   if(h.startsWith('defi-')){const d=DEFIS.find(x=>'defi-'+x.k===h);if(d){enterMap();crumbs([['Défis','carnet'],[d.n]]);showDefi(d).catch(err);return}}
   if(h.startsWith('ami-')){handleInvite(h.slice(4));return}
@@ -2457,7 +2589,7 @@ function enterMap(){if(!document.body.classList.contains('map')){document.body.c
 function crumbs(a){$('#crumbs').innerHTML=a.map(([n,go],i)=>(i?'<span>›</span>':'')+(go?`<button data-go="${go}">${esc(n)}</button>`:`<span>${esc(n)}</span>`)).join('')}
 addEventListener('hashchange',route);
 const needle=document.getElementById('cneedle'),fneedle=document.getElementById('fneedle');
-function loop(now){requestAnimationFrame(loop);if(!document.body.classList.contains('map'))return;stepTween(now);stepFly(now);stepCine(now);if(!fo)ctl.update();frameTick();mobOffset();updTiles();
+function loop(now){requestAnimationFrame(loop);if(REC)return;if(!document.body.classList.contains('map'))return;stepTween(now);stepFly(now);stepCine(now);if(!fo)ctl.update();frameTick();mobOffset();updTiles();
   if(++pinT%10===0)updPins();if(pinT%45===0&&TRK.children.length)trackHeights();renderer.render(scene,cam);placeLabels();
   const rot=`rotate(${(-heading()*180/Math.PI).toFixed(1)} 22 22)`;needle.setAttribute('transform',rot);fneedle.setAttribute('transform',rot)}
 setMob();trackLines();renderHome();renderCarnetHome();renderTops().catch(()=>{$('#tops').innerHTML=''});{const [x,z]=W2(46,-71);cam.position.set(x,2500,z+2500);ctl.target.set(x,0,z)}route();requestAnimationFrame(loop);

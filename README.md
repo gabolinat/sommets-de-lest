@@ -10,6 +10,8 @@ Voir la page « Mentions légales » du site pour les conditions d'utilisation, 
 - Relief : AWS Terrain Tiles (SRTM, USGS 3DEP, CDEM, ETOPO1).
 - Images satellite : contient des données Copernicus Sentinel-2 modifiées (ESA).
 - Fond satellite de la carte générale : Sentinel-2 cloudless – https://s2maps.eu par EOX IT Services GmbH (contient des données Copernicus Sentinel modifiées 2016), CC BY 4.0, chargé directement par le navigateur.
+- Températures pour l'estimation de la glace : Open-Meteo.com (CC BY 4.0), appelé directement par le navigateur.
+- `vendor/mp4-muxer.js` : mp4-muxer (licence MIT, voir `vendor/mp4-muxer.LICENSE`), pour créer les vidéos MP4.
 - three.js : licence MIT.
 
 ## Licences des fichiers de données redistribués
