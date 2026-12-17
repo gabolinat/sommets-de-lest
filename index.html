@@ -414,6 +414,24 @@ body.mob.map #attr{display:block;bottom:auto;top:calc(60px + env(safe-area-inset
 .ctypes{margin:8px 0;font-size:14px}.ctypes summary{cursor:pointer;color:var(--acc-t);font-weight:700;padding:4px 0}.ctypes dl{margin:6px 0;display:grid;grid-template-columns:max-content 1fr;gap:4px 10px}.ctypes dt{font-weight:800}.ctypes dd{margin:0;color:var(--mute)}
 #cseg{flex-wrap:wrap;gap:6px;border:0;overflow:visible}#cseg button{flex:0 0 auto;border:1px solid var(--line);border-radius:16px;padding:6px 12px;min-height:36px}
 .vl li>a{flex:1;min-width:0}
+#cine{position:fixed;inset:0;z-index:40;pointer-events:none;visibility:hidden}
+body.cine #cine{visibility:visible;pointer-events:auto;cursor:pointer}
+.cbar{position:absolute;left:0;right:0;height:12vh;background:#000;transition:transform .9s cubic-bezier(.7,0,.2,1)}.cbar.t{top:0;transform:translateY(-100%)}.cbar.b{bottom:0;transform:translateY(100%)}
+body.cine.cin .cbar{transform:none}
+.cvig{position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.62) 0%,rgba(0,0,0,.25) 32%,rgba(0,0,0,0) 50%),radial-gradient(ellipse at center,rgba(0,0,0,0) 45%,rgba(0,0,0,.55) 100%);opacity:0;transition:opacity 1.2s}body.cine.cin .cvig{opacity:1}
+.cflare{position:absolute;top:-20%;bottom:-20%;width:38vw;left:-45vw;background:linear-gradient(100deg,rgba(255,255,255,0) 0%,rgba(255,236,210,.28) 45%,rgba(255,255,255,.5) 50%,rgba(255,236,210,.28) 55%,rgba(255,255,255,0) 100%);transform:skewX(-14deg);mix-blend-mode:screen;opacity:0}
+body.cine .cflare.go{animation:cflare 1.6s cubic-bezier(.4,0,.2,1) forwards}@keyframes cflare{0%{left:-45vw;opacity:0}15%{opacity:1}100%{left:110vw;opacity:0}}
+.ctitle{position:absolute;left:6vw;bottom:calc(12vh + 5vh);color:#fff;text-shadow:0 2px 24px rgba(0,0,0,.6);opacity:0;transform:translateY(18px);transition:opacity 1s,transform 1.2s cubic-bezier(.2,.7,.2,1)}
+body.cine .ctitle.on{opacity:1;transform:none}
+.ceye{font-size:clamp(11px,1.3vw,15px);letter-spacing:.35em;text-transform:uppercase;font-weight:700;opacity:.85;margin-bottom:6px}
+.cname{font-size:clamp(34px,6.5vw,92px);font-weight:900;line-height:.95;letter-spacing:.6em;transition:letter-spacing 2.2s cubic-bezier(.2,.8,.2,1)}.ctitle.on .cname{letter-spacing:.01em}
+.calt{font-size:clamp(22px,3.4vw,46px);font-weight:800;margin-top:8px;font-variant-numeric:tabular-nums;color:#ffd2bd}.calt .cm{font-size:.6em;opacity:.8}
+.cline{height:3px;width:0;background:var(--acc-v);margin:12px 0 10px;transition:width 1.4s cubic-bezier(.2,.8,.2,1) .4s}.ctitle.on .cline{width:min(40vw,360px)}
+.csub{font-size:clamp(13px,1.5vw,17px);font-weight:600;opacity:.92}
+.cskip{position:absolute;right:3vw;bottom:calc(12vh + 2vh);background:rgba(0,0,0,.45);color:#fff;border:1px solid rgba(255,255,255,.4);border-radius:20px;padding:8px 16px;font:700 14px Overpass,sans-serif;cursor:pointer}
+body.cine #panel,body.cine #ptog,body.cine #ctrl,body.cine #zoomb,body.cine #attr,body.cine #labels,body.cine #top{opacity:0;pointer-events:none}
+#panel,#ptog,#ctrl,#zoomb,#attr,#labels,#top{transition:opacity .8s}
+body.cine #tabs,body.cine #fab,body.cine #fLoc,body.cine #fHome{opacity:0;pointer-events:none}
 </style>
 </head>
 <body>
@@ -444,6 +462,9 @@ body.mob.map #attr{display:block;bottom:auto;top:calc(60px + env(safe-area-inset
 
 <div id="stage" role="region" aria-label="Carte en relief 3D"></div>
 <div id="labels" role="region" aria-label="Étiquettes de la carte"></div>
+<div id="cine" aria-hidden="true"><div class="cbar t"></div><div class="cbar b"></div><div class="cvig"></div><div class="cflare"></div>
+ <div class="ctitle"><div class="ceye"></div><div class="cname"></div><div class="calt"><span class="cnum">0</span><span class="cm"> m</span></div><div class="cline"></div><div class="csub"></div></div>
+ <button class="cskip" type="button">Passer ›</button></div>
 <aside id="panel"><div id="grab" aria-hidden="true"></div><div id="ph"></div><div id="pb"></div></aside>
 <button id="ptog" aria-label="Masquer le panneau" title="Masquer / afficher le panneau">‹</button>
 <div id="ctrl" role="region" aria-label="Réglages de la carte">
@@ -453,7 +474,7 @@ body.mob.map #attr{display:block;bottom:auto;top:calc(60px + env(safe-area-inset
  <label for="sun"><span>Soleil <button id="sunreal" aria-pressed="false" title="Position réelle du soleil à la date et à l'heure choisies">réel</button></span><span id="sunv">nord-ouest</span></label>
  <input id="sun" type="range" min="0" max="359" step="1" value="315">
  <div id="sunbox" hidden><input id="sundate" type="date" aria-label="Date"><input id="suntime" type="range" min="0" max="1435" step="5" value="600" aria-label="Heure"></div>
- <div class="chips" role="group" aria-label="Couches"><button id="lSlope" aria-pressed="false" title="Colorer les sentiers selon la pente">Pente</button><button id="lPoi" aria-pressed="true" title="Stationnements, refuges, belvédères, chutes, campings">Repères</button><button id="lWin" aria-pressed="false" title="Pistes de ski de fond, de ski de montagne et de raquette">Hiver</button></div>
+ <div class="chips" role="group" aria-label="Couches"><button id="lSlope" aria-pressed="false" title="Colorer les sentiers selon la pente">Pente</button><button id="lPoi" aria-pressed="true" title="Stationnements, refuges, belvédères, chutes, campings">Repères</button><button id="lWin" aria-pressed="false" title="Pistes de ski de fond, de ski de montagne et de raquette">Hiver</button><button id="lCine" aria-pressed="true" title="Cinématique quand on ouvre une montagne">Cinéma</button></div>
  <div class="seg" role="group" aria-label="Fond de carte"><button id="mRel" aria-pressed="true">Relief</button><button id="mSat" aria-pressed="false">Satellite</button></div>
  <div class="cbtn"><button id="reset">Recentrer</button><button id="fs">Plein écran</button></div>
  <div id="hint">Glisser : déplacer · Molette : zoom · Clic droit : pivoter<br><span class="kbd">Touches : S satellite · R recentrer · N nord · + / − relief · Échap retour</span></div>
@@ -1090,7 +1111,9 @@ async function showMountain(m,keepCam){
   const vb=ice?Math.atan2(ice.pts[0].x-top.x,-(ice.pts[0].z-top.z)):150*D2R;
   const T=toW(new THREE.Vector3(top.x*0.5,0,top.z*0.5)),d=size*KX*(innerWidth<760?1.15:0.9);
   home=viewAt(T.x,T.z,d,1.0,Math.PI-vb);
-  if(!keepCam){fly(home[0].clone(),home[1].clone(),1800);sel=-1}
+  if(!keepCam){sel=-1;const S=toW(top.clone());const info={name:m.n,alt:m.alt||Math.round(best),eye:[m.st,regOf(m),m.t?m.t+' de Québec':''].filter(Boolean).join(' · '),
+      sub:[m.c.h?m.c.h+' sentier'+(m.c.h>1?'s':''):'',(m.c.g+m.c.r)?(m.c.g+m.c.r)+' voie'+((m.c.g+m.c.r)>1?'s':'')+' d\'escalade':''].filter(Boolean).join(' · ')||'Relief en 3D'};
+    if(!cineStart(m,S,T,Math.PI-vb,d,info))fly(home[0].clone(),home[1].clone(),1800)}
   rebuild=null;XD=null;
   xReady=getJSON(`data/x/${m.id}.json`,'Repères et pistes d\'hiver').then(x=>{if(cur===m){XD=x;buildX()}}).catch(()=>{});
   applySlope();applySun();
@@ -1116,6 +1139,40 @@ function setMark(f){if(!mg)return;const it=curIt();if(!it)return;const v=f==null
   if(!v){if(mark)mark.visible=false;return}
   if(!mark){mark=new THREE.Group();const s1=new THREE.Mesh(new THREE.SphereGeometry(6,16,12),new THREE.MeshBasicMaterial({color:0xffffff}));const s2=new THREE.Mesh(new THREE.SphereGeometry(4.2,16,12),new THREE.MeshBasicMaterial({color:0x13242e}));mark.add(s1,s2);mg.add(mark)}
   mark.visible=true;mark.position.copy(v).y+=4}
+// ================= CINÉMATIQUE D'ARRIVÉE SUR UNE MONTAGNE =================
+let CINE=null,cineOn=LS.get('cine',true)!==false;
+const easeIO=x=>x<.5?4*x*x*x:1-(-2*x+2)**3/2,easeO=x=>1-(1-x)**3;
+function cineStart(m,S,Tc,hd,dH,info){const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(!cineOn||reduce)return false;cineEnd(true);
+  const el=$('#cine'),ti=el.querySelector('.ctitle');
+  el.querySelector('.ceye').textContent=info.eye;el.querySelector('.cname').textContent=info.name;el.querySelector('.csub').textContent=info.sub;el.querySelector('.cnum').textContent='0';
+  ti.classList.remove('on');el.querySelector('.cflare').classList.remove('go');
+  document.body.classList.add('cine');requestAnimationFrame(()=>document.body.classList.add('cin'));
+  ctl.enabled=false;tw=null;
+  const K=[{h:hd-1.25,t:1.36,d:dH*.34},{h:hd-.55,t:1.22,d:dH*.5},{h:hd,t:1.0,d:dH}];
+  CINE={s:performance.now(),dur:7600,p0:cam.position.clone(),t0:ctl.target.clone(),S,Tc,K,alt:info.alt,ti,el,tm:[]};
+  const at=(ms,f)=>CINE.tm.push(setTimeout(f,ms));
+  at(1500,()=>el.querySelector('.cflare').classList.add('go'));
+  at(2300,()=>{ti.classList.add('on');const a=info.alt,t0=performance.now(),n=el.querySelector('.cnum');const tick=now=>{if(!CINE)return;const k=Math.min(1,(now-t0)/1500);n.textContent=fmt(Math.round(a*easeO(k)));if(k<1)requestAnimationFrame(tick)};requestAnimationFrame(tick)});
+  at(5900,()=>ti.classList.remove('on'));
+  at(6700,()=>document.body.classList.remove('cin'));
+  return true}
+function cinePose(k){const C=CINE,A=.36;
+  const q=(a,b,c,u)=>(1-u)*(1-u)*a+2*(1-u)*u*b+u*u*c;
+  if(k<A){const e=easeO(k/A),K=C.K[0],[p,t]=viewAt(C.S.x,C.S.z,K.d,K.t,K.h);
+    const pos=new THREE.Vector3().lerpVectors(C.p0,p,e),far=C.t0.distanceTo(C.S);if(far>30)pos.y+=Math.sin(e*Math.PI)*Math.min(1200,far*.45);
+    return [pos,new THREE.Vector3().lerpVectors(C.t0,t,e)]}
+  const u=easeIO((k-A)/(1-A)),[a,b,c]=C.K;
+  const tx=C.S.x+(C.Tc.x-C.S.x)*u,tz=C.S.z+(C.Tc.z-C.S.z)*u;
+  return viewAt(tx,tz,q(a.d,b.d,c.d,u),q(a.t,b.t,c.t,u),q(a.h,b.h,c.h,u))}
+function stepCine(now){if(!CINE)return;const k=Math.min(1,(now-CINE.s)/CINE.dur);const [p,t]=cinePose(k);cam.position.copy(p);ctl.target.copy(t);cam.lookAt(t);if(k>=1)cineEnd()}
+function cineEnd(silent){if(!CINE){if(silent)return;return}const C=CINE;CINE=null;C.tm.forEach(clearTimeout);C.ti.classList.remove('on');
+  document.body.classList.remove('cin','cine');ctl.enabled=true;
+  if(!silent&&home){const d=cam.position.distanceTo(home[0]);if(d>1)fly(home[0].clone(),home[1].clone(),700)}}
+$('#cine').addEventListener('pointerdown',e=>{e.preventDefault();cineEnd()});
+addEventListener('keydown',e=>{if(CINE&&(e.key==='Escape'||e.key===' '||e.key==='Enter')){e.preventDefault();cineEnd()}},true);
+addEventListener('hashchange',()=>{if(CINE&&!location.hash.startsWith('#m-'))cineEnd(true)});
+$('#lCine').setAttribute('aria-pressed',cineOn);$('#lCine').onclick=()=>{cineOn=!cineOn;LS.set('cine',cineOn);$('#lCine').setAttribute('aria-pressed',cineOn);if(!cineOn)cineEnd()};
 function stopFly(){if(!fo)return;fo=null;const b=$('#fly');if(b)b.textContent='▶ Survol 3D';ctl.enabled=true}
 function startFly(k){const it=items[k];if(!it.main||it.main.length<2)return;it.cum=it.cum||cumul(it.main);const L=it.cum[it.cum.length-1];
   fo={k,s:performance.now(),dur:Math.max(9000,Math.min(45000,L/45*1000))};tw=null;ctl.enabled=false;const b=$('#fly');if(b)b.textContent='■ Arrêter le survol'}
@@ -2355,7 +2412,7 @@ function enterMap(){if(!document.body.classList.contains('map')){document.body.c
 function crumbs(a){$('#crumbs').innerHTML=a.map(([n,go],i)=>(i?'<span>›</span>':'')+(go?`<button data-go="${go}">${esc(n)}</button>`:`<span>${esc(n)}</span>`)).join('')}
 addEventListener('hashchange',route);
 const needle=document.getElementById('cneedle'),fneedle=document.getElementById('fneedle');
-function loop(now){requestAnimationFrame(loop);if(!document.body.classList.contains('map'))return;stepTween(now);stepFly(now);if(!fo)ctl.update();frameTick();mobOffset();updTiles();
+function loop(now){requestAnimationFrame(loop);if(!document.body.classList.contains('map'))return;stepTween(now);stepFly(now);stepCine(now);if(!fo)ctl.update();frameTick();mobOffset();updTiles();
   if(++pinT%10===0)updPins();if(pinT%45===0&&TRK.children.length)trackHeights();renderer.render(scene,cam);placeLabels();
   const rot=`rotate(${(-heading()*180/Math.PI).toFixed(1)} 22 22)`;needle.setAttribute('transform',rot);fneedle.setAttribute('transform',rot)}
 setMob();trackLines();renderHome();renderCarnetHome();renderTops().catch(()=>{$('#tops').innerHTML=''});{const [x,z]=W2(46,-71);cam.position.set(x,2500,z+2500);ctl.target.set(x,0,z)}route();requestAnimationFrame(loop);
