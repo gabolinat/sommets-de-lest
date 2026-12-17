@@ -453,7 +453,7 @@ body.mob.map #attr{display:block;bottom:auto;top:calc(60px + env(safe-area-inset
 <div id="ann" role="status" hidden><span></span><button aria-label="Fermer l'annonce">✕</button></div>
 <div id="readout"></div>
 <div id="zoomb" role="group" aria-label="Zoom et position"><button id="zIn" aria-label="Zoomer" title="Zoomer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d='M12 5v14M5 12h14'/></svg></button><button id="zOut" aria-label="Dézoomer" title="Dézoomer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d='M5 12h14'/></svg></button><button id="zLive" aria-label="Suivre ma position en direct" title="Ma position en direct" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d='M12 2v3M12 19v3M2 12h3M19 12h3'/><circle cx='12' cy='12' r='6.5'/><circle cx='12' cy='12' r='2.2' fill='currentColor'/></svg></button></div><div id="live" hidden role="status" aria-live="polite"><div class="lv-main"></div><div class="lv-acts"></div><button class="lv-x" aria-label="Arrêter le suivi">✕</button></div>
-<div id="attr">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a><span class="src"> · Overture · OpenBeta · Copernicus · AWS Terrain Tiles</span> · <a href="#legal">Mentions légales</a> · <a href="#contact">Nous joindre</a></div>
+<div id="attr">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a><span class="src"> · Overture · OpenBeta · Copernicus · <a href="https://s2maps.eu" target="_blank" rel="noopener">Sentinel-2 cloudless par EOX</a> · AWS Terrain Tiles</span> · <a href="#legal">Mentions légales</a> · <a href="#contact">Nous joindre</a></div>
 <div id="wel" role="dialog" aria-modal="true" aria-labelledby="welh" hidden><div class="box"><div class="bd">
  <button class="wx" id="welx" aria-label="Fermer">✕</button>
  <div class="wlogo"><svg viewBox="0 0 24 24"><path d="m3 19 6.5-11 3.5 5.5 2-3 6 8.5Z"/></svg></div>
@@ -799,17 +799,29 @@ let IDX=null;
 function tileIndex(){const N=NN,a=[];for(let j=0;j<N-1;j++)for(let i=0;i<N-1;i++){const k=j*N+i;a.push(k,k+N,k+1,k+1,k+N,k+N+1)}
   [[0,1],[(N-1)*N,1],[0,N],[N-1,N]].forEach(([s0,st],e)=>{for(let t=0;t<N-1;t++){const a0=s0+t*st,a1=a0+st,b0=N*N+e*N+t,b1=b0+1;a.push(a0,b0,a1,a1,b0,b1)}});
   return new THREE.BufferAttribute(new Uint16Array(a),1)}
-function tileMesh(z,x,y,b){const N=NN,n=2**z,V=N*N+4*N,pos=new Float32Array(V*3),el=new Float32Array(V),wat=new Float32Array(V),hs=new Int16Array(N*N),ox=(x&15)*N,oy=(y&15)*N;
+function tileMesh(z,x,y,b){const N=NN,n=2**z,V=N*N+4*N,pos=new Float32Array(V*3),uv=new Float32Array(V*2),el=new Float32Array(V),wat=new Float32Array(V),hs=new Int16Array(N*N),ox=(x&15)*N,oy=(y&15)*N;
   for(let j=0;j<N;j++)for(let i=0;i<N;i++)hs[j*N+i]=b.h[(oy+j)*b.w+ox+i];
   for(let j=0;j<N;j++){const my=(y+j/(N-1))/n,sec=1/Math.cos(latf(my)*D2R),Z=(my-OY)*E;
-    for(let i=0;i<N;i++){const k=j*N+i,v=hs[k];el[k]=v;pos[k*3]=((x+i/(N-1))/n-OX)*E;pos[k*3+1]=Math.max(0,v)/1000*sec;pos[k*3+2]=Z}}
+    for(let i=0;i<N;i++){const k=j*N+i,v=hs[k];el[k]=v;uv[k*2]=i/(N-1);uv[k*2+1]=1-j/(N-1);pos[k*3]=((x+i/(N-1))/n-OX)*E;pos[k*3+1]=Math.max(0,v)/1000*sec;pos[k*3+2]=Z}}
   // eau : mer (≤ 0 m) ou plan d'eau parfaitement plat (5 × 5 points à la même altitude)
   for(let j=0;j<N;j++)for(let i=0;i<N;i++){const k=j*N+i,v=hs[k];if(v<=0){wat[k]=1;continue}let f=1;
     for(let dj=-2;dj<=2&&f;dj++)for(let di=-2;di<=2;di++){const jj=Math.min(N-1,Math.max(0,j+dj)),ii=Math.min(N-1,Math.max(0,i+di));if(hs[jj*N+ii]!==v){f=0;break}}wat[k]=f}
   const drop=E/n*0.04;
-  [[0,1],[(N-1)*N,1],[0,N],[N-1,N]].forEach(([s0,st],e)=>{for(let t=0;t<N;t++){const a=s0+t*st,k=N*N+e*N+t;pos[k*3]=pos[a*3];pos[k*3+1]=pos[a*3+1]-drop;pos[k*3+2]=pos[a*3+2];el[k]=el[a];wat[k]=wat[a]}});
-  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('elev',new THREE.BufferAttribute(el,1));g.setAttribute('wat',new THREE.BufferAttribute(wat,1));g.setIndex(IDX||(IDX=tileIndex()));
-  const m=new THREE.Mesh(g,TMAT);m.frustumCulled=false;return m}
+  [[0,1],[(N-1)*N,1],[0,N],[N-1,N]].forEach(([s0,st],e)=>{for(let t=0;t<N;t++){const a=s0+t*st,k=N*N+e*N+t;pos[k*3]=pos[a*3];pos[k*3+1]=pos[a*3+1]-drop;pos[k*3+2]=pos[a*3+2];uv[k*2]=uv[a*2];uv[k*2+1]=uv[a*2+1];el[k]=el[a];wat[k]=wat[a]}});
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('elev',new THREE.BufferAttribute(el,1));g.setAttribute('wat',new THREE.BufferAttribute(wat,1));g.setAttribute('uv',new THREE.BufferAttribute(uv,2));g.setIndex(IDX||(IDX=tileIndex()));
+  const m=new THREE.Mesh(g,TMAT);m.frustumCulled=false;m.userData.zxy=[z,x,y];return m}
+// --- satellite sur toute la carte : Sentinel-2 cloudless (EOX, CC BY 4.0), une image 512 px par tuile ---
+const SATURL=(z,x,y)=>`https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/${z}/${y}/${x}.jpg`;
+let satLoading=0;
+function tileSatMat(m){const u=m.userData;if(u.sm||u.sl||u.fail>=3||satLoading>=6)return u.sm;const [z,x,y]=u.zxy;u.sl=1;satLoading++;
+  const iz=Math.min(z+1,15),k=2**(iz-z),px=512/k,c=document.createElement('canvas');c.width=c.height=512;const g=c.getContext('2d');let left=k*k,bad=0;
+  const done=()=>{if(--left)return;satLoading--;if(bad===k*k){u.sl=0;u.fail=(u.fail||0)+1;return}
+    const t=new THREE.CanvasTexture(c);t.anisotropy=renderer.capabilities.getMaxAnisotropy();
+    const mt=new THREE.ShaderMaterial({vertexShader:VS,fragmentShader:FS,extensions:{derivatives:true},side:THREE.DoubleSide,uniforms:Object.assign({},TMAT.uniforms,{sat:{value:1},tex:{value:t}})});
+    mt.polygonOffset=true;mt.polygonOffsetFactor=1;mt.polygonOffsetUnits=4;u.sm=mt};
+  for(let j=0;j<k;j++)for(let i=0;i<k;i++){const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{g.drawImage(im,i*px,j*px,px,px);done()};im.onerror=()=>{bad++;done()};im.src=SATURL(iz,x*k+i,y*k+j)}
+  return null}
+function tileSatDispose(m){const u=m.userData;if(u.sm){u.sm.uniforms.tex.value.dispose();u.sm.dispose();u.sm=null}}
 const frus=new THREE.Frustum(),pmx=new THREE.Matrix4(),bx3=new THREE.Box3(),SPLIT=2.4;
 function updTiles(){if(!TM.man)return;TM.frame++;cam.updateMatrixWorld();pmx.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);frus.setFromProjectionMatrix(pmx);
   const sy=world.scale.y,cp=cam.position,want=[];
@@ -825,7 +837,8 @@ function updTiles(){if(!TM.man)return;TM.frame++;cam.updateMatrixWorld();pmx.mul
     if(!m){if(budget-->0)m=TM.mesh[k]=tileMesh(z,x,y,b);else{missing=true;continue}}m.userData.t=TM.frame;keep.add(m)}
   if(!missing)for(const m of TM.grp.children.slice())if(!keep.has(m))TM.grp.remove(m);
   keep.forEach(m=>{if(m.parent!==TM.grp)TM.grp.add(m)});
-  const ks=Object.keys(TM.mesh);if(ks.length>900){ks.sort((a,b)=>TM.mesh[a].userData.t-TM.mesh[b].userData.t);for(const k of ks.slice(0,ks.length-700)){const m=TM.mesh[k];if(m.parent)continue;m.geometry.dispose();delete TM.mesh[k]}}}
+  const satOn=mode==='sat';for(const m of TM.grp.children){const sm=satOn?tileSatMat(m):null;m.material=sm||TMAT}
+  const ks=Object.keys(TM.mesh);if(ks.length>900){ks.sort((a,b)=>TM.mesh[a].userData.t-TM.mesh[b].userData.t);for(const k of ks.slice(0,ks.length-700)){const m=TM.mesh[k];if(m.parent)continue;m.geometry.dispose();tileSatDispose(m);delete TM.mesh[k]}}}
 let mapP=null;
 function mapReady(){return mapP||(mapP=fetch('data/tiles/manifest.json').then(r=>r.json()).then(j=>{TM.man=j;const b=TM.bundle(3,0,0);return b.ready?0:new Promise(res=>{b.cb=res})}))}
 
@@ -955,7 +968,7 @@ function frameList(list,minD=60){if(!list.length)return;const P=list.map(m=>W2(m
   const cx=(Math.min(...xs)+Math.max(...xs))/2,cz=(Math.min(...zs)+Math.max(...zs))/2,span=Math.max(Math.max(...xs)-Math.min(...xs),Math.max(...zs)-Math.min(...zs));
   const d=Math.max(minD,span*1.35/Math.max(.6,cam.aspect*0.75));home=viewAt(cx-panelOffset(d),cz,d,0.85);fly(home[0].clone(),home[1].clone(),1800)}
 function leaveMountain(){PL.on=false;PL.grp=null;PL.it=null;PL.r=null;poiL=[];winG=null;XD=null;if(curShTex){curShTex.dispose();curShTex=null}if(mg){world.remove(mg);mg.traverse(o=>{if(o.geometry)o.geometry.dispose()});mg=null}PATCH=null;HOLE.set(1,1,0,0);clearTmp();stopFly();cur=null;items=[];sel=-1;hiLab=null;mark=null;trailOpen=-1;satTex=null;terrainMesh=null;
-  setSat(false,"Image satellite disponible dans la vue d'un sommet")}
+  setSat(true)}
 async function showExplore(){await mapReady();makePins();leaveMountain();curCat=null;setPins(null);
   if(!home||!document.body.dataset.ex){const [x,z]=W2(46.2,-71.4);home=viewAt(x-panelOffset(900),z,900,0.75);fly(home[0].clone(),home[1].clone(),1600);document.body.dataset.ex=1}
   else fly(home[0].clone(),home[1].clone(),1400);
@@ -1009,7 +1022,7 @@ async function showMountain(m,keepCam){
   leaveMountain();cur=m;curR=R;curD=D;setPins(curCat?M.filter(curCat.f):null);
   mg=new THREE.Group();world.add(mg);
   const c0=Math.cos(D.lat*D2R),[X0,Z0]=W2(D.lat,D.lon),hw=D.half/c0;KX=1/(1000*S*c0);mg.position.set(X0,0,Z0);mg.scale.set(KX,KX/EX0,KX);
-  satTex=tex;setSat(!!tex,'Pas d\'image satellite pour ce sommet');
+  satTex=tex;setSat(true);
   const sm=mkSampler(D),size=sm.size*S,EX=EX0;
   const pm=terrain(D.h,D.n,D.n,size,size,S*EX,m.id==='montmorency'?20:50,1);mg.add(pm);setMode(mode);
   HOLE.set(X0-hw*0.996,Z0-hw*0.996,X0+hw*0.996,Z0+hw*0.996);
@@ -1643,7 +1656,7 @@ PG.legal=()=>{page(`<div class="legal"><h1>Mentions légales</h1><p class="sub">
  <ul><li><b>Sentiers, routes, repères, pistes d'hiver, sommets :</b> © contributeurs <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>, sous licence <a href="https://opendatacommons.org/licenses/odbl/" target="_blank" rel="noopener">ODbL 1.0</a>, obtenus via <a href="https://overturemaps.org" target="_blank" rel="noopener">Overture Maps Foundation</a> (CDLA Permissive 2.0 / ODbL). Les données dérivées (fichiers GPX, itinéraires) restent soumises à l'ODbL.</li>
  <li><b>Voies d'escalade :</b> <a href="https://openbeta.io" target="_blank" rel="noopener">OpenBeta</a>, licence <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr" target="_blank" rel="noopener">CC BY-SA 4.0</a>.</li>
  <li><b>Relief :</b> <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">AWS Terrain Tiles</a> (Mapzen), à partir de SRTM (NASA), USGS 3DEP/NED, CDEM (Ressources naturelles Canada, Licence du gouvernement ouvert – Canada), ETOPO1 et autres sources publiques.</li>
- <li><b>Images satellite :</b> contient des données Copernicus Sentinel-2 modifiées (ESA, 2022–2024).</li>
+ <li><b>Images satellite :</b> contient des données Copernicus Sentinel-2 modifiées (ESA, 2022–2024). Fond satellite de la carte générale : <a href="https://s2maps.eu" target="_blank" rel="noopener">Sentinel-2 cloudless – s2maps.eu</a> par EOX IT Services GmbH (contient des données Copernicus Sentinel modifiées 2016), licence CC BY 4.0.</li>
  <li><b>Listes de défis :</b> noms et altitudes publiés par l'Appalachian Mountain Club (4000-Footer Club) et les Adirondack Forty-Sixers ; positions OpenStreetMap. Ces organismes ne sont pas associés au site.</li>
  <li><b>Logiciels :</b> three.js (licence MIT), police Overpass (SIL Open Font License).</li></ul>
  <p>Les marques citées (Garmin, Strava, Google, AllTrails, Sépaq, etc.) appartiennent à leurs propriétaires ; le site n'est affilié à aucune d'elles. La présentation, les textes et le code du site appartiennent à leur auteur, sous réserve des licences ci-dessus.</p>

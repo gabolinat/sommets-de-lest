@@ -9,6 +9,7 @@ Voir la page « Mentions légales » du site pour les conditions d'utilisation, 
 - Voies d'escalade : OpenBeta, CC BY-SA 4.0.
 - Relief : AWS Terrain Tiles (SRTM, USGS 3DEP, CDEM, ETOPO1).
 - Images satellite : contient des données Copernicus Sentinel-2 modifiées (ESA).
+- Fond satellite de la carte générale : Sentinel-2 cloudless – https://s2maps.eu par EOX IT Services GmbH (contient des données Copernicus Sentinel modifiées 2016), CC BY 4.0, chargé directement par le navigateur.
 - three.js : licence MIT.
 
 ## Licences des fichiers de données redistribués
