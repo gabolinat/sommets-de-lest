@@ -1,11 +1,13 @@
 // Service worker : le site et les sommets déjà ouverts restent disponibles sans réseau.
-const V='sommets-app-v1',D='sommets-data-v1';
+const V='sommets-app-v2',D='sommets-data-v1';
 const CORE=['./','index.html','manifest.json','icon-192.png','icon-512.png','firebase-config.js','data/tiles/manifest.json','data/trails.json'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(V).then(c=>c.addAll(CORE)).catch(()=>{}))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V&&k!==D).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;const u=new URL(r.url);
   const cdn=/(^|\.)cdnjs\.cloudflare\.com$|(^|\.)cdn\.jsdelivr\.net$|^fonts\.(googleapis|gstatic)\.com$/.test(u.hostname);
   const data=u.origin===self.location.origin&&u.pathname.includes('/data/');
+  if(data&&/\/data\/(trails|meta)\.json$/.test(u.pathname)){ // index des sentiers : réseau d'abord, pour voir les nouveaux sommets
+    e.respondWith(caches.open(D).then(c=>fetch(r).then(res=>{if(res.ok)c.put(r,res.clone());return res}).catch(()=>c.match(r))));return}
   if(cdn||data){ // réponse du cache tout de suite, mise à jour en arrière-plan
     e.respondWith(caches.open(D).then(async c=>{const hit=await c.match(r);const net=fetch(r).then(res=>{if(res.ok||res.type==='opaque')c.put(r,res.clone());return res}).catch(()=>hit);return hit||net}));return}
   if(u.origin!==self.location.origin)return; // Firebase et autres : jamais en cache
