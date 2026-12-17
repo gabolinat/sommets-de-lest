@@ -246,6 +246,7 @@ body.mob .mob-only{display:block}
 body.mob{--tabh:calc(58px + env(safe-area-inset-bottom))}
 body.mob #top{height:56px;padding:0 10px;gap:8px;padding-top:env(safe-area-inset-top)}
 body.mob #top nav,body.mob #theme,body.mob #crumbs,body.mob #top .sp{display:none}
+#lang{border:1px solid var(--line);background:none;border-radius:3px;min-height:38px;padding:0 10px;cursor:pointer;font-size:13px;font-weight:600;color:var(--ink)}body.mob #lang{min-height:36px;padding:0 8px;font-size:12px}
 body.mob #top .logo{font-size:17px}
 body.mob #gs{flex:1}body.mob #gs input{width:100%;font-size:16px}
 body.mob #gsr{position:fixed;left:8px;right:8px;top:58px;width:auto}
@@ -559,7 +560,7 @@ body.mob #top .logo{font-size:21px}
  <div class="sp"></div>
  <nav><button data-go="">Carte</button><button data-go="pres">Près de moi</button><button data-go="accueil">Catégories</button><button data-go="liste">Sommets</button><button data-go="rando">Randonnées</button><button data-go="voies">Escalade</button><button data-go="carnet">Mon carnet</button><button data-go="amis">Amis</button></nav>
  <div id="gs"><input id="gsi" type="search" placeholder="Chercher (sommet, sentier)…" aria-label="Chercher un sommet ou un sentier" autocomplete="off"><div id="gsr" role="listbox"></div></div>
- <button id="theme" title="Thème clair / sombre" aria-label="Thème Auto : changer de thème">◐</button>
+ <button id="lang" lang="en" title="English version" aria-label="Switch to English">English</button><button id="theme" title="Thème clair / sombre" aria-label="Thème Auto : changer de thème">◐</button>
  <button id="acct" data-go="compte" aria-label="Mon compte" title="Se connecter"></button>
 </header>
 <main id="page"><div class="in" id="pin"></div></main>
@@ -836,6 +837,48 @@ async function saveFile(name,text,altZip){const d=await dlNS();
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text]));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
 const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+// ================= LANGUE : français / English =================
+const LANG=(()=>{const v=LS.get('lang',null);if(v==='fr'||v==='en')return v;return /^fr/i.test(navigator.language||'fr')?'fr':'en'})();
+document.documentElement.lang=LANG==='en'?'en':'fr';
+const I18N={ui:{},names:{},ready:null,on:false};
+const NUMRE=/[+−-]?\d+(?:[\u00a0\u202f ]\d{3})*(?:[.,]\d+)?/g;
+const TYPEW={sportive:'sport',sportives:'sport',trad:'trad',moulinette:'top rope',bloc:'boulder',blocs:'boulders',glace:'ice',mixte:'mixed',alpine:'alpine',alpines:'alpine',artificielle:'aid',artificielles:'aid',rocher:'rock'};
+const LVLW={'débutant':'beginner','intermédiaire':'intermediate','avancé':'advanced','expert':'expert'};
+const PREF=[[/^Camping : /,'Campground: '],[/^Stationnement : /,'Parking: '],[/^Chute : /,'Waterfall: '],[/^Belvédère : /,'Lookout: '],[/^Refuge : /,'Hut: '],[/^Abri : /,'Shelter: ']];
+function trCore(s){const D=I18N.ui;if(!s)return null;if(D[s]!=null)return D[s];if(I18N.names[s])return I18N.names[s];
+  const nums=s.match(NUMRE);if(nums){const k=s.replace(NUMRE,'#');if(D[k]!=null){let i=0;return D[k].replace(/#/g,()=>nums[i++]??'')}}
+  let m;
+  for(const [re,rep] of PREF)if(re.test(s))return s.replace(re,rep);
+  if(m=s.match(/^Boucle par (.+) et (.+)$/))return `Loop via ${m[1]} and ${m[2]}`;
+  if(s==='Boucle sans nom')return 'Unnamed loop';
+  if(m=s.match(/^Une vidéo MP4 de (\d+) secondes de « (.+) », prête pour Instagram, TikTok ou Facebook\. Elle utilise le fond actuel \((relief|satellite)\)\.$/))return `A ${m[1]}-second MP4 video of “${m[2]}”, ready for Instagram, TikTok or Facebook. It uses the current base map (${m[3]==='relief'?'relief':'satellite'}).`;
+  if(m=s.match(/^Chercher « (.+) » sur Mountain Project ↗$/))return `Search “${m[1]}” on Mountain Project ↗`;
+  if(m=s.match(/^← (.+)$/)){const r=trCore(m[1]);if(r)return '← '+r}
+  if(m=s.match(/^Voir en 3D : (.+)$/))return '3D view: '+(I18N.names[m[1]]||m[1]);
+  if(/^[a-zà-ÿ]+(, [a-zà-ÿ]+)+$/.test(s)&&s.split(', ').every(w=>TYPEW[w]))return s.split(', ').map(w=>TYPEW[w]).join(', ');
+  if(/\((débutant|intermédiaire|avancé|expert)( à (débutant|intermédiaire|avancé|expert))?\)/.test(s))return s.replace(/\((débutant|intermédiaire|avancé|expert)(?: à (débutant|intermédiaire|avancé|expert))?\)/g,(x,a,b)=>'('+LVLW[a]+(b?' to '+LVLW[b]:'')+')');
+  return null}
+function T(s){if(!I18N.on||s==null)return s;const str=String(s),mm=str.match(/^([\s·:]*)([\s\S]*?)([\s·:]*)$/);let lead=mm[1],trail=mm[3],core=mm[2];if(!core)return str;
+  {const t0=str.trim(),f=trCore(t0);if(f!=null)return str.match(/^\s*/)[0]+f+str.match(/\s*$/)[0]}
+  let r=trCore(core);
+  if(r==null&&core.includes(' · ')){let hit=false;r=core.split(' · ').map(p=>{const x=trCore(p.trim());if(x!=null){hit=true;return x}return p}).join(' · ');if(!hit)r=null}
+  if(r==null&&/ : /.test(core)){const i=core.indexOf(' : '),a=trCore(core.slice(0,i).trim()),b=trCore(core.slice(i+3).trim());if(a!=null||b!=null)r=(a??core.slice(0,i))+': '+(b??core.slice(i+3))}
+  return r==null?str:lead+r+trail}
+const TRD=new WeakMap();
+function trText(n){const v=n.nodeValue;if(TRD.get(n)===v)return;const p=n.parentElement;if(!p||p.closest('script,style,textarea,[data-notr]'))return;const r=T(v);if(r!==v){n.nodeValue=r}TRD.set(n,n.nodeValue)}
+function trEl(el){for(const a of ['title','aria-label','placeholder','alt']){const v=el.getAttribute&&el.getAttribute(a);if(v){const k='_t'+a;if(el[k]===v)continue;const r=T(v);if(r!==v)el.setAttribute(a,r);el[k]=el.getAttribute(a)}}}
+function trTree(root){if(root.nodeType===3){trText(root);return}if(root.nodeType!==1)return;trEl(root);const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT|NodeFilter.SHOW_ELEMENT);let n;while(n=w.nextNode()){if(n.nodeType===3)trText(n);else trEl(n)}}
+function applyDataEN(J){const d=J.data||{};
+  for(const m of M){const t=d.m&&d.m[m.id];if(!t)continue;if(t[0]&&t[0]!==m.n){I18N.names[m.n]=t[0];m.n=t[0]}if(t[1])m.d=t[1]}
+  for(const c of CATS){const t=d.cats&&d.cats[c.k];if(t){c.n=t[0];c.d=t[1]}}
+  for(const [k,p] of Object.entries(PARKS)){const t=d.parks&&d.parks[k];if(t){p.n=t[0];p.t=t[1]}}
+  if(d.ct)for(const [k,v] of Object.entries(d.ct))CT[k]=v;
+  if(d.ice)for(const [k,v] of Object.entries(d.ice))ICECLS[k][0]=v;
+  for(const m of M)if(m.t){const r=T(m.t);if(r!==m.t)m.t=r}}
+I18N.ready=LANG==='en'?fetch('i18n/en.json').then(r=>r.json()).then(J=>{I18N.ui=J.ui||{};I18N.on=true;I18N.J=J}).catch(()=>{}):Promise.resolve();
+function startI18n(){if(!I18N.on)return;applyDataEN(I18N.J);document.title=T(document.title);
+  trTree(document.body);new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')trText(m.target);else if(m.type==='attributes')trEl(m.target);else m.addedNodes.forEach(trTree)}}).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['title','aria-label','placeholder','alt']});
+  const A=window.alert.bind(window),C=window.confirm.bind(window),P=window.prompt.bind(window);window.alert=m=>A(T(m));window.confirm=m=>C(T(m));window.prompt=(m,d)=>P(T(m),d)}
 // rythme personnel (multiplie les temps DIN 33466)
 const PACES=[[0.7,'Très rapide (trail)'],[0.85,'Rapide'],[1,'Normal (DIN 33466)'],[1.2,'Tranquille'],[1.45,'Famille / lent']];
 let pace=+LS.get('pace',1)||1;
@@ -1132,6 +1175,7 @@ function renderHome(){
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){e.preventDefault();location.hash=b.dataset.go}});
 $('#logo').onclick=()=>{location.hash=''};
+{const b=$('#lang');if(LANG==='en'){b.textContent='Français';b.lang='fr';b.title='Version française';b.setAttribute('aria-label','Passer en français');b.dataset.notr='1'}b.onclick=()=>{LS.set('lang',LANG==='en'?'fr':'en');location.reload()}}
 
 // ================= CARTE : EXPLORATION ET CATÉGORIES =================
 let curCat=null,pinsMade=false;
@@ -1347,7 +1391,7 @@ function vidDialog(){if(!cineArgs||!cur)return;const d=document.createElement('d
   document.body.appendChild(d);const close=()=>d.remove();d.querySelector('[data-x]').onclick=close;d.onclick=e=>{if(e.target===d)close()};
   d.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{close();recCine(b.dataset.f==='v'?[1080,1920]:[1920,1080])});d.querySelector('[data-f]').focus()}
 function drawSpaced(g,txt,x,y,sp){if('letterSpacing' in g){g.letterSpacing=sp+'px';g.fillText(txt,x,y);g.letterSpacing='0px';return}let cx=x;for(const ch of txt){g.fillText(ch,cx,y);cx+=g.measureText(ch).width+sp}}
-function drawCineOverlay(g,W,H,t,info){const E=easeO,cl=v=>Math.max(0,Math.min(1,v)),vert=H>W,U=Math.min(W,H)/1080;
+function drawCineOverlay(g,W,H,t,info){info=I18N.on?{...info,eye:T(info.eye),sub:T(info.sub),name:info.name}:info;const E=easeO,cl=v=>Math.max(0,Math.min(1,v)),vert=H>W,U=Math.min(W,H)/1080;
   const bar=cl(t/0.9)*(t<6.7?1:1-cl((t-6.7)/0.9)),bh=(vert?0.085:0.11)*H*E(bar);
   // vignette
   if(bar>0){g.save();g.globalAlpha=bar;let gr=g.createLinearGradient(0,H,0,H*0.45);gr.addColorStop(0,'rgba(0,0,0,.66)');gr.addColorStop(.6,'rgba(0,0,0,.22)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,W,H);
@@ -2732,7 +2776,7 @@ const needle=document.getElementById('cneedle'),fneedle=document.getElementById(
 function loop(now){requestAnimationFrame(loop);if(REC)return;if(!document.body.classList.contains('map'))return;stepTween(now);stepFly(now);stepCine(now);if(!fo)ctl.update();frameTick();mobOffset();updTiles();
   if(++pinT%10===0)updPins();if(pinT%45===0&&TRK.children.length)trackHeights();renderer.render(scene,cam);placeLabels();
   const rot=`rotate(${(-heading()*180/Math.PI).toFixed(1)} 22 22)`;needle.setAttribute('transform',rot);fneedle.setAttribute('transform',rot)}
-setMob();trackLines();renderHome();renderCarnetHome();renderTops().catch(()=>{$('#tops').innerHTML=''});{const [x,z]=W2(46,-71);cam.position.set(x,2500,z+2500);ctl.target.set(x,0,z)}route();requestAnimationFrame(loop);
+I18N.ready.then(()=>{startI18n();setMob();trackLines();renderHome();renderCarnetHome();renderTops().catch(()=>{$('#tops').innerHTML=''});{const [x,z]=W2(46,-71);cam.position.set(x,2500,z+2500);ctl.target.set(x,0,z)}route();requestAnimationFrame(loop);});
 }
 </script>
 </body>
