@@ -494,6 +494,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible,s
 .skycap .in{max-width:1240px;margin:0 auto}
 #home section{padding:34px 24px}
 #home h2{font-weight:700;font-size:32px;line-height:1;margin:0 0 18px}
+#home .tops h2{font-size:21px;margin:0 0 8px}
 /* cartes de régions : silhouette réelle des sommets de la région */
 .cards{gap:28px 24px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
 .card{border:0;border-top:3px solid var(--ink);border-radius:0;padding:12px 0 6px;background:none;min-height:0;gap:6px;transition:border-color .15s}
@@ -813,7 +814,11 @@ const fmt=n=>Number(n).toLocaleString('fr-CA');
 const dec=b=>{const s=atob(b),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return new Int16Array(u.buffer)};
 const dark=()=>{const t=document.documentElement.dataset.theme;return t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches};
 const cache={};
-async function getJSON(u,label){
+// ===== rendu à la demande : on ne redessine la 3D que si quelque chose change =====
+let HOT=0;const kick=(ms=1200)=>{const t=performance.now()+ms;if(t>HOT)HOT=t};
+['pointerdown','wheel','keydown','input','change','click','touchstart','touchmove','resize','hashchange','visibilitychange','focus'].forEach(ev=>addEventListener(ev,()=>kick(),{passive:true,capture:true}));
+addEventListener('pointermove',()=>kick(250),{passive:true,capture:true});
+async function getJSON(u,label){kick(2500);
   if(cache[u])return cache[u];
   $('#load').style.display='block';
   try{
@@ -910,7 +915,7 @@ function hikes(T){if(HK&&HK.src===T)return HK.v;const by={},out=[];const dkm=(a,
 // ================= SCÈNE =================
 const stage=$('#stage');
 const renderer=new THREE.WebGLRenderer({antialias:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.setPixelRatio(Math.min(devicePixelRatio,matchMedia('(pointer:coarse)').matches?1.5:2));
 stage.appendChild(renderer.domElement);
 const scene=new THREE.Scene();
 const cam=new THREE.PerspectiveCamera(42,1,0.05,30000);
@@ -970,7 +975,7 @@ function terrain(h,W,H,sx,sz,vs,iv,sea){
   return terrainMesh=new THREE.Mesh(g,terrainMat(iv,sea))}
 function resize(){const w=innerWidth,h=innerHeight-56;renderer.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix()}
 addEventListener('resize',resize);resize();
-function setBg(){const d=dark();renderer.setClearColor(d?0x0c1714:0xeef3f1);FOGC.set(d?0x0c1714:0xeef3f1);MATS.forEach(m=>m.uniforms.night.value=d?1:0)}
+function setBg(){kick();const d=dark();renderer.setClearColor(d?0x0c1714:0xeef3f1);FOGC.set(d?0x0c1714:0xeef3f1);MATS.forEach(m=>m.uniforms.night.value=d?1:0)}
 new MutationObserver(setBg).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',setBg);
 
@@ -1011,7 +1016,7 @@ function satReq(z,x,y,pri){const k=z+'/'+x+'/'+y;let e=SATC.get(k);if(e){e.u=++s
 function satPump(){while(satLoading<12&&SATQ.length){SATQ.sort((a,b)=>(a.pri-b.pri)||(a.z-b.z)||(b.u-a.u));const e=SATQ.shift();if(e.st)continue;e.st=1;satLoading++;
   const {z,x,y}=e,iz=Math.min(z+(z>=8?1:0),15),k=2**(iz-z),W=k>1?512:256,px=W/k,c=document.createElement('canvas');c.width=c.height=W;const g=c.getContext('2d');let left=k*k,bad=0;
   const done=()=>{if(--left)return;satLoading--;if(bad===k*k){e.st=0;e.fail=(e.fail||0)+1;if(e.fail<3)setTimeout(()=>{SATQ.push(e);satPump()},1500*e.fail);satPump();return}
-    const t=new THREE.CanvasTexture(c);t.anisotropy=renderer.capabilities.getMaxAnisotropy();e.tex=t;e.st=2;satTrim();e.res&&e.res();satPump()};
+    const t=new THREE.CanvasTexture(c);t.anisotropy=renderer.capabilities.getMaxAnisotropy();e.tex=t;e.st=2;kick(400);satTrim();e.res&&e.res();satPump()};
   for(let j=0;j<k;j++)for(let i=0;i<k;i++){const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{g.drawImage(im,i*px,j*px,px,px);done()};im.onerror=()=>{bad++;done()};im.src=SATURL(iz,x*k+i,y*k+j)}}}
 function satTrim(){if(SATC.size<=260)return;const a=[...SATC.values()].filter(e=>e.st===2&&!e.keep).sort((p,q)=>p.u-q.u);
   for(const e of a.slice(0,SATC.size-220)){e.tex.dispose();SATC.delete(e.k)}}
@@ -1060,7 +1065,7 @@ const camDist=()=>cam.position.distanceTo(ctl.target);
 // étiquettes HTML
 const labelsEl=$('#labels');let labels=[];
 function clearTmp(){labels.filter(L=>L.tmp).forEach(L=>L.el.remove());labels=labels.filter(L=>!L.tmp)}
-function addLabel(pos,html,cls,onclick,o={}){const d=document.createElement('div');d.className=cls;d.innerHTML=html;if(onclick)d.addEventListener('click',onclick);labelsEl.appendChild(d);const L=Object.assign({p:pos,el:d,tmp:true},o);labels.push(L);return L}
+function addLabel(pos,html,cls,onclick,o={}){kick();const d=document.createElement('div');d.className=cls;d.innerHTML=html;if(onclick)d.addEventListener('click',onclick);labelsEl.appendChild(d);const L=Object.assign({p:pos,el:d,tmp:true},o);labels.push(L);return L}
 function dropLabel(L){if(!L)return;L.el.remove();labels=labels.filter(x=>x!==L)}
 const tv=new THREE.Vector3();
 function placeLabels(){const w=innerWidth,h=innerHeight-56,boxes=[];
@@ -1073,7 +1078,7 @@ function placeLabels(){const w=innerWidth,h=innerHeight-56,boxes=[];
 
 // caméra
 let tw=null,home=null;
-function fly(pos,target,ms=1300){tw={p0:cam.position.clone(),t0:ctl.target.clone(),p1:pos,t1:target,s:performance.now(),ms}}
+function fly(pos,target,ms=1300){kick(ms+600);tw={p0:cam.position.clone(),t0:ctl.target.clone(),p1:pos,t1:target,s:performance.now(),ms}}
 function stepTween(now){if(!tw)return;let k=Math.min(1,(now-tw.s)/tw.ms);if(matchMedia('(prefers-reduced-motion: reduce)').matches)k=1;const e=k<.5?2*k*k:1-((-2*k+2)**2)/2;
   // trajectoire en arc : on prend de la hauteur pendant les longs déplacements
   const far=tw.t0.distanceTo(tw.t1);cam.position.lerpVectors(tw.p0,tw.p1,e);ctl.target.lerpVectors(tw.t0,tw.t1,e);if(far>30)cam.position.y+=Math.sin(e*Math.PI)*Math.min(1500,far*0.5);if(k>=1)tw=null}
@@ -1097,7 +1102,7 @@ ctl.touches.TWO=-1;
  el.addEventListener('touchend',e=>{if(e.touches.length<2)T=null},{passive:true});}
 renderer.domElement.addEventListener('dblclick',e=>{tw=null;const p=probe(e.clientX,e.clientY);if(!p)return;const d=camDist()*0.45,t=new THREE.Vector3(p[0],p[2],p[1]);fly(t.clone().add(cam.position.clone().sub(ctl.target).setLength(d)),t,600)});
 function frameTick(){const d=camDist();world.scale.y=vexFor(d);world.updateMatrixWorld(true);const sy=world.scale.y;
-  if(!tw&&!fo){const gh=groundY(ctl.target.x,ctl.target.z)*sy,dy=(gh-ctl.target.y)*0.2;ctl.target.y+=dy;cam.position.y+=dy;
+  if(!tw&&!fo){const gh=groundY(ctl.target.x,ctl.target.z)*sy;let dy=(gh-ctl.target.y)*0.2;if(Math.abs(dy)<1e-4*Math.max(1,camDist()*0.01))dy=0;ctl.target.y+=dy;cam.position.y+=dy;
     // rester dans la zone couverte
     const [x0,z0]=W2(72,-100),[x1,z1]=W2(25,-45),tx=Math.min(x1,Math.max(x0,ctl.target.x)),tz=Math.min(z1,Math.max(z0,ctl.target.z));if(tx!==ctl.target.x||tz!==ctl.target.z){cam.position.x+=tx-ctl.target.x;cam.position.z+=tz-ctl.target.z;ctl.target.x=tx;ctl.target.z=tz}}
   const ch=groundY(cam.position.x,cam.position.z)*sy+Math.max(0.03,d*0.02);if(cam.position.y<ch)cam.position.y=ch;
@@ -1136,7 +1141,7 @@ addEventListener('keydown',e=>{if(e.target.closest('input,select,textarea')||e.m
   if(e.key==='Escape'){if(fo){stopFly();return}if(map&&PL.on){closePlanner();return}if(map&&trailOpen>=0){$('#tback').click();return}if(map&&location.hash.startsWith('#m-')&&curCat){location.hash='cat-'+curCat.k;return}location.hash='';return}
   if(!map)return;const k=e.key.toLowerCase();
   if(k==='s'){if(!$('#mSat').disabled)setMode(mode==='sat'?'rel':'sat')}else if(k==='r')$('#reset').click();else if(k==='n')faceNorth();else if(e.key==='+'||e.key==='=')nudgeRelief(.2);else if(e.key==='-')nudgeRelief(-.2);else return;e.preventDefault()});
-function setMode(m){mode=m;$('#mRel').setAttribute('aria-pressed',m==='rel');$('#mSat').setAttribute('aria-pressed',m==='sat');
+function setMode(m){kick();mode=m;$('#mRel').setAttribute('aria-pressed',m==='rel');$('#mSat').setAttribute('aria-pressed',m==='sat');
   if(terrainMesh){const u=terrainMesh.material.uniforms;u.sat.value=(m==='sat'&&satTex)?1:0;u.tex.value=satTex}if(m==='sat')blendCur()}
 $('#mRel').onclick=()=>setMode('rel');$('#mSat').onclick=()=>{if(!$('#mSat').disabled)setMode('sat')};
 $('#reset').onclick=()=>{if(home)fly(home[0].clone(),home[1].clone())};
@@ -1567,7 +1572,7 @@ function openTrail(k,fresh){
   $('#tback').onclick=()=>{stopFly();setMark(null);trailOpen=-1;sel=-1;hl(-1);setHash('m-'+cur.id);renderPanelMountain(cur,null,curR);$('#pb').scrollTop=listScroll};
   $('#fly').onclick=()=>{if(fo)stopFly();else startFly(k)};
   $('#gpx').onclick=()=>{const g=$('#garmin');g.open=true;g.scrollIntoView({behavior:'smooth',block:'start'})};
-  $('#trep').onclick=()=>report(`Sentier « ${t.n} » (${m.n})`);loadReviews(m,k,t);fillKeyInfo(m,k,t);$('#oplan').onclick=()=>planOuting(m,k,t);$('#g1').onclick=()=>gpx(it,false);$('#g2').onclick=()=>gpx(it,true);
+  $('#trep').onclick=()=>report(`Sentier « ${t.n} » (${m.n})`);{const rb=$('#revs');if(rb){if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();loadReviews(m,k,t)}},{rootMargin:'300px'});io.observe(rb)}else loadReviews(m,k,t)}}fillKeyInfo(m,k,t);$('#oplan').onclick=()=>planOuting(m,k,t);$('#g1').onclick=()=>gpx(it,false);$('#g2').onclick=()=>gpx(it,true);
   bindPace(()=>openTrail(k,false));bindTrip(()=>{const st=$('#pb').scrollTop;openTrail(k,false);$('#pb').scrollTop=st});
   drawProfile(t);$('#pb').scrollTop=0;
 }
@@ -2136,13 +2141,13 @@ function fbLoad(){if(FB.ready)return FB.ready;if(!FB.cfg||!FB.cfg.apiKey)return 
   const L=n=>new Promise((res,rej)=>{const s=document.createElement('script');s.src=`https://cdn.jsdelivr.net/npm/firebase@${FBV}/${n}.js`;s.onload=res;s.onerror=()=>rej(new Error('chargement '+n));document.head.appendChild(s)});
   return FB.ready=L('firebase-app-compat').then(()=>Promise.all([L('firebase-auth-compat'),L('firebase-firestore-compat')])).then(()=>{
     firebase.initializeApp(FB.cfg);FB.auth=firebase.auth();FB.db=firebase.firestore();FB.auth.languageCode='fr';FB.ok=true;
-    FB.auth.getRedirectResult().catch(e=>toast(authMsg(e)));FB.auth.onAuthStateChanged(u=>onAuth(u).catch(e=>console.warn(e)));loadAnn();return true})
+    FB.auth.getRedirectResult().catch(e=>toast(authMsg(e)));FB.auth.onAuthStateChanged(u=>onAuth(u).catch(e=>console.warn(e)));return true})
    .catch(e=>{console.warn('Comptes indisponibles',e);return false})}
 const TS=()=>firebase.firestore.FieldValue.serverTimestamp();
 const uref=uid=>FB.db.collection('users').doc(uid);
 function authMsg(e){const c=(e&&e.code)||'';if(c==='x/age')return 'Cochez la case sur l\'âge pour créer un compte.';if(/api-key/.test(c))return 'Configuration Firebase invalide : vérifiez firebase-config.js.';if(/configuration-not-found/.test(c))return 'La connexion n\'est pas encore activée dans Firebase (Authentication › Commencer).';return ({'auth/invalid-email':"Adresse courriel invalide.",'auth/missing-password':'Entrez un mot de passe.','auth/weak-password':'Mot de passe trop faible (8 caractères minimum, avec lettres et chiffres).','auth/email-already-in-use':'Un compte existe déjà avec ce courriel. Connectez-vous.','auth/invalid-credential':'Courriel ou mot de passe incorrect.','auth/wrong-password':'Courriel ou mot de passe incorrect.','auth/user-not-found':'Aucun compte avec ce courriel.','auth/too-many-requests':'Trop d\'essais. Réessayez dans quelques minutes.','auth/popup-closed-by-user':'Connexion annulée.','auth/network-request-failed':'Pas de connexion Internet.','auth/requires-recent-login':'Pour cette action, reconnectez-vous d\'abord.','auth/unauthorized-domain':'Ce domaine n\'est pas autorisé dans Firebase (Authentication › Paramètres › Domaines autorisés).','auth/operation-not-allowed':'Ce mode de connexion n\'est pas activé dans Firebase.'})[c]||('Erreur : '+(e&&e.message||c))}
 // --- connexion ---
-async function onAuth(u){FB.user=u;setTimeout(()=>authReadyRes&&authReadyRes(),0);if(u&&!$('#wel').hidden){$('#wel').hidden=true;LS.set('welcome',Date.now())}FB.admin=false;FB.blocked=false;FB.prof=null;
+async function onAuth(u){FB.user=u;LS.set('fbu',!!u);setTimeout(()=>authReadyRes&&authReadyRes(),0);if(u&&!$('#wel').hidden){$('#wel').hidden=true;LS.set('welcome',Date.now())}FB.admin=false;FB.blocked=false;FB.prof=null;
   if(u){try{const r=uref(u.uid),s=await r.get();
       if(!s.exists)await r.set({name:u.displayName||(u.email||'').split('@')[0],email:u.email||'',createdAt:TS(),lastSeen:TS(),blocked:false});
       else await r.update({lastSeen:TS(),email:u.email||''}).catch(()=>{});
@@ -2500,7 +2505,9 @@ async function handleInvite(code){const ok=await fbLoad();if(!ok)return;if(!FB.u
 // --- fenêtre de bienvenue : proposer de créer un compte dès la première visite ---
 const AGE_OK=()=>[...document.querySelectorAll('.agechk')].some(c=>c.checked&&c.offsetParent!==null)||LS.get('age14',false);
 let authReadyRes;const authReady=new Promise(r=>authReadyRes=r);
-async function maybeWelcome(force){if(!force&&LS.get('welcome',null))return;const ok=await fbLoad();if(!ok)return;
+async function maybeWelcome(force){if(!force&&LS.get('welcome',null))return;if(!FB.cfg||!FB.cfg.apiKey)return;
+  if(!LS.get('fbu',false)&&!FB.ready){await new Promise(r=>setTimeout(r,1200));if(!$('#tos').hidden)return;showWelcome('up');return}
+  const ok=await fbLoad();if(!ok)return;
   await Promise.race([authReady,new Promise(r=>setTimeout(r,6000))]);if(FB.user)return;if(!$('#tos').hidden)return;showWelcome('up')}
 function showWelcome(mode){const W=$('#wel'),f=$('#welf'),err=f.querySelector('.aerr');let m=mode;
   const set=v=>{m=v;W.classList.toggle('login',m==='in');$('#welh').textContent=m==='in'?'Se connecter':'Créez votre compte';$('#welb').textContent=m==='in'?'Se connecter':'Créer mon compte';
@@ -2508,10 +2515,10 @@ function showWelcome(mode){const W=$('#wel'),f=$('#welf'),err=f.querySelector('.
   set(mode);W.hidden=false;if(!MOB)setTimeout(()=>(m==='in'?f.e:f.n).focus(),80);
   const close=()=>{W.hidden=true;LS.set('welcome',Date.now())};
   $('#welx').onclick=close;$('#well').onclick=close;$('#wellg').onclick=close;$('#welm').onclick=()=>set(m==='in'?'up':'in');
-  $('#welg').onclick=async()=>{err.textContent='';if(m==='up'&&!AGE_OK()){err.textContent=authMsg({code:'x/age'});return}try{await signGoogle();close();toast('Bienvenue !')}catch(x){err.textContent=authMsg(x)}};
+  $('#welg').onclick=async()=>{err.textContent='';if(m==='up'&&!AGE_OK()){err.textContent=authMsg({code:'x/age'});return}if(!(await fbLoad())){err.textContent='Connexion impossible pour le moment. Réessayez plus tard.';return}try{await signGoogle();close();toast('Bienvenue !')}catch(x){err.textContent=authMsg(x)}};
   f.onsubmit=async e=>{e.preventDefault();err.textContent='';const em=f.e.value.trim();
     if(m==='up'&&em.toLowerCase()!==f.e2.value.trim().toLowerCase()){err.textContent='Les deux adresses courriel ne sont pas identiques.';f.e2.focus();return}
-    const b=$('#welb');b.disabled=true;try{if(m==='up')await signUp(f.n.value.trim(),em,f.p.value);else await signIn(em,f.p.value);close();if(m==='in')toast('Content de vous revoir !')}catch(x){err.textContent=authMsg(x)}b.disabled=false}}
+    const b=$('#welb');b.disabled=true;if(!(await fbLoad())){err.textContent='Connexion impossible pour le moment. Réessayez plus tard.';b.disabled=false;return}try{if(m==='up')await signUp(f.n.value.trim(),em,f.p.value);else await signIn(em,f.p.value);close();if(m==='in')toast('Content de vous revoir !')}catch(x){err.textContent=authMsg(x)}b.disabled=false}}
 
 
 // --- contact et demandes liées aux renseignements personnels ---
@@ -2571,6 +2578,9 @@ PG.compte=async()=>{const ok=await fbLoad();
     saveFile('mes-donnees-sommets.json',JSON.stringify(o,(k,v)=>v&&v.toDate?v.toDate().toISOString():v,1))};
   $('#adel').onclick=async()=>{if(!confirm('Supprimer définitivement votre compte et les données gardées en ligne ? (Le carnet de ce navigateur n\'est pas effacé.)'))return;try{await deleteMe();toast('Compte supprimé.');location.hash='carnet'}catch(e){alert(authMsg(e))}}};
 // --- annonce de l'administrateur ---
+// annonce du site : lecture publique légère (API REST), sans charger Firebase
+async function loadAnnLite(){if(!FB.cfg||!FB.cfg.projectId)return;try{const r=await fetch(`https://firestore.googleapis.com/v1/projects/${FB.cfg.projectId}/databases/(default)/documents/announcements/current`);if(!r.ok)return;const f=(await r.json()).fields||{};
+  const a={on:!!(f.on&&f.on.booleanValue),text:(f.text&&f.text.stringValue)||''},el=$('#ann');if(!a.on||!a.text||LS.get('annSeen','')===a.text){el.hidden=true;return}el.querySelector('span').textContent=a.text;el.hidden=false;el.querySelector('button').onclick=()=>{LS.set('annSeen',a.text);el.hidden=true}}catch(e){}}
 async function loadAnn(){try{const s=await FB.db.collection('announcements').doc('current').get();const a=s.exists?s.data():null,el=$('#ann');
   if(!a||!a.on||!a.text||LS.get('annSeen','')===a.text){el.hidden=true;return}el.querySelector('span').textContent=a.text;el.hidden=false;el.querySelector('button').onclick=()=>{LS.set('annSeen',a.text);el.hidden=true}}catch(e){}}
 // --- signaler un problème ---
@@ -2620,7 +2630,7 @@ PG.admin=async()=>{const ok=await fbLoad();if(!ok||!FB.user||!FB.admin){page(`<h
     B.innerHTML=`<div class="facts" style="max-width:760px;grid-template-columns:repeat(4,minmax(0,1fr))"><div><b>${U.length}</b><span>comptes</span></div><div><b>${act}</b><span>actifs (30 jours)</span></div><div><b>${U.reduce((a,u)=>a+(u.np||0),0)}</b><span>sommets cochés</span></div><div><b>${U.reduce((a,u)=>a+(u.nt||0),0)}</b><span>randos faites</span></div></div>
      <div class="tops" style="margin-top:20px"><div><h2>Sommets les plus gravis</h2><ol>${top.map(([k,n])=>`<li>${esc(pn(k))}<small>${n} membre${n>1?'s':''}</small></li>`).join('')||'<li>—</li>'}</ol></div><div><h2>Randonnées les plus faites</h2><ol>${tt.map(([k,n])=>`<li>${esc(tn(k))}<small>${n} membre${n>1?'s':''}</small></li>`).join('')||'<li>—</li>'}</ol></div></div>`}
   }catch(e){B.innerHTML=`<p class="tripr bad">Erreur : ${esc(e.message||e)}. Vérifiez que les règles Firestore (firestore.rules) sont publiées.</p>`}};
-fbLoad();acctBtn();if(LS.get('tos',null)===TOSV&&location.hash!=='#legal')maybeWelcome();
+loadAnnLite();if(LS.get('fbu',false)||LS.get('pendInvite',null))fbLoad();acctBtn();if(LS.get('tos',null)===TOSV&&location.hash!=='#legal')maybeWelcome();
 
 PG.liste=()=>{
   page(`<h1>Tableau des sommets</h1><p class="sub">Les ${M.length} sommets et sites du site. Cliquez sur un en-tête pour trier, sur une ligne pour ouvrir la carte 3D. Cochez ceux que vous avez gravis.</p>
@@ -2773,10 +2783,17 @@ function enterMap(){if(!document.body.classList.contains('map')){document.body.c
 function crumbs(a){$('#crumbs').innerHTML=a.map(([n,go],i)=>(i?'<span>›</span>':'')+(go?`<button data-go="${go}">${esc(n)}</button>`:`<span>${esc(n)}</span>`)).join('')}
 addEventListener('hashchange',route);
 const needle=document.getElementById('cneedle'),fneedle=document.getElementById('fneedle');
-function loop(now){requestAnimationFrame(loop);if(REC)return;if(!document.body.classList.contains('map'))return;stepTween(now);stepFly(now);stepCine(now);if(!fo)ctl.update();frameTick();mobOffset();updTiles();
+const camSig=new Float64Array(7);let liveT=0;
+function loop(now){requestAnimationFrame(loop);if(REC)return;if(!document.body.classList.contains('map')||document.hidden)return;stepTween(now);stepFly(now);stepCine(now);if(!fo)ctl.update();
+  // la caméra a-t-elle bougé ?
+  const p=cam.position,q=cam.quaternion,t=ctl.target;let moved=false;const v=[p.x,p.y,p.z,q.x,q.y,q.z,t.x+t.y*7+t.z*13];const tol=Math.max(1e-6,camDist()*2e-6);for(let i=0;i<7;i++)if(Math.abs(v[i]-camSig[i])>(i>2&&i<6?1e-6:tol)){moved=true;camSig[i]=v[i]}
+  if(moved)kick(300);
+  const busy=tw||fo||CINE||TM.loading>0||TM.q.length>0||satLoading>0;
+  if(!busy&&now>HOT){if(!(LIVE.on&&now-liveT>250))return;liveT=now}
+  frameTick();mobOffset();updTiles();
   if(++pinT%10===0)updPins();if(pinT%45===0&&TRK.children.length)trackHeights();renderer.render(scene,cam);placeLabels();
   const rot=`rotate(${(-heading()*180/Math.PI).toFixed(1)} 22 22)`;needle.setAttribute('transform',rot);fneedle.setAttribute('transform',rot)}
-I18N.ready.then(()=>{startI18n();setMob();trackLines();renderHome();renderCarnetHome();renderTops().catch(()=>{$('#tops').innerHTML=''});{const [x,z]=W2(46,-71);cam.position.set(x,2500,z+2500);ctl.target.set(x,0,z)}route();requestAnimationFrame(loop);});
+I18N.ready.then(()=>{startI18n();setMob();trackLines();renderHome();renderCarnetHome();{let done=false;const go=()=>{if(done||location.hash!=='#accueil')return;done=true;renderTops().catch(()=>{$('#tops').innerHTML=''})};go();addEventListener('hashchange',go)}{const [x,z]=W2(46,-71);cam.position.set(x,2500,z+2500);ctl.target.set(x,0,z)}route();requestAnimationFrame(loop);});
 }
 </script>
 </body>
