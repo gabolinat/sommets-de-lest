@@ -432,6 +432,7 @@ body.cine .ctitle.on{opacity:1;transform:none}
 body.cine #panel,body.cine #ptog,body.cine #ctrl,body.cine #zoomb,body.cine #attr,body.cine #labels,body.cine #top{opacity:0;pointer-events:none}
 #panel,#ptog,#ctrl,#zoomb,#attr,#labels,#top{transition:opacity .8s}
 body.cine #tabs,body.cine #fab,body.cine #fLoc,body.cine #fHome{opacity:0;pointer-events:none}
+.accleg{max-width:640px;margin:28px 0 10px;padding-top:16px;border-top:1px solid var(--line)}.accleg h2{font-size:18px;margin:0 0 8px}
 </style>
 </head>
 <body>
@@ -439,7 +440,7 @@ body.cine #tabs,body.cine #fab,body.cine #fLoc,body.cine #fHome{opacity:0;pointe
  <button class="logo" id="logo">Sommets <span>de l'Est</span></button>
  <div id="crumbs"></div>
  <div class="sp"></div>
- <nav><button data-go="">Carte</button><button data-go="pres">Près de moi</button><button data-go="accueil">Catégories</button><button data-go="liste">Sommets</button><button data-go="rando">Randonnées</button><button data-go="carnet">Mon carnet</button><button data-go="amis">Amis</button><button data-go="legal">Légal</button></nav>
+ <nav><button data-go="">Carte</button><button data-go="pres">Près de moi</button><button data-go="accueil">Catégories</button><button data-go="liste">Sommets</button><button data-go="rando">Randonnées</button><button data-go="voies">Escalade</button><button data-go="carnet">Mon carnet</button><button data-go="amis">Amis</button></nav>
  <div id="gs"><input id="gsi" type="search" placeholder="Chercher (sommet, sentier)…" aria-label="Chercher un sommet ou un sentier" autocomplete="off"><div id="gsr" role="listbox"></div></div>
  <button id="theme" title="Thème clair / sombre" aria-label="Thème Auto : changer de thème">◐</button>
  <button id="acct" data-go="compte" aria-label="Mon compte" title="Se connecter"></button>
@@ -517,7 +518,7 @@ body.cine #tabs,body.cine #fab,body.cine #fLoc,body.cine #fHome{opacity:0;pointe
  </ul>
  <p style="font-size:14px;color:var(--mute)">Détails : conditions complètes, confidentialité, licences des données et crédits dans les <a href="#legal" id="toslink">mentions légales</a>.</p>
  </div><div class="ft"><button id="tosok">J'ai lu et j'accepte</button></div></div></div>
-<nav id="tabs" aria-label="Navigation"><button data-go="" data-tab="carte"><svg viewBox="0 0 24 24" aria-hidden="true"><path d='M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Z'/><path d='M9 4v14M15 6v14'/></svg>Carte</button><button data-go="pres" data-tab="pres"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx='12' cy='12' r='3.2'/><circle cx='12' cy='12' r='8'/><path d='M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3'/></svg>Près</button><button data-go="rando" data-tab="rando"><svg viewBox="0 0 24 24" aria-hidden="true"><path d='m2 20 7-12 4 6 3-4 6 10Z'/></svg>Randos</button><button data-go="esc" data-tab="esc"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x='7' y='2.5' width='10' height='19' rx='5'/><path d='M12 7v6'/></svg>Escalade</button><button data-go="amis" data-tab="amis"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx='9' cy='8' r='3.5'/><path d='M2.5 20c.8-3.5 3.3-5.5 6.5-5.5s5.7 2 6.5 5.5'/><circle cx='17' cy='9' r='2.8'/><path d='M16 14.6c2.8-.3 4.8 1.4 5.5 4.4'/></svg>Amis</button><button data-go="carnet" data-tab="carnet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d='M5 3h11a3 3 0 0 1 3 3v15H8a3 3 0 0 1-3-3Z'/><path d='M5 18a3 3 0 0 1 3-3h11'/></svg>Carnet</button></nav>
+<nav id="tabs" aria-label="Navigation"><button data-go="" data-tab="carte"><svg viewBox="0 0 24 24" aria-hidden="true"><path d='M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Z'/><path d='M9 4v14M15 6v14'/></svg>Carte</button><button data-go="pres" data-tab="pres"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx='12' cy='12' r='3.2'/><circle cx='12' cy='12' r='8'/><path d='M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3'/></svg>Près</button><button data-go="rando" data-tab="rando"><svg viewBox="0 0 24 24" aria-hidden="true"><path d='m2 20 7-12 4 6 3-4 6 10Z'/></svg>Randos</button><button data-go="voies" data-tab="esc"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x='7' y='2.5' width='10' height='19' rx='5'/><path d='M12 7v6'/></svg>Escalade</button><button data-go="amis" data-tab="amis"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx='9' cy='8' r='3.5'/><path d='M2.5 20c.8-3.5 3.3-5.5 6.5-5.5s5.7 2 6.5 5.5'/><circle cx='17' cy='9' r='2.8'/><path d='M16 14.6c2.8-.3 4.8 1.4 5.5 4.4'/></svg>Amis</button><button data-go="carnet" data-tab="carnet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d='M5 3h11a3 3 0 0 1 3 3v15H8a3 3 0 0 1-3-3Z'/><path d='M5 18a3 3 0 0 1 3-3h11'/></svg>Carnet</button></nav>
 <div id="fab"><button id="fLay" aria-label="Couches et réglages" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d='m12 3 9 5-9 5-9-5Z'/><path d='m3 13 9 5 9-5'/></svg></button><button id="fComp" aria-label="Orienter au nord"><svg viewBox="0 0 44 44" style="width:30px;height:30px;stroke:none"><g id="fneedle"><path d="M22 6 L27 22 L17 22Z" fill="var(--acc)"/><path d="M22 38 L27 22 L17 22Z" fill="currentColor" opacity=".45"/></g></svg></button><button id="fLoc" aria-label="Près de moi"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx='12' cy='12' r='3.2'/><circle cx='12' cy='12' r='8'/><path d='M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3'/></svg></button><button id="fHome" aria-label="Recentrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d='M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5'/></svg></button></div>
 <div id="load">Chargement…</div>
 
@@ -1656,7 +1657,7 @@ async function showClimbs(){await mapReady();makePins();const S=await climbData(
   for(const s of S)s._q=s._q||norm(s.n+' '+s.g+' '+s.c.map(c=>c.n+' '+c.r.map(r=>r[0]).join(' ')).join(' '));
   frameList(S.filter(s=>s.la<49.5&&s.lo>-76).map(s=>({lat:s.la,lon:s.lo})),200);
   const N=S.reduce((a,s)=>a+s.nr,0),NI=S.reduce((a,s)=>a+(s.k.g||0)+(s.k.x||0),0);
-  $('#ph').innerHTML=`<button class="back" data-go="">← Toute la carte</button><h1 class="t">Escalade au Québec</h1><p class="sub">${fmt(N)} voies dont ${fmt(NI)} de glace et de mixte, dans ${S.length} sites. Données OpenBeta (base ouverte et collaborative) : certaines falaises y manquent encore.</p>
+  $('#ph').innerHTML=`<button class="back" data-go="">← Toute la carte</button><h1 class="t">Carte de l'escalade</h1><p class="sub">${fmt(N)} voies dont ${fmt(NI)} de glace et de mixte, dans ${S.length} sites (Québec et sommets voisins). Données OpenBeta (base ouverte et collaborative) : certaines falaises y manquent encore.</p><div class="acts"><button data-go="voies">☰ Tableau de toutes les voies, avec filtres</button></div>
    <div class="seg" role="group" aria-label="Type d'escalade" id="cseg">${[['','Tout'],...CTO.split('').map(c=>[c,CT[c][0]])].map(([k,n])=>`<button data-cf="${k}" aria-pressed="${climbF===k}"${k?` title="${esc(CT[k][2])}"`:''}>${n}</button>`).join('')}</div>${ctypesHelp()}
    <div class="tools"><input id="cq" type="search" placeholder="Site, secteur ou voie" aria-label="Chercher" value="${esc(climbQ)}" style="flex:1"></div>`;
   const draw=()=>{let h='',g='';const L=S.filter(climbMatch);for(const s of S)if(s.L)s.L.off=!climbMatch(s);
@@ -1669,7 +1670,7 @@ async function showClimbSite(i){await mapReady();makePins();const S=await climbD
   if(s.c.length>1)for(const c of s.c){const [cx,cz]=W2(c.la,c.lo);addLabel(new THREE.Vector3(cx,0,cz),`<b>${esc(short(c.n))}</b><small>${c.r.length}</small>`,'lb',()=>{const d=document.querySelector(`[data-cu="${c.u}"]`);if(d){d.open=true;d.scrollIntoView({block:'start',behavior:'smooth'})}},{dc:true,pri:150,ll:1})}
   const near=M.map(m=>[m,Math.hypot((m.lat-s.la)*111,(m.lon-s.lo)*111*Math.cos(s.la*D2R))]).filter(a=>a[1]<9).sort((a,b)=>a[1]-b[1])[0];
   const done=s.c.reduce((a,c)=>a+c.r.filter(r=>CK.v[r[4]]).length,0);
-  $('#ph').innerHTML=`<button class="back" data-go="esc">← Escalade au Québec</button><h1 class="t">${esc(s.n)}</h1><p class="sub">${esc(s.g)} · ${s.nr} voie${s.nr>1?'s':''}${done?` · ${done} faite${done>1?'s':''}`:''}</p>${cStatsHtml(s.st,1)}${ctypesHelp()}
+  $('#ph').innerHTML=`<button class="back" data-go="esc">← Carte de l'escalade</button><h1 class="t">${esc(s.n)}</h1><p class="sub">${esc(s.g)} · ${s.nr} voie${s.nr>1?'s':''}${done?` · ${done} faite${done>1?'s':''}`:''}</p>${cStatsHtml(s.st,1)}${ctypesHelp()}
    <div class="acts">${near?`<button data-go="m-${near[0].id}">Voir en 3D : ${esc(near[0].n)}</button>`:''}<a href="https://www.google.com/maps/dir/?api=1&destination=${s.la},${s.lo}" target="_blank" rel="noopener">Route ↗</a><a href="https://www.windy.com/${s.la.toFixed(3)}/${s.lo.toFixed(3)}?${s.la.toFixed(3)},${s.lo.toFixed(3)},12" target="_blank" rel="noopener">Météo ↗</a></div>`;
   $('#pb').innerHTML=s.c.map(c=>`<details data-cu="${c.u}"${s.c.length<=3?' open':''}><summary class="rt"><i style="background:${CKD[c.r.some(r=>r[2]==='g'||r[2]==='x')?'g':c.r.every(r=>r[2]==='b')?'b':'r'][0]}">${c.r.length}</i><span class="t">${esc(c.n)}</span></summary>
     ${cStatsHtml(cStats(c.r))}<p class="rtx"><a href="https://openbeta.io/area/${c.u}" target="_blank" rel="noopener">Voir ce secteur sur OpenBeta ↗</a></p><ul class="vl">${c.r.map(r=>`<li>${ckBtn('v',r[4],'','')}<a href="https://openbeta.io/climb/${r[4]}" target="_blank" rel="noopener">${esc(r[0])}</a><span>${[r[1],r[3]?r[3]+' m':'',rTypeTxt(r)||CKD[r[2]][1].toLowerCase()].filter(Boolean).map(esc).join(' · ')}</span></li>`).join('')}</ul></details>`).join('')
@@ -1743,7 +1744,7 @@ $('#fComp').onclick=faceNorth;$('#fLoc').onclick=()=>{location.hash='pres'};$('#
 function mobOffset(){if(!MOB||!document.body.classList.contains('map')){if(VO){VO=0;cam.clearViewOffset()}return}
   const cover=($('#panel').offsetHeight||0)+tabH(),tgt=Math.min(cover,availH()*0.7)/2;VO+=(tgt-VO)*0.25;if(Math.abs(tgt-VO)<0.5)VO=tgt;
   const w=innerWidth,h=innerHeight-56;cam.setViewOffset(w,h,0,Math.round(VO),w,h)}
-function mobRoute(h){const tab=h==='pres'?'pres':h==='rando'?'rando':h==='carnet'?'carnet':(h==='amis'||h.startsWith('ami-'))?'amis':(h==='esc'||h.startsWith('esc-'))?'esc':(h==='accueil'||h==='liste')?'':'carte';
+function mobRoute(h){const tab=h==='pres'?'pres':h==='rando'?'rando':h==='carnet'?'carnet':(h==='amis'||h.startsWith('ami-'))?'amis':(h==='esc'||h==='voies'||h.startsWith('esc-'))?'esc':(h==='accueil'||h==='liste')?'':'carte';
   document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));document.body.classList.remove('ctrl');$('#fLay').setAttribute('aria-pressed',false);
   if(MOB)setTimeout(()=>setSheet(h===''||h.endsWith('/plan')?'peek':'half'),60)}
 
@@ -1822,7 +1823,8 @@ $('#tosok').onclick=()=>{LS.set('tos',TOSV);$('#tos').hidden=true;maybeWelcome()
 $('#toslink').onclick=()=>{$('#tos').hidden=true};
 if(LS.get('tos',null)!==TOSV&&location.hash!=='#legal')showTos();
 
-function page(html){document.body.classList.add('pg');document.body.classList.remove('map');$('#pin').innerHTML=html;$('#page').scrollTop=0;
+function page(html){document.body.classList.add('pg');document.body.classList.remove('map');$('#pin').innerHTML=html+(location.hash==='#compte'?`<section class="accleg"><h2>Légal et confidentialité</h2><div class="acts"><button data-go="legal">Mentions légales</button><button id="privgo">Confidentialité</button><button data-go="contact">Nous joindre</button><button id="tosre">Revoir les conditions</button></div><p class="sub">Conditions d'utilisation, sécurité en montagne, licences des données et vos droits (accès, correction, suppression).</p></section>`:'');
+  {const b=document.getElementById('tosre');if(b)b.onclick=()=>{LS.set('tos',null);showTos()}}{const b=document.getElementById('privgo');if(b)b.onclick=()=>{location.hash='legal';setTimeout(()=>{const t=document.getElementById('l-priv');if(t)t.scrollIntoView()},250)}}$('#page').scrollTop=0;
   document.querySelectorAll('#pin .filters').forEach(f=>{const b=document.createElement('button');b.className='ftog';b.textContent='Filtres ▾';b.onclick=()=>{const o=f.classList.toggle('open');b.textContent=o?'Masquer les filtres ▴':'Filtres ▾'};f.before(b)})}
 function tableSort(tb,rows,cols,init,draw){let k=init[0],dir=init[1];const go=()=>{rows.sort((a,b)=>{const x=cols[k](a),y=cols[k](b);return (typeof x==='string'?x.localeCompare(y,'fr'):x-y)*dir});draw(rows);
   tb.querySelectorAll('th[data-s]').forEach(th=>th.textContent=th.dataset.l+(th.dataset.s===k?(dir>0?' ▲':' ▼'):''))};
@@ -2315,6 +2317,31 @@ PG.liste=()=>{
     tb.tBodies[0].innerHTML=rows.filter(m=>(!q||norm(m.n+' '+m.st).includes(q))&&(!r||regOf(m)===r)&&(m.alt||m.dem)>=am).map(m=>`<tr class="cl" data-go="m-${m.id}"><td><b>${esc(m.n)}</b> <small class="sub">${esc(m.st)}</small></td><td class="num">${fmt(m.alt||m.dem)} m</td><td>${regOf(m)}</td><td>${esc(m.t)}</td><td class="num">${m.c.h||'–'}</td><td class="num">${m.c.g||'–'}</td><td class="num">${m.c.r||'–'}</td><td>${ckBtn('p',m.id,'','')}</td><td>${ckBtn('w',m.id,'','')}</td></tr>`).join('')};
   tableSort(tb,rows,cols,['a',-1],draw);['lq','lr','la'].forEach(i=>$('#'+i).oninput=draw);
 };
+PG.voies=async()=>{
+  page(`<h1>Trouver une voie d'escalade</h1><p class="sub">Chargement…</p>`);
+  const S=await climbData();if(location.hash!=='#voies')return;
+  const rows=[];for(const s of S)for(const c of s.c)for(const r of c.r){const k=gRank(r[1]);rows.push({n:r[0],g:r[1],y:k&&k[0]==='y'?k[1]:k&&k[0]==='v'?100+k[1]:-1,l:r[3]||0,t:rType(r),u:r[4],c:c.n,s,la:c.la,lo:c.lo})}
+  const regs=[...new Set(S.map(s=>s.g))].sort((a,b)=>a.localeCompare(b,'fr'));
+  page(`<h1>Trouver une voie d'escalade</h1><p class="sub">${fmt(rows.length)} voies dans ${S.length} sites, du Québec aux sommets voisins. Cliquez sur une ligne pour ouvrir le site. <button class="lk" data-go="esc">Voir les sites sur la carte ›</button></p>${ctypesHelp()}
+   <div class="filters"><label>Chercher<input type="search" id="vq" placeholder="Voie, secteur ou site"></label>
+    <label>Type<select id="vt"><option value="">Tous</option>${CTO.split('').map(c=>`<option value="${c}">${CT[c][0]}</option>`).join('')}</select></label>
+    <label>Niveau<select id="vn"><option value="">Tous</option><option value="0-32">Débutant (5.0 à 5.7)</option><option value="32-44">Intermédiaire (5.8 à 5.10)</option><option value="44-48">Avancé (5.11)</option><option value="48-99">Expert (5.12 et plus)</option><option value="b">Bloc (échelle V)</option></select></label>
+    <label>Hauteur<select id="vh"><option value="">Toutes</option><option value="0-15">Moins de 15 m</option><option value="15-30">15 à 30 m</option><option value="30-60">30 à 60 m</option><option value="60-9999">Plus de 60 m (grandes voies)</option></select></label>
+    <label>Région<select id="vr"><option value="">Toutes</option>${regs.map(g=>`<option>${esc(g)}</option>`).join('')}</select></label>
+    <label>Distance de moi<select id="vd"><option value="">Peu importe</option><option value="25">Moins de 25 km</option><option value="50">Moins de 50 km</option><option value="100">Moins de 100 km</option><option value="200">Moins de 200 km</option></select></label>
+    <label>Afficher<select id="vf"><option value="">Toutes</option><option value="done">Faites</option><option value="not">Pas encore faites</option></select></label></div>
+   <p class="sub" id="vc"></p><div style="overflow-x:auto"><table class="tb" id="vtb"><thead><tr><th data-s="n">Voie</th><th data-s="y" class="num">Cotation</th><th data-s="t">Type</th><th data-s="l" class="num">Hauteur</th><th data-s="c">Secteur · site</th><th data-s="r">Région</th>${ME?'<th data-s="d" class="num">Distance</th>':''}<th>Fait</th></tr></thead><tbody></tbody></table></div>`);
+  const dist=v=>ME?kmTo(v.la,v.lo):0;
+  const cols={n:v=>v.n,y:v=>v.y,t:v=>v.t,l:v=>v.l,c:v=>v.c+' '+v.s.n,r:v=>v.s.g,d:dist};
+  const tb=$('#vtb');
+  const draw=()=>{const q=norm($('#vq').value),t=$('#vt').value,nv=$('#vn').value,hv=$('#vh').value,rg=$('#vr').value,dv=+$('#vd').value,f=$('#vf').value;
+    const [n0,n1]=nv&&nv!=='b'?nv.split('-').map(Number):[0,0],[h0,h1]=hv?hv.split('-').map(Number):[0,0];
+    if(dv&&!ME){$('#vc').innerHTML='Activez « Près de moi » pour filtrer selon la distance. <button class="lk" data-go="pres">Me localiser ›</button>';tb.tBodies[0].innerHTML='';return}
+    const L=rows.filter(v=>(!q||(v._q||(v._q=norm(v.n+' '+v.c+' '+v.s.n))).includes(q))&&(!t||v.t.includes(t))&&(!nv||(nv==='b'?v.y>=100:v.y>=n0&&v.y<n1))&&(!hv||(v.l>=h0&&v.l<h1))&&(!rg||v.s.g===rg)&&(!dv||dist(v)<=dv)&&(!f||(f==='done'?CK.v[v.u]:!CK.v[v.u])));
+    $('#vc').textContent=`${fmt(L.length)} voie${L.length>1?'s':''}${L.length>400?' (400 premières affichées : précisez les filtres)':''}`;
+    tb.tBodies[0].innerHTML=L.slice(0,400).map(v=>`<tr class="cl" data-go="esc-${v.s.i}"><td><b>${esc(v.n)}</b></td><td class="num">${esc(v.g||'–')}</td><td>${esc(rTypeTxt(v.t?{t:v.t}:{})||'–')}</td><td class="num">${v.l?v.l+' m':'–'}</td><td>${esc(v.c)}${v.c!==v.s.n?` <small class="sub">· ${esc(v.s.n)}</small>`:''}</td><td>${esc(v.s.g)}</td>${ME?`<td class="num">${fmt(Math.round(dist(v)))} km</td>`:''}<td>${ckBtn('v',v.u,'','','','1')}</td></tr>`).join('')};
+  tableSort(tb,rows,cols,[ME?'d':'y',ME?1:-1],draw);['vq','vt','vn','vh','vr','vd','vf'].forEach(i=>$('#'+i).oninput=draw);
+  addEventListener('ckchange',()=>{if(location.hash==='#voies'&&$('#vf').value)draw()})};
 PG.rando=async()=>{
   page(`<h1>Trouver une randonnée</h1><p class="sub">Toutes les randonnées nommées des ${M.length} sommets, avec filtres. Les temps suivent votre rythme.</p><p class="sub">Chargement…</p>`);
   const T=hikes(await trailsIdx());if(location.hash!=='#rando')return;
@@ -2405,13 +2432,13 @@ $('#rnd').onclick=()=>{const L=M.filter(m=>m.c.h>0);location.hash='m-'+L[Math.fl
 // ================= ROUTAGE =================
 function route(){
   const h=location.hash.slice(1);tw=null;stopFly();mobRoute(h);
-  if(PG[h]){document.body.classList.remove('map');crumbs([[({liste:'Tableau des sommets',rando:'Randonnées',carnet:'Mon carnet',legal:'Mentions légales',compte:'Mon compte',admin:'Administration',amis:'Amis',contact:'Nous joindre'})[h]]]);rebuild=null;PG[h]();return}
+  if(PG[h]){document.body.classList.remove('map');crumbs([[({liste:'Tableau des sommets',rando:'Randonnées',voies:'Escalade',carnet:'Mon carnet',legal:'Mentions légales',compte:'Mon compte',admin:'Administration',amis:'Amis',contact:'Nous joindre'})[h]]]);rebuild=null;PG[h]();return}
   document.body.classList.remove('pg');
   if(h.startsWith('defi-')){const d=DEFIS.find(x=>'defi-'+x.k===h);if(d){enterMap();crumbs([['Défis','carnet'],[d.n]]);showDefi(d).catch(err);return}}
   if(h.startsWith('ami-')){handleInvite(h.slice(4));return}
   if(h==='pres'){enterMap();crumbs([['Près de moi']]);showNear().catch(err);return}
-  if(h==='esc'){enterMap();crumbs([['Escalade au Québec']]);showClimbs().catch(err);return}
-  if(h.startsWith('esc-')){enterMap();crumbs([['Escalade au Québec','esc'],['Site']]);showClimbSite(+h.slice(4)).catch(err);return}
+  if(h==='esc'){enterMap();crumbs([['Escalade','voies'],['Carte']]);showClimbs().catch(err);return}
+  if(h.startsWith('esc-')){enterMap();crumbs([['Escalade','voies'],['Carte','esc'],['Site']]);showClimbSite(+h.slice(4)).catch(err);return}
   if(h.startsWith('trace-')){enterMap();crumbs([['Mon carnet','carnet'],['Ma trace']]);showTrack(h.slice(6)).catch(err);return}
   if(h.startsWith('cat-')){const c=CATS.find(x=>'cat-'+x.k===h);if(c){enterMap();crumbs([[c.n]]);showCat(c).catch(err);return}}
   const [base,tp]=h.split('/');const id=base.startsWith('m-')?base.slice(2):base;const m=M.find(x=>x.id===id);const tk=tp&&tp.startsWith('t-')?+tp.slice(2):-1;
