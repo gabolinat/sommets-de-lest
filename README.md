@@ -1,0 +1,12 @@
+# Sommets de l'Est en 3D
+
+Carte 3D des montagnes de l'est de l'Amérique du Nord : sentiers, boucles, voies d'escalade (roche et glace), pistes d'hiver, défis et carnet personnel. Site statique (un seul `index.html` + le dossier `data/`), sans serveur.
+
+Voir la page « Mentions légales » du site pour les conditions d'utilisation, la confidentialité et les licences.
+
+## Données et licences
+- Sentiers, repères, pistes d'hiver, sommets : © contributeurs OpenStreetMap, ODbL 1.0, via Overture Maps.
+- Voies d'escalade : OpenBeta, CC BY-SA 4.0.
+- Relief : AWS Terrain Tiles (SRTM, USGS 3DEP, CDEM, ETOPO1).
+- Images satellite : contient des données Copernicus Sentinel-2 modifiées (ESA).
+- three.js : licence MIT.
