@@ -303,6 +303,12 @@ body.mob #page h1{font-size:28px}
 .wsw{text-align:center;margin:10px 0 2px;font-size:14px}.wsw .lglink{font-size:14px;font-weight:700;color:var(--acc)}
 .wlater{display:block;width:100%;border:0;background:none;color:var(--mute);font-weight:600;cursor:pointer;padding:10px;font-size:14px}
 #wel.login .wup{display:none}
+
+/* ======== INFOS CLÉS ======== */
+.kis{border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:6px 0 10px}
+.ki{display:grid;grid-template-columns:132px minmax(0,1fr);gap:10px;padding:8px 12px;border-bottom:1px solid var(--line);font-size:14px}
+.ki:last-child{border-bottom:0}.ki>span{color:var(--mute);font-weight:700;font-size:13px}.ki small{color:var(--mute)}.ki .warn{color:var(--acc-d)}
+@media(max-width:420px){.ki{grid-template-columns:1fr;gap:2px}}
 /* ======== AMIS ======== */
 [data-badge]:not([data-badge=""]){position:relative}
 [data-badge]:not([data-badge=""])::after{content:attr(data-badge);position:absolute;top:-4px;right:-4px;min-width:17px;height:17px;border-radius:9px;background:var(--acc);color:#fff;font-size:11px;font-weight:800;line-height:17px;text-align:center;padding:0 4px;border:2px solid var(--panel)}
@@ -1060,6 +1066,7 @@ function openTrail(k,fresh){
     <div><b>${(t.km/Math.max(tUp,0.05)).toLocaleString('fr-CA',{maximumFractionDigits:1})} km/h</b><span>vitesse moy. prévue</span></div>
     <div><b>≈ ${fmt(Math.round(kcal/10)*10)}</b><span>kcal (70 kg, aller-retour)</span></div>
    </div>
+   ${keyInfoHtml(m,k,t)}
    <div class="tools"><label class="sub" style="flex:1">Mon rythme</label>${paceSel()}</div>
    ${tripBox(m.lat,m.lon,tUp+tDn)}
    <h2 class="s">Profil d'altitude</h2><svg id="prof" role="img" aria-label="Profil d'altitude"></svg>
@@ -1091,7 +1098,7 @@ function openTrail(k,fresh){
   $('#tback').onclick=()=>{stopFly();setMark(null);trailOpen=-1;sel=-1;hl(-1);setHash('m-'+cur.id);renderPanelMountain(cur,null,curR);$('#pb').scrollTop=listScroll};
   $('#fly').onclick=()=>{if(fo)stopFly();else startFly(k)};
   $('#gpx').onclick=()=>{const g=$('#garmin');g.open=true;g.scrollIntoView({behavior:'smooth',block:'start'})};
-  $('#trep').onclick=()=>report(`Sentier « ${t.n} » (${m.n})`);loadReviews(m,k,t);$('#oplan').onclick=()=>planOuting(m,k,t);$('#g1').onclick=()=>gpx(it,false);$('#g2').onclick=()=>gpx(it,true);
+  $('#trep').onclick=()=>report(`Sentier « ${t.n} » (${m.n})`);loadReviews(m,k,t);fillKeyInfo(m,k,t);$('#oplan').onclick=()=>planOuting(m,k,t);$('#g1').onclick=()=>gpx(it,false);$('#g2').onclick=()=>gpx(it,true);
   bindPace(()=>openTrail(k,false));bindTrip(()=>{const st=$('#pb').scrollTop;openTrail(k,false);$('#pb').scrollTop=st});
   drawProfile(t);$('#pb').scrollTop=0;
 }
@@ -1732,6 +1739,50 @@ function liveHud(){const P=LIVE.pos;if(!P)return;const box=$('#live'),M=$('#live
   A.querySelectorAll('[data-lv]').forEach(b=>b.onclick=()=>{const v=b.dataset.lv;if(v==='rev'){LIVE.rev=!LIVE.rev;LIVE.done=false;liveHud();return}
     if(v[0]==='t'){const k=+v.slice(1);location.hash='m-'+cur.id+'/t-'+k;LIVE.follow=true;liveBtn();return}if(v[0]==='m'){location.hash='m-'+v.slice(1)}})}
 
+
+// ================= INFOS CLÉS D'UN SENTIER =================
+const DATA_DATE='2026-11-18',OSM_DATE='2026-11-07';
+let META=null;const metaP=()=>META?Promise.resolve(META):fetch('data/meta.json').then(r=>r.json()).then(j=>META=j).catch(()=>META={});
+const PARKS={
+ sepaq:{n:'Parc national du Québec (Sépaq)',t:"Droits d'accès quotidiens payants. Des sentiers peuvent fermer au dégel du printemps ou en hiver, et les règles pour les chiens varient selon le parc.",u:'https://www.sepaq.com/pq/'},
+ montmo:{n:'Parc de la Chute-Montmorency (Sépaq)',t:"Stationnement payant ; escalier et sentiers parfois fermés en hiver.",u:'https://www.sepaq.com/destinations/parc-chute-montmorency/'},
+ wmnf:{n:'Forêt nationale White Mountain (États-Unis)',t:"Stationnement payant à de nombreux départs (Recreation Pass). Conditions alpines extrêmes au-dessus de la limite des arbres : vérifiez le Mount Washington Observatory.",u:'https://www.fs.usda.gov/whitemountain'},
+ adk:{n:'Forest Preserve des Adirondacks (NYSDEC)',t:"Stationnements souvent pleins ; réservation obligatoire pour le stationnement de l'Adirondack Mountain Reserve (mai à octobre). Contenants anti-ours obligatoires pour le camping dans l'est des High Peaks.",u:'https://dec.ny.gov/places/high-peaks-wilderness-complex'},
+ baxter:{n:'Baxter State Park (Maine)',t:"Réservation de stationnement aux départs du mont Katahdin en saison ; frais d'entrée pour les non-résidents du Maine ; sentiers du sommet fermés hors saison.",u:'https://baxterstatepark.org/'},
+ gsmnp:{n:'Parc national des Great Smoky Mountains',t:"Vignette de stationnement (parking tag) obligatoire pour stationner plus de 15 minutes dans le parc.",u:'https://www.nps.gov/grsm/'},
+ vt:{n:'Sentiers du Vermont',t:"Fermeture de nombreux sentiers en altitude pendant la saison de la boue (en général de la mi-avril à la fin mai).",u:'https://www.greenmountainclub.org/'},
+ torngat:{n:'Parc national des Monts-Torngat (Parcs Canada)',t:"Inscription et séance d'orientation obligatoires ; accès seulement par avion nolisé ou bateau, avec garde armé contre les ours polaires.",u:'https://parcs.canada.ca/pn-np/nl/torngats'},
+ auyuittuq:{n:'Parc national Auyuittuq (Parcs Canada)',t:"Inscription et séance d'orientation obligatoires, droits d'entrée ; accès depuis Pangnirtung ou Qikiqtarjuaq.",u:'https://parcs.canada.ca/pn-np/nu/auyuittuq'}};
+const PARKOF={dome:'sepaq',cygnes:'sepaq',empeche:'sepaq',acropole:'sepaq',epaule:'sepaq',andante:'sepaq',jcartier:'sepaq',albert:'sepaq',xalibu:'sepaq',logan:'sepaq',valin:'sepaq',megantic:'sepaq',orford:'sepaq',tremblant:'sepaq',montmorency:'montmo',
+ washington:'wmnf',adams:'wmnf',jefferson:'wmnf',madison:'wmnf',monroe:'wmnf',lafayette:'wmnf',lincoln:'wmnf',marcy:'adk',algonquin:'adk',haystack:'adk',skylight:'adk',katahdin:'baxter',clingmans:'gsmnp',leconte:'gsmnp',guyot:'gsmnp',mansfield:'vt',jay:'vt',diberville:'torngat',odin:'auyuittuq',asgard:'auyuittuq'};
+const SURF={unpaved:'non revêtu',paved:'revêtu',gravel:'gravier',dirt:'terre',paving_stones:'pavés',metal:'métal',wood:'bois'};
+const RESTR={noaccess:"au moins un tronçon est marqué « accès interdit » (privé ou fermé)",nofoot:'au moins un tronçon est interdit aux piétons',private:"un tronçon est réservé à l'accès local (privé)",customer:'un tronçon est réservé à la clientèle (station ou centre)',nobike:'vélo interdit',designated:'sentier pédestre officiel'};
+const dFr=d=>d?new Date(d+'T12:00').toLocaleDateString('fr-CA',{day:'numeric',month:'long',year:'numeric'}):'';
+function techInfo(t){const p=t.p||[],n=p.length-1;if(n<2||!t.mk)return {steep:0,len:0};const dx=t.mk*1000/n,w=Math.max(1,Math.round(150/dx));let st=0,len=0,inS=false,vs=0,vl=0;
+  for(let i=0;i+w<=n;i++){const g=Math.abs(p[i+w]-p[i])/(dx*w)*100;if(g>35){len+=dx;if(!inS){st++;inS=true}}else inS=false;if(g>25)vl+=dx}
+  return {steep:st,len:Math.round(len/10)*10,raide:Math.round(vl/10)*10}}
+function keyInfoHtml(m,k,t){const [dl,dc]=diff(t),T=techInfo(t),km=t.mk||t.km,ar=km*2,up=t.up,dn=t.dn;
+  const row=(h,v)=>`<div class="ki"><span>${h}</span><div>${v}</div></div>`;
+  return `<h2 class="s">Infos clés</h2><div class="kis" id="kis">
+   ${row('Distance',`<b>${km.toLocaleString('fr-CA')} km</b> à l'aller (tronçon principal) · <b>${ar.toLocaleString('fr-CA',{maximumFractionDigits:1})} km</b> aller-retour${t.km&&Math.abs(t.km-km)>0.05?`<br><small>${t.km.toLocaleString('fr-CA')} km cartographiés au total pour ce nom de sentier</small>`:''}`)}
+   ${row('Dénivelé',`Aller : <b>+${fmt(up)} m</b> / <b>−${fmt(dn)} m</b> · aller-retour : <b>+${fmt(up+dn)} m</b> / <b>−${fmt(up+dn)} m</b>`)}
+   ${row('Difficulté',`<span class="diff" style="background:${dc}">${dl}</span> <small>estimée d'après la distance, le dénivelé et la pente</small>`)}
+   ${row('Passages techniques',`<span id="kitech">${T.steep?`<b>${T.steep} passage${T.steep>1?'s':''} très raide${T.steep>1?'s':''}</b> (pente &gt; 35 % sur ${fmt(T.len)} m au total)`:'Aucun passage très raide détecté'} · pente max. ${t.ms} %${T.raide?` · ${fmt(T.raide)} m à plus de 25 %`:''}</span>`)}
+   ${row('État du sentier',`<span id="kistate">Inconnu : aucun état signalé par un membre pour l'instant.</span>`)}
+   ${row('Accès et restrictions',`<span id="kiacc">…</span>`)}
+   ${row('Source',`Tracé : contributeurs <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> (ODbL), via Overture Maps. Dénivelé, pentes et temps : calculés par le site sur le relief AWS Terrain Tiles (≈ 60 m).`)}
+   ${row('Dernière vérification',`<span id="kiver">…</span>`)}
+  </div>`}
+async function fillKeyInfo(m,k,t){const J=await metaP();if(trailOpen!==k||!$('#kis'))return;const d=(J[m.id]||{})[k],pk=PARKS[PARKOF[m.id]];
+  const tech=[];if(d){if(d.st)tech.push(`${d.st} tronçon${d.st>1?'s':''} en escalier`);if(d.b)tech.push(`${d.b} pont${d.b>1?'s':''} ou passerelle${d.b>1?'s':''}`);if(d.s&&d.s.length)tech.push('surface : '+d.s.map(x=>SURF[x]||x).join(', '))}
+  if(tech.length)$('#kitech').insertAdjacentHTML('beforeend',' · '+tech.map(esc).join(' · '));
+  const acc=[];if(pk)acc.push(`<b>${esc(pk.n)}</b> : ${esc(pk.t)} <a href="${pk.u}" target="_blank" rel="noopener">Site officiel ↗</a>`);
+  const os=(d&&d.r||[]).filter(x=>x!=='designated'&&x!=='nobike').map(x=>RESTR[x]);if(os.length)acc.push('<span class="warn">OpenStreetMap : '+esc(os.join(' ; '))+'.</span>');
+  if(d&&d.r&&d.r.includes('designated'))acc.push('Sentier pédestre officiel dans OpenStreetMap.');if(d&&d.r&&d.r.includes('nobike'))acc.push('Vélo interdit.');
+  if(d&&d.ab)acc.push('<span class="warn">Un tronçon est marqué « abandonné » dans OpenStreetMap.</span>');
+  $('#kiacc').innerHTML=(acc.length?acc.join('<br>'):"Aucune restriction connue dans nos données.")+'<br><small>Vérifiez toujours les fermetures et les règles auprès du gestionnaire avant de partir.</small>';
+  $('#kiver').innerHTML=`${d&&d.u?`Tracé modifié pour la dernière fois dans OpenStreetMap le <b>${dFr(d.u)}</b>${d.n>1?` (le plus récent de ses ${d.n} tronçons${d.o&&d.o!==d.u?', le plus ancien : '+dFr(d.o):''})`:''}.<br>`:''}Données OpenStreetMap du ${dFr(OSM_DATE)}, intégrées au site le ${dFr(DATA_DATE)}.<br><small>Le site ne vérifie pas les sentiers sur le terrain : les états signalés par les membres sont la source la plus récente.</small>`}
+
 // ================= HORS CONNEXION =================
 if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude\.ai|claudeusercontent/.test(location.hostname)){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 addEventListener('offline',()=>toast('Hors connexion : les sommets téléchargés restent disponibles.'));
@@ -1744,7 +1795,7 @@ function offTiles(m,half){const out=[],c=Math.cos(m.lat*D2R),dl=half/111,dL=half
     for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++){if(!TM.has||!TM.has(z,x,y))continue;const k=`${z}/${x>>4}_${y>>4}`;if(!seen.has(k)){seen.add(k);out.push(`data/tiles/${k}.webp`)}}}
   return out}
 async function saveOffline(m){const D=curD&&curD.id===m.id?curD:null,half=D?D.half:5;
-  const urls=[`data/m/${m.id}.json`,`data/m/${m.id}_r.json`,`data/x/${m.id}.json`,`data/sat/${m.id}.jpg`,'data/trails.json','data/climb.json',...offTiles(m,half),
+  const urls=[`data/m/${m.id}.json`,`data/m/${m.id}_r.json`,`data/x/${m.id}.json`,`data/sat/${m.id}.jpg`,'data/trails.json','data/climb.json','data/meta.json',...offTiles(m,half),
     'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js','https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js'];
   const b=$('#offb');let n=0,okc=0;for(const u of urls){try{const r=await fetch(u,{mode:u.startsWith('http')?'no-cors':'same-origin'});if(r.ok||r.type==='opaque')okc++}catch(e){}n++;if(b)b.textContent=`Téléchargement… ${Math.round(n/urls.length*100)} %`}
   OFFL[m.id]=today();LS.set('offline',OFFL);toast(`${m.n} : disponible hors connexion (${okc} fichiers).`);const st=$('#pb').scrollTop;renderPanelMountain(m,null,curR);$('#pb').scrollTop=st}
@@ -1763,7 +1814,7 @@ async function loadReviews(m,k,t){const box=$('#revs');if(!box)return;const ok=a
   const key=m.id+'/'+k;let L=[];
   try{const s=await FB.db.collection('reviews').where('key','==',key).limit(60).get();L=s.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>((b.at&&b.at.toMillis&&b.at.toMillis())||0)-((a.at&&a.at.toMillis&&a.at.toMillis())||0))}catch(e){console.warn(e)}
   if(!$('#revs')||trailOpen!==k)return;
-  const avg=L.length?L.reduce((a,r)=>a+(r.rating||0),0)/L.length:0,lc=L.find(r=>r.cond);
+  const avg=L.length?L.reduce((a,r)=>a+(r.rating||0),0)/L.length:0,lc=L.find(r=>r.cond);{const ks=$('#kistate');if(ks&&lc){ks.innerHTML=`<span class="cond${condWarn(lc.cond)?' warn':''}">${esc(condTxt(lc.cond))}</span> signalé ${esc(lc.at&&lc.at.toMillis?agoTxt(lc.at.toMillis()):'')}${lc.date?' (sortie du '+esc(lc.date)+')':''} par ${esc(lc.name||'un membre')}`}}
   const when=r=>r.at&&r.at.toMillis?agoTxt(r.at.toMillis()):'';
   box.innerHTML=`<h2 class="s">Avis et conditions${L.length?' · '+L.length:''}</h2>
    ${L.length?`<div class="rvsum"><span class="stars" title="${avg.toFixed(1)} sur 5">${starsTxt(avg)}</span><b>${avg.toLocaleString('fr-CA',{maximumFractionDigits:1})} / 5</b>${lc?`<span class="cond${condWarn(lc.cond)?' warn':''}">Dernier état : ${esc(condTxt(lc.cond))} · ${esc(when(lc))}</span>`:''}</div>`:'<p class="sub">Aucun avis pour l\'instant. Soyez le premier à dire comment était le sentier !</p>'}
