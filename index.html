@@ -289,6 +289,22 @@ body.mob #page h1{font-size:28px}
 
 
 
+
+/* ======== AMIS ======== */
+[data-badge]:not([data-badge=""]){position:relative}
+[data-badge]:not([data-badge=""])::after{content:attr(data-badge);position:absolute;top:-4px;right:-4px;min-width:17px;height:17px;border-radius:9px;background:var(--acc);color:#fff;font-size:11px;font-weight:800;line-height:17px;text-align:center;padding:0 4px;border:2px solid var(--panel)}
+#top nav button[data-badge]:not([data-badge=""])::after{top:2px;right:0}
+.fcard{display:flex;gap:16px;align-items:center;flex-wrap:wrap;border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.fcode{font:800 28px/1.1 Overpass,monospace;letter-spacing:3px;color:var(--acc)}
+.frow,.feed{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.aav.sm{width:36px;height:36px;font-size:15px}.abtn.sm{min-height:34px;padding:6px 12px;font-size:14px}
+.ocard{display:flex;gap:14px;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:10px 0}
+.odate{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:74px;border-radius:10px;background:var(--acc-xl);color:var(--acc-d);padding:6px;text-align:center;font-size:13px}.odate b{font-size:15px}
+.ppl{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.pp{font-size:12.5px;border:1px solid var(--line);border-radius:12px;padding:2px 8px}.pp.oui{background:var(--acc);border-color:var(--acc);color:#fff}.pp.non{opacity:.55}
+.ocard .acts button.on{background:var(--acc);border-color:var(--acc);color:#fff}.onote{margin:4px 0;white-space:pre-wrap}.onote:empty{display:none}
+.drank{display:flex;gap:10px;align-items:center;margin:6px 0}.drank .dn{width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.flist{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:4px}.flist label{display:flex;gap:6px;align-items:center}
+@media(max-width:760px){.ocard{flex-direction:column}.odate{flex-direction:row;gap:8px;min-width:0}}
 /* ======== ZOOM ET POSITION EN DIRECT ======== */
 #zoomb{display:none;position:fixed;right:14px;top:70px;z-index:7;flex-direction:column;gap:0;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 1px 8px #0000001a;overflow:hidden}
 body.map #zoomb{display:flex}
@@ -372,7 +388,7 @@ body.mob.map #attr{display:block;bottom:auto;top:calc(60px + env(safe-area-inset
  <button class="logo" id="logo">Sommets <span>de l'Est</span></button>
  <div id="crumbs"></div>
  <div class="sp"></div>
- <nav><button data-go="">Carte</button><button data-go="pres">Près de moi</button><button data-go="accueil">Catégories</button><button data-go="liste">Sommets</button><button data-go="rando">Randonnées</button><button data-go="carnet">Mon carnet</button><button data-go="legal">Légal</button></nav>
+ <nav><button data-go="">Carte</button><button data-go="pres">Près de moi</button><button data-go="accueil">Catégories</button><button data-go="liste">Sommets</button><button data-go="rando">Randonnées</button><button data-go="carnet">Mon carnet</button><button data-go="amis">Amis</button><button data-go="legal">Légal</button></nav>
  <div id="gs"><input id="gsi" type="search" placeholder="Chercher (sommet, sentier)…" aria-label="Chercher un sommet ou un sentier" autocomplete="off"><div id="gsr" role="listbox"></div></div>
  <button id="theme" title="Thème clair / sombre" aria-label="Changer de thème">◐</button>
  <button id="acct" data-go="compte" aria-label="Mon compte" title="Se connecter"></button>
@@ -597,7 +613,7 @@ function bindPace(cb){document.querySelectorAll('select.pace').forEach(s=>s.onch
 const CK=Object.assign({p:{},w:{},t:{},tw:{}},LS.get('carnet',{}));
 const saveCK=()=>{LS.set('carnet',CK);renderCarnetHome();cloudSoon()};
 const today=()=>todayLocal();
-function toggleCK(kind,key){if(CK[kind][key])delete CK[kind][key];else{CK[kind][key]=today();if(kind==='p')delete CK.w[key];if(kind==='t')delete CK.tw[key]}saveCK()}
+function toggleCK(kind,key){if(CK[kind][key])delete CK[kind][key];else{CK[kind][key]=today();if(kind==='p')delete CK.w[key];if(kind==='t')delete CK.tw[key];if(kind==='p'||kind==='t'||kind==='v')friendAct(kind,key)}saveCK()}
 const ckBtn=(kind,key,on,off,cls='',re='')=>`<button class="chk ${cls||(kind==='w'||kind==='tw'?'fav':'')}" data-ck="${kind}|${esc(key)}" data-on="${esc(on)}" data-off="${esc(off)}"${re?' data-re="1"':''} aria-pressed="${!!CK[kind][key]}">${kind==='p'||kind==='t'||kind==='v'?'✓':'★'}${on?`<span style="font-size:13px;margin-left:5px">${esc(CK[kind][key]?on:off)}</span>`:''}</button>`;
 function refreshCK(){document.querySelectorAll('[data-ck]').forEach(x=>{const i=x.dataset.ck.indexOf('|'),k=x.dataset.ck.slice(0,i),key=x.dataset.ck.slice(i+1);const on=!!CK[k][key];x.setAttribute('aria-pressed',on);const sp=x.querySelector('span');if(sp)sp.textContent=on?x.dataset.on:x.dataset.off})}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-ck]');if(!b)return;e.stopPropagation();e.preventDefault();const i=b.dataset.ck.indexOf('|');toggleCK(b.dataset.ck.slice(0,i),b.dataset.ck.slice(i+1));refreshCK();
@@ -998,7 +1014,7 @@ function openTrail(k,fresh){
   const start=it.main&&it.main.length?toLL(it.main[0]):null,end=it.main&&it.main.length?toLL(it.main[it.main.length-1]):null;
   const kcal=Math.round(70*0.6*t.km*2+0.65*t.up+0.15*t.dn);   // ≈ 70 kg, aller-retour : marche + travail contre la pente
   $('#ph').innerHTML=`<button class="back" id="tback">← ${esc(m.n)}</button><h1 class="t">${esc(t.n)}</h1><p class="sub">${t.c==='road'?'Route':'Sentier'} · ${esc(m.n)} · <span class="diff" style="background:${dc}">${dl}</span></p>
-   <div class="acts">${ckBtn('t',key,'Fait','Marquer fait')}${ckBtn('tw',key,'À faire','À faire')}<button id="fly">▶ Survol 3D</button><button id="gpx" title="Fichier GPX pour montre Garmin ou application">Envoyer à ma montre</button></div>`;
+   <div class="acts">${ckBtn('t',key,'Fait','Marquer fait')}${ckBtn('tw',key,'À faire','À faire')}<button id="fly">▶ Survol 3D</button><button id="gpx" title="Fichier GPX pour montre Garmin ou application">Envoyer à ma montre</button><button id="oplan" title="Inviter des amis à faire ce sentier">Organiser une sortie de groupe</button></div>`;
   $('#pb').innerHTML=`<div class="tk">
     <div><b>${t.km.toLocaleString('fr-CA')} km</b><span>distance</span></div>
     <div><b>+${fmt(t.up)} m</b><span>dénivelé positif</span></div>
@@ -1030,7 +1046,7 @@ function openTrail(k,fresh){
     </ol>
     <p class="note" style="margin-top:6px">Le fichier contient le tronçon principal du sentier selon OpenStreetMap, orienté du bas vers le haut, avec les altitudes du modèle de terrain. Fonctionne aussi avec Suunto, Coros, Apple Watch (via une app) et la plupart des applications de randonnée. Vérifiez toujours le tracé et l'état du sentier avant de partir.</p>
    </details>
-   <div class="revs" id="revs"></div>
+   <div id="outf"></div><div class="revs" id="revs"></div>
    <p><button class="lglink" id="trep">Signaler un problème sur ce sentier</button></p>
    <h2 class="s">Voir les données exactes</h2>
    <div class="links">
@@ -1044,7 +1060,7 @@ function openTrail(k,fresh){
   $('#tback').onclick=()=>{stopFly();setMark(null);trailOpen=-1;sel=-1;hl(-1);setHash('m-'+cur.id);renderPanelMountain(cur,null,curR);$('#pb').scrollTop=listScroll};
   $('#fly').onclick=()=>{if(fo)stopFly();else startFly(k)};
   $('#gpx').onclick=()=>{const g=$('#garmin');g.open=true;g.scrollIntoView({behavior:'smooth',block:'start'})};
-  $('#trep').onclick=()=>report(`Sentier « ${t.n} » (${m.n})`);loadReviews(m,k,t);$('#g1').onclick=()=>gpx(it,false);$('#g2').onclick=()=>gpx(it,true);
+  $('#trep').onclick=()=>report(`Sentier « ${t.n} » (${m.n})`);loadReviews(m,k,t);$('#oplan').onclick=()=>planOuting(m,k,t);$('#g1').onclick=()=>gpx(it,false);$('#g2').onclick=()=>gpx(it,true);
   bindPace(()=>openTrail(k,false));bindTrip(()=>{const st=$('#pb').scrollTop;openTrail(k,false);$('#pb').scrollTop=st});
   drawProfile(t);$('#pb').scrollTop=0;
 }
@@ -1500,7 +1516,7 @@ const tminOf=m=>{const t=m.t.match(/(\d+)\s*h(?:\s*(\d+))?|(\d+)\s*min/);return 
 const regOf=m=>m.reg==='sud'?'Sud des États-Unis':m.reg==='baffin'?'Baffin':m.reg==='torngat'?'Torngat':m.st==='QC'?'Québec':'Nouvelle-Angleterre / NY';
 const PG={};
 // ================= MENTIONS LÉGALES =================
-const TOSV='2026-12-17c';
+const TOSV='2026-12-17d';
 PG.legal=()=>{page(`<div class="legal"><h1>Mentions légales</h1><p class="sub">Dernière mise à jour : 17 décembre 2026.</p>
  <div class="toc"><a href="#l-cgu">Conditions d'utilisation</a><a href="#l-secu">Sécurité</a><a href="#l-priv">Confidentialité</a><a href="#l-lic">Données et licences</a><a href="#l-resp">Responsabilité</a><a href="#l-edit">Éditeur et contact</a></div>
  <h2 id="l-cgu">1. Conditions d'utilisation</h2>
@@ -1521,6 +1537,7 @@ PG.legal=()=>{page(`<div class="legal"><h1>Mentions légales</h1><p class="sub">
  <ul><li><b>Renseignements recueillis :</b> votre adresse courriel, le nom ou surnom que vous choisissez (ou celui de votre compte Google), les dates de création et de dernière visite, et le contenu de votre carnet (sommets, randonnées, voies, dates, notes, itinéraires, traces GPX importées). Vos photos ne sont pas envoyées. Les signalements que vous envoyez sont gardés avec votre nom.</li>
  <li><b>Fins :</b> vous connecter, synchroniser votre carnet entre vos appareils, traiter vos signalements et produire des statistiques globales (nombre de comptes, sommets les plus gravis).</li>
  <li><b>Où :</b> chez Google Firebase (Authentication et Cloud Firestore), sur des serveurs qui peuvent être situés hors du Québec, notamment aux États-Unis. Les mots de passe ne sont jamais vus par le site : Firebase les gère.</li>
+ <li><b>Amis :</b> si vous ajoutez des amis, eux seuls voient votre nom, votre code d'ami, les sommets, randonnées et voies que vous cochez, vos avis et vos progrès dans les défis. Les sorties de groupe (sentier, date, note, réponses) ne sont visibles que par les personnes invitées. Vous pouvez désactiver le partage de vos sorties ou retirer un ami en tout temps. Pour trouver un ami par son code, votre nom et votre code sont visibles par les membres connectés.</li>
  <li><b>Avis publics :</b> si vous publiez un avis sur un sentier, votre nom, votre note, votre texte, l'état du sentier et votre photo sont visibles par tous les visiteurs du site. Vous pouvez supprimer votre avis en tout temps ; l'administrateur peut retirer un avis inapproprié.</li>
  <li><b>Qui y a accès :</b> vous, et l'administrateur du site (pour la gestion des comptes et des signalements). Personne d'autre, et rien n'est vendu.</li>
  <li><b>Vos droits :</b> consulter et corriger vos renseignements (« Mon compte »), exporter votre carnet, et <b>supprimer votre compte et toutes vos données en ligne</b> en tout temps (« Mon compte › Supprimer mon compte »). L'administrateur peut suspendre un compte qui ne respecte pas les conditions.</li>
@@ -1577,7 +1594,7 @@ async function onAuth(u){FB.user=u;FB.admin=false;FB.blocked=false;FB.prof=null;
       else await r.update({lastSeen:TS(),email:u.email||''}).catch(()=>{});
       FB.prof=(await r.get()).data()||{};FB.blocked=!!FB.prof.blocked;
       try{const a=await FB.db.collection('admins').doc(u.uid).get();FB.admin=a.exists;FB.admInfo=a.exists?'':'aucun document admins/'+u.uid+' dans Firestore'}catch(x){FB.admin=false;FB.admInfo='lecture refusée ('+(x.code||x.message)+') : vérifiez les règles publiées'}
-      if(!FB.blocked)await cloudPull()}catch(e){console.warn(e);FB.sync='Synchronisation impossible pour l\'instant.'}}
+      if(!FB.blocked){await cloudPull();await ensureProfile().catch(e=>console.warn('profil',e));await loadFriends().catch(e=>console.warn('amis',e));pushStats();const pi=LS.get('pendInvite',null);if(pi){LS.set('pendInvite',null);handleInvite(pi)}}}catch(e){console.warn(e);FB.sync='Synchronisation impossible pour l\'instant.'}}
   acctBtn();const h=location.hash.slice(1);if(h==='compte'||h==='admin')route()}
 function acctBtn(){const b=$('#acct');if(!b)return;const u=FB.user;b.textContent=u?((FB.prof&&FB.prof.name)||u.email||'?').trim().charAt(0).toUpperCase():'';b.classList.toggle('in',!!u);b.title=u?'Mon compte':'Se connecter';
   if(!u)b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>'}
@@ -1596,7 +1613,7 @@ async function cloudPull(){const uid=FB.user.uid,r=uref(uid);FB.sync='Synchronis
 function cloudSoon(){if(!FB.user||FB.blocked||FB.adopting)return;clearTimeout(FB.pushT);FB.pushT=setTimeout(()=>cloudPush().catch(e=>console.warn(e)),1500)}
 async function cloudPush(all){if(!FB.user||FB.blocked)return;const r=uref(FB.user.uid),ck={};for(const k of ['p','w','t','tw','n','r','v'])ck[k]=CK[k]||{};
   await r.collection('data').doc('carnet').set({ck:JSON.stringify(ck),at:TS()});
-  await r.update(Object.assign({lastSeen:TS()},ckSummary())).catch(()=>{});
+  await r.update(Object.assign({lastSeen:TS()},ckSummary())).catch(()=>{});pushStats();
   // traces : une par document ; on retire celles supprimées
   const ts=await r.collection('tracks').get(),have=new Set(ts.docs.map(d=>d.id)),want=new Set(TRACKS.map(t=>t.id));
   for(const t of TRACKS)if(all||!have.has(t.id)){const s=JSON.stringify(t);if(s.length<900000)await r.collection('tracks').doc(t.id).set({t:s,at:TS()})}
@@ -1606,7 +1623,12 @@ const VERIF=()=>({url:location.origin+location.pathname+'#compte'});
 async function signUp(name,email,pw){const c=await FB.auth.createUserWithEmailAndPassword(email,pw);if(name)await c.user.updateProfile({displayName:name});await c.user.sendEmailVerification(VERIF()).catch(()=>{});await onAuth(c.user);toast('Compte créé ! Un courriel de confirmation a été envoyé à '+email+' (regardez aussi les courriels indésirables).');if(name){await uref(c.user.uid).update({name}).catch(()=>{});FB.prof=Object.assign({},FB.prof,{name});acctBtn();if(location.hash==='#compte')PG.compte()}}
 async function signIn(email,pw){await FB.auth.signInWithEmailAndPassword(email,pw)}
 async function signGoogle(){const p=new firebase.auth.GoogleAuthProvider();if(MOB||isStandalone())return FB.auth.signInWithRedirect(p);try{await FB.auth.signInWithPopup(p)}catch(e){if(/popup|environment/.test(e.code||''))return FB.auth.signInWithRedirect(p);throw e}}
-async function deleteMe(){const u=FB.user,r=uref(u.uid);for(const c of ['data','tracks']){const s=await r.collection(c).get();for(const d of s.docs)await d.ref.delete()}await r.delete();await u.delete();LS.set('syncUid',null)}
+async function deleteMe(){const u=FB.user,r=uref(u.uid),db=FB.db;
+  try{const fl=await fcol(u.uid).get();for(const d of fl.docs){await fcol(d.id).doc(u.uid).delete().catch(()=>{});await d.ref.delete()}
+    const ac=await db.collection('activity').doc(u.uid).collection('items').get();for(const d of ac.docs)await d.ref.delete();
+    const ou=await db.collection('outings').where('members','array-contains',u.uid).get();for(const d of ou.docs)if(d.data().by===u.uid)await d.ref.delete();
+    await db.collection('stats').doc(u.uid).delete().catch(()=>{});await db.collection('profiles').doc(u.uid).delete().catch(()=>{})}catch(e){console.warn('nettoyage amis',e)}
+for(const c of ['data','tracks']){const s=await r.collection(c).get();for(const d of s.docs)await d.ref.delete()}await r.delete();await u.delete();LS.set('syncUid',null)}
 
 
 
@@ -1738,7 +1760,116 @@ async function loadReviews(m,k,t){const box=$('#revs');if(!box)return;const ok=a
     $('#rvc').onclick=()=>loadReviews(m,k,t);
     $('#rvs').onclick=async()=>{const tx=$('#rvt').value.trim();if(!st){$('#rve').textContent='Choisissez une note (étoiles).';return}
       const doc={key,mid:m.id,ti:k,tn:String(t.n).slice(0,120),mn:m.n,uid:FB.user.uid,name:((FB.prof&&FB.prof.name)||'Membre').slice(0,40),rating:st,cond:cd,date:$('#rvd').value||'',text:tx.slice(0,700),at:TS()};if(ph)doc.photo=ph;
-      $('#rvs').disabled=true;try{await FB.db.collection('reviews').add(doc);toast('Merci ! Votre avis est publié.');loadReviews(m,k,t)}catch(x){$('#rve').textContent='Envoi impossible : '+authMsg(x);$('#rvs').disabled=false}}}}
+      $('#rvs').disabled=true;try{await FB.db.collection('reviews').add(doc);toast('Merci ! Votre avis est publié.');friendActReview(m,{n:t.n,i:k},st);loadReviews(m,k,t)}catch(x){$('#rve').textContent='Envoi impossible : '+authMsg(x);$('#rvs').disabled=false}}}}
+
+// ================= AMIS : codes, demandes, fil d'activité, défis, sorties de groupe =================
+const FR={list:[],ready:false,badge:0};
+const fcol=uid=>FB.db.collection('friends').doc(uid).collection('list');
+const CODEABC='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const myName=()=>((FB.prof&&FB.prof.name)||(FB.user&&FB.user.displayName)||'Membre').slice(0,40);
+const shareOn=()=>!(FB.prof&&FB.prof.share===false);
+async function ensureProfile(){const u=FB.user,r=FB.db.collection('profiles').doc(u.uid);let s=await r.get();
+  if(s.exists&&s.data().code){if(s.data().name!==myName())await r.update({name:myName()}).catch(()=>{});FB.code=s.data().code;return}
+  let code='';for(let a=0;a<6;a++){code=Array.from(crypto.getRandomValues(new Uint8Array(6)),b=>CODEABC[b%CODEABC.length]).join('');const q=await FB.db.collection('profiles').where('code','==',code).limit(1).get();if(q.empty)break}
+  await r.set({name:myName(),code,at:TS()});FB.code=code}
+function defiCounts(){const o={};for(const d of DEFIS){o[d.k]=defEntries(d.k).filter(e=>CK.p[e.key]).length}return o}
+async function pushStats(){if(!FB.user||FB.blocked)return;await FB.db.collection('stats').doc(FB.user.uid).set({name:myName(),np:Object.keys(CK.p).length,nt:Object.keys(CK.t).length,nv:Object.keys(CK.v||{}).length,defis:defiCounts(),at:TS()}).catch(e=>console.warn('stats',e))}
+async function loadFriends(){if(!FB.user)return [];const s=await fcol(FB.user.uid).get();FR.list=s.docs.map(d=>Object.assign({id:d.id},d.data()));FR.ready=true;await badgeUpdate();return FR.list}
+async function badgeUpdate(){let n=FR.list.filter(f=>f.status==='pending').length;
+  try{const q=await FB.db.collection('outings').where('members','array-contains',FB.user.uid).get();const td=todayLocal();
+    n+=q.docs.filter(d=>{const o=d.data();return o.by!==FB.user.uid&&(o.date||'')>=td&&!(o.resp&&o.resp[FB.user.uid])}).length}catch(e){}
+  FR.badge=n;const b=$('#acct');if(b)b.dataset.badge=n||'';document.querySelectorAll('[data-go="amis"]').forEach(x=>x.dataset.badge=n||'')}
+// --- activité (visible par les amis acceptés seulement) ---
+async function friendAct(kind,key){if(!FB.user||FB.blocked||!shareOn())return;let type='',ref=key,go='',label='',sub='';
+  if(kind==='p'){const m=M.find(x=>x.id===key);type='peak';go=m?'m-'+m.id:'';label=m?m.n:(key.split(':')[2]||key);sub=m?fmt(m.alt||m.dem)+' m':''}
+  else if(kind==='t'){const T=TRS||await trailsIdx();const [id,i]=key.split('/'),t=T.find(x=>x.id===id&&x.i===+i);if(!t)return;type='trail';go=`m-${id}/t-${i}`;label=t.n;sub=`${t.m.n} · ${t.km.toLocaleString('fr-CA')} km · +${fmt(t.up)} m`}
+  else if(kind==='v'){type='climb';label='une voie d\'escalade';try{const S=await climbData();for(const s of S)for(const c of s.c)for(const r of c.r)if(r[4]===key){label=r[0];sub=[r[1],c.n].filter(Boolean).join(' · ');go='esc-'+s.i}}catch(e){}}
+  else return;
+  try{await FB.db.collection('activity').doc(FB.user.uid).collection('items').add({type,ref,go,label:String(label).slice(0,120),sub:String(sub).slice(0,160),name:myName(),at:TS()})}catch(e){console.warn('act',e)}}
+async function friendActReview(m,t,st){if(!FB.user||!shareOn())return;try{await FB.db.collection('activity').doc(FB.user.uid).collection('items').add({type:'review',ref:m.id,go:`m-${m.id}/t-${t.i!=null?t.i:''}`,label:String(t.n).slice(0,120),sub:`${m.n} · ${'★'.repeat(st)}`,name:myName(),at:TS()})}catch(e){}}
+// --- demandes d'amitié ---
+async function addFriendByCode(code){code=String(code||'').trim().toUpperCase().replace(/[^A-Z0-9]/g,'');if(code.length<4)throw new Error('Code invalide.');
+  if(code===FB.code)throw new Error('C\'est votre propre code !');
+  const q=await FB.db.collection('profiles').where('code','==',code).limit(1).get();if(q.empty)throw new Error('Aucun membre avec ce code.');
+  const fid=q.docs[0].id,fname=q.docs[0].data().name||'Membre',me=FB.user.uid;
+  const ex=FR.list.find(f=>f.id===fid);if(ex&&ex.status==='accepted')throw new Error(`${fname} est déjà votre ami.`);
+  if(ex&&ex.status==='pending'){await acceptFriend(fid);return `${fname} vous avait déjà invité : vous êtes maintenant amis !`}
+  await fcol(me).doc(fid).set({status:'sent',name:fname,at:TS()});
+  try{await fcol(fid).doc(me).set({status:'pending',name:myName(),at:TS()})}catch(e){await fcol(me).doc(fid).delete().catch(()=>{});throw new Error('Demande impossible (déjà envoyée ?).')}
+  await loadFriends();return `Demande envoyée à ${fname}.`}
+async function acceptFriend(fid){const me=FB.user.uid;await fcol(me).doc(fid).update({status:'accepted',at:TS()});await fcol(fid).doc(me).update({status:'accepted',name:myName(),at:TS()});await loadFriends();pushStats()}
+async function removeFriend(fid){const me=FB.user.uid;await fcol(me).doc(fid).delete().catch(()=>{});await fcol(fid).doc(me).delete().catch(()=>{});await loadFriends()}
+// --- sorties de groupe ---
+function icsFor(o){const d=(o.date||'').replace(/-/g,''),t=(o.time||'08:00').replace(':','')+'00',pad=n=>String(n).padStart(2,'0');
+  const [h,mi]=(o.time||'08:00').split(':').map(Number),end=`${pad(Math.min(23,h+6))}${pad(mi)}00`;
+  return `BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Sommets de l'Est//FR\r\nBEGIN:VEVENT\r\nUID:${o.id}@sommets-quebec\r\nDTSTAMP:${new Date().toISOString().replace(/[-:]/g,'').slice(0,15)}Z\r\nDTSTART;TZID=America/Toronto:${d}T${t}\r\nDTEND;TZID=America/Toronto:${d}T${end}\r\nSUMMARY:${(o.title||'Sortie').replace(/[,;\n]/g,' ')}\r\nDESCRIPTION:${(o.tn||'')+' - '+(o.mn||'')} https://sommets-quebec.github.io/#m-${o.mid}/t-${o.ti}\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n`}
+async function planOuting(m,k,t){const ok=await fbLoad();if(!ok||!FB.user){if(confirm('Pour organiser une sortie avec des amis, connectez-vous. Ouvrir la page du compte ?'))location.hash='compte';return}
+  await loadFriends();const F=FR.list.filter(f=>f.status==='accepted');
+  const box=$('#outf');if(!box)return;
+  box.innerHTML=`<div class="rvf"><b>Organiser une sortie de groupe</b>
+   <label class="sub">Titre <input id="ot" type="text" maxlength="80" value="${esc(t.n)}" style="width:100%;font:15px Overpass,sans-serif;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:transparent;color:inherit"></label>
+   <div class="tools" style="gap:12px;flex-wrap:wrap"><label class="sub">Date <input type="date" id="od" value="${TRIP.d}" min="${todayLocal()}"></label><label class="sub">Départ <input type="time" id="oh" value="${TRIP.t}" step="900"></label></div>
+   <textarea id="on" rows="2" maxlength="400" placeholder="Point de rencontre, covoiturage, équipement…"></textarea>
+   <div><span class="sub">Inviter</span>${F.length?`<div class="flist">${F.map(f=>`<label><input type="checkbox" value="${esc(f.id)}" checked> ${esc(f.name||'Ami')}</label>`).join('')}</div>`:'<p class="sub">Vous n\'avez pas encore d\'amis sur le site. <button class="lglink" data-go="amis">Ajouter des amis</button></p>'}</div>
+   <p class="aerr" id="oe"></p><div class="acts"><button id="os" style="background:var(--acc);color:#fff;border-color:var(--acc)">Envoyer les invitations</button><button id="oc">Annuler</button></div></div>`;
+  box.scrollIntoView({block:'nearest',behavior:'smooth'});
+  $('#oc').onclick=()=>{box.innerHTML=''};
+  $('#os').onclick=async()=>{const inv=[...box.querySelectorAll('.flist input:checked')].map(i=>i.value);const date=$('#od').value;if(!date){$('#oe').textContent='Choisissez une date.';return}
+    const names={[FB.user.uid]:myName()};for(const f of F)if(inv.includes(f.id))names[f.id]=f.name||'Ami';
+    const o={by:FB.user.uid,byName:myName(),title:($('#ot').value.trim()||t.n).slice(0,80),mid:m.id,mn:m.n,ti:k,tn:String(t.n).slice(0,120),km:t.km,up:t.up,date,time:$('#oh').value||'08:00',note:$('#on').value.trim().slice(0,400),members:[FB.user.uid,...inv].slice(0,30),names,resp:{[FB.user.uid]:'oui'},at:TS()};
+    $('#os').disabled=true;try{await FB.db.collection('outings').add(o);box.innerHTML='';toast(inv.length?`Sortie créée : ${inv.length} ami${inv.length>1?'s':''} invité${inv.length>1?'s':''}.`:'Sortie créée.');location.hash='amis';amisTab='out';}catch(x){$('#oe').textContent='Création impossible : '+authMsg(x);$('#os').disabled=false}}}
+// --- page « Amis » ---
+let amisTab='feed';
+PG.amis=async()=>{const ok=await fbLoad();
+  if(!ok||!FB.user){page(`<h1>Amis</h1><div class="empty" style="max-width:640px"><p>Ajoutez vos amis pour voir leurs sorties, comparer vos défis et organiser des randonnées ensemble.</p><div class="qa"><button data-go="compte">Se connecter ou créer un compte</button></div></div>`);return}
+  if(!FB.code)await ensureProfile().catch(e=>console.warn(e));await loadFriends().catch(()=>{});
+  const pend=FR.list.filter(f=>f.status==='pending'),acc=FR.list.filter(f=>f.status==='accepted'),sent=FR.list.filter(f=>f.status==='sent');
+  const link=`https://sommets-quebec.github.io/#ami-${FB.code||''}`;
+  page(`<h1>Amis</h1><div class="seg" id="amt" style="max-width:640px">${[['feed','Fil'],['list','Mes amis'+(pend.length?' ('+pend.length+')':'')],['out','Sorties'],['defis','Défis']].map(([k,n])=>`<button data-t="${k}" aria-pressed="${amisTab===k}">${n}</button>`).join('')}</div><div id="amb" style="max-width:860px;margin-top:14px"><p class="sub">Chargement…</p></div>`);
+  $('#amt').querySelectorAll('button').forEach(b=>b.onclick=()=>{amisTab=b.dataset.t;PG.amis()});
+  const B=$('#amb');
+  try{
+  if(amisTab==='list'){
+    B.innerHTML=`<div class="fcard"><div><span class="sub">Mon code d'ami</span><div class="fcode">${esc(FB.code||'…')}</div></div><div class="acts" style="margin:0"><button id="fcopy">Copier mon lien d'invitation</button>${navigator.share?'<button id="fshare">Partager</button>':''}</div></div>
+     <form id="fadd" class="tools" style="margin:14px 0;flex-wrap:wrap"><input id="fcin" placeholder="Code d'un ami (ex. K7Q2XM)" maxlength="10" autocapitalize="characters" style="flex:1;min-width:180px;font:16px Overpass,sans-serif;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:transparent;color:inherit;text-transform:uppercase"><button class="abtn" style="min-height:42px;padding:8px 16px">Ajouter</button></form><p class="aerr" id="ferr"></p>
+     ${pend.length?`<h2 class="s">Demandes reçues</h2>${pend.map(f=>`<div class="frow"><span class="aav sm">${esc((f.name||'?').charAt(0).toUpperCase())}</span><b>${esc(f.name||'Membre')}</b><span style="flex:1"></span><button class="abtn sm" data-acc="${esc(f.id)}">Accepter</button><button class="lk" data-rm="${esc(f.id)}">Refuser</button></div>`).join('')}`:''}
+     <h2 class="s">Mes amis · ${acc.length}</h2>${acc.length?`<div id="facc">${acc.map(f=>`<div class="frow" data-fid="${esc(f.id)}"><span class="aav sm">${esc((f.name||'?').charAt(0).toUpperCase())}</span><div><b>${esc(f.name||'Ami')}</b><div class="sub fst">…</div></div><span style="flex:1"></span><button class="lk" data-rm="${esc(f.id)}" data-n="${esc(f.name||'')}">Retirer</button></div>`).join('')}</div>`:'<p class="sub">Partagez votre code ou votre lien : dès que votre ami accepte, vous voyez ses sorties.</p>'}
+     ${sent.length?`<h2 class="s">Demandes envoyées</h2>${sent.map(f=>`<div class="frow"><b>${esc(f.name||'Membre')}</b><span class="sub">en attente</span><span style="flex:1"></span><button class="lk" data-rm="${esc(f.id)}">Annuler</button></div>`).join('')}`:''}
+     <p class="note">Vos amis voient votre nom, vos sommets et randonnées cochés, vos voies et vos avis, ainsi que vos progrès dans les défis. ${shareOn()?'':'<b>Le partage de vos sorties est désactivé</b> (Mon compte).'}</p>`;
+    $('#fcopy').onclick=async()=>{try{await navigator.clipboard.writeText(link);toast('Lien copié : envoyez-le à vos amis.')}catch(e){prompt('Copiez ce lien :',link)}};
+    const sh=$('#fshare');if(sh)sh.onclick=()=>navigator.share({title:'Sommets de l\'Est',text:`Ajoute-moi comme ami sur Sommets de l'Est (code ${FB.code})`,url:link}).catch(()=>{});
+    $('#fadd').onsubmit=async e=>{e.preventDefault();$('#ferr').textContent='';try{const m=await addFriendByCode($('#fcin').value);toast(m);PG.amis()}catch(x){$('#ferr').textContent=x.message||authMsg(x)}};
+    B.querySelectorAll('[data-acc]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{await acceptFriend(b.dataset.acc);toast('Vous êtes maintenant amis !');PG.amis()}catch(x){alert(authMsg(x))}});
+    B.querySelectorAll('[data-rm]').forEach(b=>b.onclick=async()=>{if(b.dataset.n!=null&&!confirm(`Retirer ${b.dataset.n} de vos amis ?`))return;await removeFriend(b.dataset.rm);PG.amis()});
+    for(const r of B.querySelectorAll('#facc .frow')){FB.db.collection('stats').doc(r.dataset.fid).get().then(s=>{const d=s.exists?s.data():null;r.querySelector('.fst').textContent=d?`${d.np||0} sommets · ${d.nt||0} randonnées${d.nv?' · '+d.nv+' voies':''}`:'pas encore de sorties'}).catch(()=>{r.querySelector('.fst').textContent=''})}}
+  else if(amisTab==='feed'){const ids=[FB.user.uid,...acc.map(f=>f.id)];const all=[];
+    await Promise.all(ids.map(id=>FB.db.collection('activity').doc(id).collection('items').orderBy('at','desc').limit(15).get().then(s=>s.docs.forEach(d=>all.push(Object.assign({uid:id},d.data())))).catch(()=>{})));
+    all.sort((a,b)=>((b.at&&b.at.toMillis&&b.at.toMillis())||0)-((a.at&&a.at.toMillis&&a.at.toMillis())||0));
+    const verb={peak:'a gravi',trail:'a fait la randonnée',climb:'a grimpé',review:'a laissé un avis sur'},ico={peak:'▲',trail:'⟿',climb:'⛰',review:'★'};
+    B.innerHTML=(acc.length?'':`<p class="sub">Ajoutez des amis (onglet « Mes amis ») pour voir leurs sorties ici.</p>`)+(all.length?all.slice(0,60).map((a,i)=>`<div class="feed" data-i="${i}"><span class="aav sm">${esc(ico[a.type]||'•')}</span><div><div><b class="fn"></b> ${verb[a.type]||''} <button class="lk fl"></button></div><div class="sub"><span class="fs"></span> · ${a.at&&a.at.toMillis?esc(agoTxt(a.at.toMillis())):''}</div></div></div>`).join(''):'<p class="sub">Aucune activité pour l\'instant. Cochez « Gravi » sur un sommet ou « Fait » sur une randonnée : vos amis le verront ici.</p>');
+    B.querySelectorAll('.feed').forEach(el=>{const a=all[+el.dataset.i];el.querySelector('.fn').textContent=a.uid===FB.user.uid?'Vous':(a.name||'Un ami');const l=el.querySelector('.fl');l.textContent=a.label||'';if(a.go)l.dataset.go=a.go;el.querySelector('.fs').textContent=a.sub||''})}
+  else if(amisTab==='out'){const q=await FB.db.collection('outings').where('members','array-contains',FB.user.uid).get();const td=todayLocal();
+    const L=q.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));const up=L.filter(o=>o.date>=td),past=L.filter(o=>o.date<td).reverse();
+    const RL={oui:'Oui',peut:'Peut-être',non:'Non'};
+    const card=o=>{const me=o.resp&&o.resp[FB.user.uid],cnt=k=>Object.values(o.resp||{}).filter(v=>v===k).length;
+      return `<div class="ocard" data-oid="${esc(o.id)}"><div class="odate"><b>${esc(new Date(o.date+'T12:00').toLocaleDateString('fr-CA',{weekday:'short',day:'numeric',month:'short'}))}</b><span>${esc((o.time||'').replace(':',' h '))}</span></div>
+       <div style="flex:1;min-width:0"><b class="ot"></b><div class="sub"><button class="lk" data-go="m-${esc(o.mid)}/t-${+o.ti||0}">${esc(o.tn||'')}</button> · ${esc(o.mn||'')}${o.km?` · ${(+o.km).toLocaleString('fr-CA')} km · +${fmt(o.up||0)} m`:''}</div><div class="sub">Organisée par ${o.by===FB.user.uid?'vous':esc(o.byName||'un ami')} · ${cnt('oui')} oui · ${cnt('peut')} peut-être · ${cnt('non')} non</div><p class="onote"></p>
+       <div class="ppl">${(o.members||[]).map(u=>`<span class="pp ${esc((o.resp&&o.resp[u])||'')}">${esc((o.names&&o.names[u])||'?')}${o.resp&&o.resp[u]?' · '+RL[o.resp[u]]:' · ?'}</span>`).join('')}</div>
+       ${o.date>=td?`<div class="acts">${['oui','peut','non'].map(k=>`<button data-r="${k}" class="${me===k?'on':''}">${RL[k]}</button>`).join('')}<button data-ics="1">Ajouter au calendrier</button>${o.by===FB.user.uid?'<button data-del="1">Supprimer</button>':''}</div>`:o.by===FB.user.uid?'<div class="acts"><button data-del="1">Supprimer</button></div>':''}</div></div>`};
+    B.innerHTML=`<p class="sub">Pour organiser une sortie : ouvrez un sentier, puis « Organiser une sortie de groupe ».</p>`+(up.length?`<h2 class="s">À venir</h2>${up.map(card).join('')}`:'<p class="sub">Aucune sortie prévue.</p>')+(past.length?`<h2 class="s">Passées</h2>${past.slice(0,20).map(card).join('')}`:'');
+    B.querySelectorAll('.ocard').forEach(el=>{const o=L.find(x=>x.id===el.dataset.oid);el.querySelector('.ot').textContent=o.title||'Sortie';el.querySelector('.onote').textContent=o.note||'';
+      el.querySelectorAll('[data-r]').forEach(b=>b.onclick=async()=>{try{await FB.db.collection('outings').doc(o.id).update({['resp.'+FB.user.uid]:b.dataset.r});PG.amis();badgeUpdate()}catch(x){alert(authMsg(x))}});
+      const ic=el.querySelector('[data-ics]');if(ic)ic.onclick=()=>saveFile(norm(o.title||'sortie').replace(/[^a-z0-9]+/g,'-').slice(0,40)+'.ics',icsFor(o));
+      const de=el.querySelector('[data-del]');if(de)de.onclick=async()=>{if(confirm('Supprimer cette sortie pour tout le monde ?')){await FB.db.collection('outings').doc(o.id).delete();PG.amis()}}})}
+  else{const rows=[{name:'Vous',d:defiCounts()}];
+    await Promise.all(acc.map(f=>FB.db.collection('stats').doc(f.id).get().then(s=>{if(s.exists)rows.push({name:f.name||'Ami',d:s.data().defis||{}})}).catch(()=>{})));
+    B.innerHTML=DEFIS.map(d=>{const N=defEntries(d.k).length,R=rows.slice().sort((a,b)=>(b.d[d.k]||0)-(a.d[d.k]||0));
+      return `<h2 class="s"><button class="lk" data-go="defi-${d.k}">${esc(d.n)}</button></h2>${R.map(r=>{const n=r.d[d.k]||0;return `<div class="drank"><span class="dn">${esc(r.name)}</span><span class="prog" style="flex:1;margin:0"><i style="width:${n/N*100}%"></i></span><b>${n} / ${N}</b></div>`}).join('')}`}).join('')+(acc.length?'':'<p class="note">Ajoutez des amis pour comparer vos défis.</p>')}
+  }catch(e){B.innerHTML=`<p class="tripr bad">Erreur : ${esc(e.message||e)}. Les règles Firebase sont-elles à jour ?</p>`}};
+// lien d'invitation : #ami-CODE
+async function handleInvite(code){const ok=await fbLoad();if(!ok)return;if(!FB.user){LS.set('pendInvite',code);toast('Connectez-vous pour ajouter cet ami.');location.replace('#compte');return}
+  if(!FB.code)await ensureProfile();await loadFriends();
+  try{const m=await addFriendByCode(code);toast(m)}catch(x){toast(x.message||authMsg(x))}amisTab='list';location.replace('#amis')}
 
 // --- page « Mon compte » ---
 PG.compte=async()=>{const ok=await fbLoad();
@@ -1763,11 +1894,14 @@ PG.compte=async()=>{const ok=await fbLoad();
    <div class="acard"><div class="aav">${esc(((p.name||u.email||'?').trim().charAt(0)||'?').toUpperCase())}</div><div><b id="apn">${esc(p.name||u.displayName||'')}</b><br><span class="sub">${esc(u.email||'')}${u.emailVerified?' · vérifié':' · courriel non vérifié'}</span></div></div>
    <p class="sub">${esc(FB.sync||'')}</p>
    <div class="facts" style="max-width:640px"><div><b>${S.np}</b><span>sommets gravis</span></div><div><b>${S.nt}</b><span>randonnées faites</span></div><div><b>${S.ntr}</b><span>traces</span></div></div>
-   <div class="acts"><button data-go="carnet">Mon carnet</button><button id="aren">Changer mon nom</button>${u.emailVerified||!u.email?'':'<button id="aver">Renvoyer le courriel de vérification</button>'}<button id="aout">Se déconnecter</button></div>
+   <div class="acts"><button data-go="carnet">Mon carnet</button><button data-go="amis">Amis</button><button id="aren">Changer mon nom</button>${u.emailVerified||!u.email?'':'<button id="aver">Renvoyer le courriel de vérification</button>'}<button id="aout">Se déconnecter</button></div>
    ${FB.admin?`<div class="aadm"><b>Vous êtes administrateur.</b><button data-go="admin">Ouvrir l'espace administrateur</button></div>`:''}
+   <label class="sub" style="display:flex;gap:8px;align-items:center;margin:10px 0"><input type="checkbox" id="ashare"${shareOn()?' checked':''}> Partager mes sorties (sommets, randonnées, voies, avis) avec mes amis</label>
+   <p class="sub">Mon code d'ami : <b>${esc(FB.code||'…')}</b></p>
    <h2 class="s">Mes données</h2><p class="sub">Votre carnet et vos traces sont synchronisés ; vos photos restent sur chaque appareil. Vous pouvez exporter votre carnet dans « Mon carnet ».</p>
    <div class="acts"><button id="adel" class="danger">Supprimer mon compte et mes données</button></div>
    <p class="note">Identifiant : <code>${esc(u.uid)}</code><br>Administrateur : ${FB.admin?'oui':'non'+(FB.admInfo?' — '+esc(FB.admInfo):'')}</p></div>`);
+  $('#ashare').onchange=async e=>{const v=e.target.checked;FB.prof=Object.assign({},FB.prof,{share:v});await uref(u.uid).update({share:v}).catch(()=>{});toast(v?'Vos amis verront vos sorties.':'Vos nouvelles sorties ne seront plus partagées.')};
   $('#aout').onclick=async()=>{await FB.auth.signOut();toast('Vous êtes déconnecté. Votre carnet reste aussi dans ce navigateur.')};
   $('#aren').onclick=async()=>{const v=prompt('Votre nom ou surnom',p.name||'');if(v==null)return;const n=v.trim().slice(0,40);await uref(u.uid).update({name:n}).catch(()=>{});await u.updateProfile({displayName:n}).catch(()=>{});FB.prof=Object.assign({},p,{name:n});acctBtn();PG.compte()};
   const av=$('#aver');if(av)av.onclick=async()=>{await u.sendEmailVerification(VERIF()).then(()=>toast('Courriel de confirmation envoyé à '+u.email+'.')).catch(e=>toast(authMsg(e)))};
@@ -1872,7 +2006,7 @@ PG.carnet=async()=>{
   page(`<h1>Mon carnet</h1><p class="sub">Vos sommets, randonnées, itinéraires et traces, enregistrés dans ce navigateur seulement (rien n'est envoyé).</p>
    <div class="facts" style="max-width:900px;grid-template-columns:repeat(6,minmax(0,1fr))"><div><b>${g.length+extra.length}</b><span>sommets gravis</span></div><div><b>${td.length}</b><span>randonnées faites</span></div><div><b>${V.length}</b><span>voies grimpées</span></div><div><b>${TRACKS.length}</b><span>traces GPX</span></div><div><b>${km.toLocaleString('fr-CA',{maximumFractionDigits:1})} km</b><span>parcourus</span></div><div><b>+${fmt(up)} m</b><span>dénivelé cumulé</span></div></div>
    <p class="sub">${FB.user?`Connecté : ${esc((FB.prof&&FB.prof.name)||FB.user.email||'')} · carnet synchronisé en ligne. <button class="lglink" data-go="compte">Mon compte</button>`:`<button class="lglink" data-go="compte">Créez un compte</button> pour retrouver votre carnet sur tous vos appareils.`}</p>
-   <div class="qa" style="margin:14px 0 4px"><button data-go="cat-carnet">Voir mes sommets sur la carte 3D</button><label class="o impbtn" style="margin:0">⤒ Importer un GPX (montre, Strava)<input type="file" accept=".gpx,application/gpx+xml" multiple hidden class="gpxin"></label></div>
+   <div class="qa" style="margin:14px 0 4px"><button data-go="amis">Amis et sorties de groupe</button><button data-go="cat-carnet">Voir mes sommets sur la carte 3D</button><label class="o impbtn" style="margin:0">⤒ Importer un GPX (montre, Strava)<input type="file" accept=".gpx,application/gpx+xml" multiple hidden class="gpxin"></label></div>
    <h2 class="s" style="font-size:20px;margin-top:26px">Mes défis</h2><div class="cgrid">${defisHtml(false)}</div>
    <h2 class="s" style="font-size:20px;margin-top:26px">Journal</h2><p class="sub">Ouvrez une sortie pour changer la date, écrire des notes et ajouter des photos.</p>
    ${J.length?J.map(x=>x.h).join(''):'<p class="sub">Cochez « Gravi » sur un sommet ou « Fait » sur une randonnée pour commencer votre journal.</p>'}
@@ -1919,9 +2053,10 @@ $('#rnd').onclick=()=>{const L=M.filter(m=>m.c.h>0);location.hash='m-'+L[Math.fl
 // ================= ROUTAGE =================
 function route(){
   const h=location.hash.slice(1);tw=null;stopFly();mobRoute(h);
-  if(PG[h]){document.body.classList.remove('map');crumbs([[({liste:'Tableau des sommets',rando:'Randonnées',carnet:'Mon carnet',legal:'Mentions légales',compte:'Mon compte',admin:'Administration'})[h]]]);rebuild=null;PG[h]();return}
+  if(PG[h]){document.body.classList.remove('map');crumbs([[({liste:'Tableau des sommets',rando:'Randonnées',carnet:'Mon carnet',legal:'Mentions légales',compte:'Mon compte',admin:'Administration',amis:'Amis'})[h]]]);rebuild=null;PG[h]();return}
   document.body.classList.remove('pg');
   if(h.startsWith('defi-')){const d=DEFIS.find(x=>'defi-'+x.k===h);if(d){enterMap();crumbs([['Défis','carnet'],[d.n]]);showDefi(d).catch(err);return}}
+  if(h.startsWith('ami-')){handleInvite(h.slice(4));return}
   if(h==='pres'){enterMap();crumbs([['Près de moi']]);showNear().catch(err);return}
   if(h==='esc'){enterMap();crumbs([['Escalade au Québec']]);showClimbs().catch(err);return}
   if(h.startsWith('esc-')){enterMap();crumbs([['Escalade au Québec','esc'],['Site']]);showClimbSite(+h.slice(4)).catch(err);return}
