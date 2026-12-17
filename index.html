@@ -792,9 +792,9 @@ TM.pump=()=>{while(TM.loading<6&&TM.q.length){TM.q.sort((a,b)=>a.t-b.t);const b=
   img.onload=()=>{const c=document.createElement('canvas');c.width=img.width;c.height=img.height;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(img,0,0);
     const d=g.getImageData(0,0,c.width,c.height).data,h=new Int16Array(c.width*c.height);for(let i=0,j=0;i<h.length;i++,j+=4)h[i]=d[j]*256+d[j+1]-1000;b.h=h;b.w=c.width;b.ready=true;TM.loading--;TM.pump();if(b.cb)b.cb()};
   img.onerror=()=>{b.err=true;TM.loading--;TM.pump()};img.src='data/tiles/'+b.k+'.webp'}};
-TM.heightAt=(x,z)=>{const mx=x/E+OX,my=z/E+OY;for(let L=11;L>=3;L--){const n=2**L,tx=Math.floor(mx*n),ty=Math.floor(my*n);if(!TM.has(L,tx,ty))continue;const b=TM.b[`${L}/${tx>>4}_${ty>>4}`];if(!b||!b.ready)continue;
+TM.heightAt=(x,z,minL)=>{const mx=x/E+OX,my=z/E+OY;for(let L=11;L>=(minL||3);L--){const n=2**L,tx=Math.floor(mx*n),ty=Math.floor(my*n);if(!TM.has(L,tx,ty))continue;const b=TM.b[`${L}/${tx>>4}_${ty>>4}`];if(!b||!b.ready)continue;
   const u=(mx*n-tx)*(NN-1),v=(my*n-ty)*(NN-1),i=Math.min(NN-2,Math.floor(u)),j=Math.min(NN-2,Math.floor(v)),fu=u-i,fv=v-j,o=((ty&15)*NN+j)*b.w+(tx&15)*NN+i,h=b.h,w=b.w;
-  return h[o]*(1-fu)*(1-fv)+h[o+1]*fu*(1-fv)+h[o+w]*(1-fu)*fv+h[o+w+1]*fu*fv}return 0};
+  return h[o]*(1-fu)*(1-fv)+h[o+1]*fu*(1-fv)+h[o+w]*(1-fu)*fv+h[o+w+1]*fu*fv}return minL?null:0};
 let IDX=null;
 function tileIndex(){const N=NN,a=[];for(let j=0;j<N-1;j++)for(let i=0;i<N-1;i++){const k=j*N+i;a.push(k,k+N,k+1,k+1,k+N,k+N+1)}
   [[0,1],[(N-1)*N,1],[0,N],[N-1,N]].forEach(([s0,st],e)=>{for(let t=0;t<N-1;t++){const a0=s0+t*st,a1=a0+st,b0=N*N+e*N+t,b1=b0+1;a.push(a0,b0,a1,a1,b0,b1)}});
@@ -813,7 +813,7 @@ function tileMesh(z,x,y,b){const N=NN,n=2**z,V=N*N+4*N,pos=new Float32Array(V*3)
 // --- satellite sur toute la carte : Sentinel-2 cloudless (EOX, CC BY 4.0), une image 512 px par tuile ---
 const SATURL=(z,x,y)=>`https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/${z}/${y}/${x}.jpg`;
 let satLoading=0;
-function tileSatMat(m){const u=m.userData;if(u.sm||u.sl||u.fail>=3||satLoading>=6)return u.sm;const [z,x,y]=u.zxy;u.sl=1;satLoading++;
+function tileSatMat(m){const u=m.userData;if(u.sm||u.sl||u.fail>=3||satLoading>=10)return u.sm;const [z,x,y]=u.zxy;u.sl=1;satLoading++;
   const iz=Math.min(z+1,15),k=2**(iz-z),px=512/k,c=document.createElement('canvas');c.width=c.height=512;const g=c.getContext('2d');let left=k*k,bad=0;
   const done=()=>{if(--left)return;satLoading--;if(bad===k*k){u.sl=0;u.fail=(u.fail||0)+1;return}
     const t=new THREE.CanvasTexture(c);t.anisotropy=renderer.capabilities.getMaxAnisotropy();
@@ -932,7 +932,7 @@ addEventListener('keydown',e=>{if(e.target.closest('input,select,textarea')||e.m
   if(!map)return;const k=e.key.toLowerCase();
   if(k==='s'){if(!$('#mSat').disabled)setMode(mode==='sat'?'rel':'sat')}else if(k==='r')$('#reset').click();else if(k==='n')faceNorth();else if(e.key==='+'||e.key==='=')nudgeRelief(.2);else if(e.key==='-')nudgeRelief(-.2);else return;e.preventDefault()});
 function setMode(m){mode=m;$('#mRel').setAttribute('aria-pressed',m==='rel');$('#mSat').setAttribute('aria-pressed',m==='sat');
-  if(terrainMesh){const u=terrainMesh.material.uniforms;u.sat.value=(m==='sat'&&satTex)?1:0;u.tex.value=satTex}}
+  if(terrainMesh){const u=terrainMesh.material.uniforms;u.sat.value=(m==='sat'&&satTex)?1:0;u.tex.value=satTex}if(m==='sat')blendCur()}
 $('#mRel').onclick=()=>setMode('rel');$('#mSat').onclick=()=>{if(!$('#mSat').disabled)setMode('sat')};
 $('#reset').onclick=()=>{if(home)fly(home[0].clone(),home[1].clone())};
 $('#fs').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}};
@@ -967,7 +967,7 @@ function panelOffset(d){return innerWidth>760&&!$('#panel').classList.contains('
 function frameList(list,minD=60){if(!list.length)return;const P=list.map(m=>W2(m.lat,m.lon));const xs=P.map(p=>p[0]),zs=P.map(p=>p[1]);
   const cx=(Math.min(...xs)+Math.max(...xs))/2,cz=(Math.min(...zs)+Math.max(...zs))/2,span=Math.max(Math.max(...xs)-Math.min(...xs),Math.max(...zs)-Math.min(...zs));
   const d=Math.max(minD,span*1.35/Math.max(.6,cam.aspect*0.75));home=viewAt(cx-panelOffset(d),cz,d,0.85);fly(home[0].clone(),home[1].clone(),1800)}
-function leaveMountain(){PL.on=false;PL.grp=null;PL.it=null;PL.r=null;poiL=[];winG=null;XD=null;if(curShTex){curShTex.dispose();curShTex=null}if(mg){world.remove(mg);mg.traverse(o=>{if(o.geometry)o.geometry.dispose()});mg=null}PATCH=null;HOLE.set(1,1,0,0);clearTmp();stopFly();cur=null;items=[];sel=-1;hiLab=null;mark=null;trailOpen=-1;satTex=null;terrainMesh=null;
+function leaveMountain(){satFor=null;PL.on=false;PL.grp=null;PL.it=null;PL.r=null;poiL=[];winG=null;XD=null;if(curShTex){curShTex.dispose();curShTex=null}if(mg){world.remove(mg);mg.traverse(o=>{if(o.geometry)o.geometry.dispose()});mg=null}PATCH=null;HOLE.set(1,1,0,0);clearTmp();stopFly();cur=null;items=[];sel=-1;hiLab=null;mark=null;trailOpen=-1;satTex=null;terrainMesh=null;
   setSat(true)}
 async function showExplore(){await mapReady();makePins();leaveMountain();curCat=null;setPins(null);
   if(!home||!document.body.dataset.ex){const [x,z]=W2(46.2,-71.4);home=viewAt(x-panelOffset(900),z,900,0.75);fly(home[0].clone(),home[1].clone(),1600);document.body.dataset.ex=1}
@@ -1009,6 +1009,34 @@ function fallLine(sm,Y,x0,z0,R,len){let bs=-1,bx=x0,bz=z0;for(let a=0;a<24;a++)f
   const pts=[],stp=len*S/40;for(let i=0;i<=40;i++){pts.push(new THREE.Vector3(x,Y(x,z)+2.5,z));const [gx,gz]=sm.grad(x,z),g=Math.hypot(gx,gz);if(g<0.05)break;x-=gx/g*stp;z-=gz/g*stp}
   if(pts.length<3)pts.push(pts[0].clone().add(new THREE.Vector3(0,-3,1)));return pts}
 const short=s=>String(s).replace(/^\d+\.\s*/,'').replace(/\s*,\s*aka.*$/,'').slice(0,42);
+// --- raccord en douceur entre le sommet détaillé et la carte autour ---
+// 1) relief : sur la bordure (14 %), les altitudes glissent vers celles de la carte générale
+async function featherPatch(D){if(D.fe)return;const N=D.n,c0=Math.cos(D.lat*D2R),[X0,Z0]=W2(D.lat,D.lon),hw=D.half/c0;
+  const n=2048,need=[];const tx0=Math.floor(((X0-hw)/E+OX)*n),tx1=Math.floor(((X0+hw)/E+OX)*n),ty0=Math.floor(((Z0-hw)/E+OY)*n),ty1=Math.floor(((Z0+hw)/E+OY)*n);
+  for(let x=tx0;x<=tx1;x++)for(let y=ty0;y<=ty1;y++)if(TM.has(11,x,y)){const b=TM.bundle(11,x,y);if(!b.ready&&!b.err&&!need.includes(b))need.push(b)}
+  if(need.length)await Promise.race([Promise.all(need.map(b=>new Promise(r=>{const o=b.cb;b.cb=()=>{if(o)o();r()};const t=setInterval(()=>{if(b.ready||b.err){clearInterval(t);r()}},200)}))),new Promise(r=>setTimeout(r,2500))]);
+  const h=D.h,o=new Int16Array(h),ring=.14;let any=0;
+  for(let i=0;i<N;i++)for(let j=0;j<N;j++){const e=Math.min(i,j,N-1-i,N-1-j)/(N-1);if(e>=ring)continue;
+    const th=TM.heightAt(X0+(j/(N-1)-.5)*2*hw,Z0+(i/(N-1)-.5)*2*hw,9);if(th==null)continue;const t=e/ring,w=t*t*(3-2*t),k=i*N+j;o[k]=Math.round(th+(h[k]-th)*w);any=1}
+  if(any){D.h=o;D.fe=1}}
+// 2) satellite : la photo du sommet est ajustée aux couleurs du fond satellite et se fond dans celui-ci sur les bords
+function satBlend(D,own){return new Promise(res=>{const z=13,n=2**z,cs=Math.cos(D.lat*D2R),dl=D.half/111;
+  const [xa,za]=W2(D.lat+dl,D.lon-dl/cs),[xb,zb]=W2(D.lat-dl,D.lon+dl/cs);const X0=(xa/E+OX)*n,Y0=(za/E+OY)*n,X1=(xb/E+OX)*n,Y1=(zb/E+OY)*n;
+  const W=1024,sx=W/(X1-X0),sy=W/(Y1-Y0),c=document.createElement('canvas');c.width=c.height=W;const g=c.getContext('2d',{willReadFrequently:true});let left=0,ok=0,tot=0;
+  const fin=()=>{if(--left)return;if(ok<tot)return res(null);
+    if(own){try{const c2=document.createElement('canvas');c2.width=c2.height=W;const g2=c2.getContext('2d',{willReadFrequently:true});g2.drawImage(own,0,0,W,W);
+      const A=g2.getImageData(0,0,W,W),B=g.getImageData(0,0,W,W),a=A.data,b=B.data,mA=[0,0,0],mB=[0,0,0],vA=[0,0,0],vB=[0,0,0],L=W*W;
+      for(let q=0;q<a.length;q+=4)for(let ch=0;ch<3;ch++){mA[ch]+=a[q+ch];mB[ch]+=b[q+ch];vA[ch]+=a[q+ch]*a[q+ch];vB[ch]+=b[q+ch]*b[q+ch]}
+      const gain=[0,0,0];for(let ch=0;ch<3;ch++){mA[ch]/=L;mB[ch]/=L;const sA=Math.sqrt(Math.max(1,vA[ch]/L-mA[ch]*mA[ch])),sB=Math.sqrt(Math.max(1,vB[ch]/L-mB[ch]*mB[ch]));gain[ch]=Math.min(2,Math.max(.5,sB/sA))}
+      for(let y=0;y<W;y++)for(let x=0;x<W;x++){const e=Math.min(x,y,W-1-x,W-1-y)/W,t=Math.min(1,Math.max(0,(e-.02)/.16)),w=t*t*(3-2*t),q=(y*W+x)*4;
+        for(let ch=0;ch<3;ch++){const v=(a[q+ch]-mA[ch])*gain[ch]+mB[ch];b[q+ch]=b[q+ch]*(1-w)+v*w}}
+      g.putImageData(B,0,0)}catch(e){}}
+    const t=new THREE.CanvasTexture(c);t.anisotropy=renderer.capabilities.getMaxAnisotropy();res(t)};
+  for(let ty=Math.floor(Y0);ty<=Math.floor(Y1);ty++)for(let tx=Math.floor(X0);tx<=Math.floor(X1);tx++){left++;tot++;const im=new Image();im.crossOrigin='anonymous';
+    im.onload=()=>{g.drawImage(im,(tx-X0)*sx,(ty-Y0)*sy,sx+.6,sy+.6);ok++;fin()};im.onerror=fin;im.src=SATURL(z,tx,ty)}})}
+let satFor=null;
+function blendCur(){const m=cur,D=curD;if(mode!=='sat'||!m||!D||satFor===m.id)return;satFor=m.id;const own=satTex;
+  satBlend(D,own&&own.image).then(t=>{if(!t)return;if(cur!==m||satFor!==m.id){t.dispose();return}satTex=t;if(own)own.dispose();setMode(mode)})}
 function loadSat(m){return new Promise(res=>{new THREE.TextureLoader().load(`data/sat/${m.id}.jpg`,t=>{t.anisotropy=renderer.capabilities.getMaxAnisotropy();res(t)},undefined,()=>res(null))})}
 // repère local d'un sommet (unités de 10 m) → monde
 const toW=v=>{mg.updateMatrixWorld(true);return mg.localToWorld(v.clone())};
@@ -1019,6 +1047,7 @@ async function showMountain(m,keepCam){
   const [D,R,tex]=await Promise.all([getJSON(`data/m/${m.id}.json`,m.n),getJSON(`data/m/${m.id}_r.json`,m.n+' (sentiers et voies)'),loadSat(m)]);
   if(!D.h.buffer)D.h=dec(D.h);
   if(location.hash.slice(1).split('/')[0]!=='m-'+m.id)return;
+  await featherPatch(D);if(location.hash.slice(1).split('/')[0]!=='m-'+m.id)return;
   leaveMountain();cur=m;curR=R;curD=D;setPins(curCat?M.filter(curCat.f):null);
   mg=new THREE.Group();world.add(mg);
   const c0=Math.cos(D.lat*D2R),[X0,Z0]=W2(D.lat,D.lon),hw=D.half/c0;KX=1/(1000*S*c0);mg.position.set(X0,0,Z0);mg.scale.set(KX,KX/EX0,KX);
