@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Sommets">
@@ -18,10 +18,11 @@
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://sommets-quebec.github.io/og.jpg">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Sommets de l'Est","alternateName":"Sommets Québec","url":"https://sommets-quebec.github.io/","inLanguage":"fr-CA","description":"Carte 3D des montagnes du Québec et de l'Est : sentiers, escalade, GPX."}</script>
 <meta name="claude:search" content="Site de cartes 3D des montagnes de l'est de l'Amérique du Nord : sommets près de Québec et tous les grands sommets de plus de 1 500 m, des Appalaches du Sud aux monts Torngat et à l'île de Baffin. On choisit une catégorie, on explore le relief ou l'image satellite, puis on clique sur un sommet pour voir ses sentiers OpenStreetMap avec profil, dénivelé et temps estimé, et ses voies d'escalade OpenBeta.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="preload" href="fonts/overpass-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-:root{color-scheme:light;--bg:#eef1f3;--panel:#ffffff;--ink:#1f2933;--mute:#6b7280;--line:#e2e4e6;--hov:#f3f4f5;--acc:#fc4c02;--acc-d:#ab3301;--acc-l:#fd9a6a;--acc-xl:#ffeee6;--brown:var(--acc);--hike:var(--acc);--ice:var(--ink);--rock:var(--mute);--ok:var(--acc)}
+@font-face{font-family:'Overpass';font-style:normal;font-weight:400 800;font-display:swap;src:url(fonts/overpass-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
+@font-face{font-family:'Overpass';font-style:normal;font-weight:400 800;font-display:swap;src:url(fonts/overpass-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+:root{color-scheme:light;--bg:#eef1f3;--panel:#ffffff;--ink:#1f2933;--mute:#6b7280;--line:#e2e4e6;--hov:#f3f4f5;--acc:#d14000;--acc-v:#fc4c02;--acc-d:#ab3301;--acc-l:#fd9a6a;--acc-xl:#ffeee6;--brown:var(--acc);--hike:var(--acc);--ice:var(--ink);--rock:var(--mute);--ok:var(--acc)}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0d1c24;--panel:#13252f;--ink:#e8eef0;--mute:#9fb2ba;--line:#25404d;--hov:#1a3240}}
 :root[data-theme=dark]{color-scheme:dark;--bg:#0d1c24;--panel:#13252f;--ink:#e8eef0;--mute:#9fb2ba;--line:#25404d;--hov:#1a3240}
 *{box-sizing:border-box;min-width:0}
@@ -304,6 +305,11 @@ body.mob #page h1{font-size:28px}
 .wlater{display:block;width:100%;border:0;background:none;color:var(--mute);font-weight:600;cursor:pointer;padding:10px;font-size:14px}
 #wel.login .wup{display:none}
 
+
+/* ======== CONFORMITÉ ======== */
+.age{display:flex!important;flex-direction:row!important;gap:8px;align-items:flex-start;font-weight:400!important;font-size:13.5px!important}.age input{margin-top:3px;width:18px;height:18px;flex:none}
+.fshare{display:flex;flex-direction:column;gap:4px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:14px 0}.fshare label{display:flex;gap:8px;align-items:center}
+.diff{color:#fff}
 /* ======== INFOS CLÉS ======== */
 .kis{border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:6px 0 10px}
 .ki{display:grid;grid-template-columns:132px minmax(0,1fr);gap:10px;padding:8px 12px;border-bottom:1px solid var(--line);font-size:14px}
@@ -425,7 +431,7 @@ body.mob.map #attr{display:block;bottom:auto;top:calc(60px + env(safe-area-inset
  <section><div class="in"><h2>Par région</h2><div class="cards" id="cRegion"></div></div></section>
  <section><div class="in"><h2>Par altitude</h2><div class="cards" id="cAlt"></div></div></section>
  <section><div class="in"><h2>Palmarès des randonnées</h2><div class="tops" id="tops"><p class="sub">Chargement…</p></div></div></section>
- <div class="foot in"><button class="lglink" data-go="legal">Mentions légales, conditions d'utilisation et confidentialité</button><br>Relief : AWS Terrain Tiles (SRTM, USGS NED, CDEM). Images satellite : Copernicus Sentinel-2 (ESA), étés 2022 à 2024. Sentiers : © contributeurs OpenStreetMap (ODbL), via Overture Maps. Voies d'escalade : OpenBeta. Temps de route approximatifs depuis Québec.</div>
+ <div class="foot in"><button class="lglink" data-go="legal">Mentions légales, conditions d'utilisation et confidentialité</button> · <button class="lglink" data-go="contact">Nous joindre</button><br>Relief : AWS Terrain Tiles (SRTM, USGS NED, CDEM). Images satellite : Copernicus Sentinel-2 (ESA), étés 2022 à 2024. Sentiers : © contributeurs OpenStreetMap (ODbL), via Overture Maps. Voies d'escalade : OpenBeta. Temps de route approximatifs depuis Québec.</div>
 </main>
 
 <div id="stage"></div>
@@ -447,7 +453,7 @@ body.mob.map #attr{display:block;bottom:auto;top:calc(60px + env(safe-area-inset
 <div id="ann" role="status" hidden><span></span><button aria-label="Fermer l'annonce">✕</button></div>
 <div id="readout"></div>
 <div id="zoomb" role="group" aria-label="Zoom et position"><button id="zIn" aria-label="Zoomer" title="Zoomer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d='M12 5v14M5 12h14'/></svg></button><button id="zOut" aria-label="Dézoomer" title="Dézoomer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d='M5 12h14'/></svg></button><button id="zLive" aria-label="Suivre ma position en direct" title="Ma position en direct" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d='M12 2v3M12 19v3M2 12h3M19 12h3'/><circle cx='12' cy='12' r='6.5'/><circle cx='12' cy='12' r='2.2' fill='currentColor'/></svg></button></div><div id="live" hidden role="status" aria-live="polite"><div class="lv-main"></div><div class="lv-acts"></div><button class="lv-x" aria-label="Arrêter le suivi">✕</button></div>
-<div id="attr">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a><span class="src"> · Overture · OpenBeta · Copernicus · AWS Terrain Tiles</span> · <a href="#legal">Mentions légales</a></div>
+<div id="attr">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a><span class="src"> · Overture · OpenBeta · Copernicus · AWS Terrain Tiles</span> · <a href="#legal">Mentions légales</a> · <a href="#contact">Nous joindre</a></div>
 <div id="wel" role="dialog" aria-modal="true" aria-labelledby="welh" hidden><div class="box"><div class="bd">
  <button class="wx" id="welx" aria-label="Fermer">✕</button>
  <div class="wlogo"><svg viewBox="0 0 24 24"><path d="m3 19 6.5-11 3.5 5.5 2-3 6 8.5Z"/></svg></div>
@@ -459,7 +465,9 @@ body.mob.map #attr{display:block;bottom:auto;top:calc(60px + env(safe-area-inset
   <label class="wup">Nom ou surnom<input name="n" autocomplete="nickname" maxlength="40"></label>
   <label>Courriel<input name="e" type="email" autocomplete="email" required></label>
   <label class="wup">Confirmer le courriel<input name="e2" type="email" autocomplete="off"></label>
-  <label>Mot de passe<input name="p" type="password" autocomplete="new-password" minlength="6" required></label>
+  <label>Mot de passe<input name="p" type="password" autocomplete="new-password" minlength="8" required></label>
+  <span class="wup sub" style="font-size:12.5px;margin-top:-6px">8 caractères minimum, avec des lettres et des chiffres.</span>
+  <span class="wup"><label class="age"><input type="checkbox" class="agechk"> J'ai 14 ans ou plus, ou un parent a accepté que je crée ce compte.</label></span>
   <p class="aerr" role="alert"></p><button type="submit" class="abtn" id="welb">Créer mon compte</button>
  </form>
  <p class="wsw"><span id="welq">Vous avez déjà un compte ?</span> <button class="lglink" id="welm">Se connecter</button></p>
@@ -498,8 +506,10 @@ body.mob.map #attr{display:block;bottom:auto;top:calc(60px + env(safe-area-inset
 const ACC='#fc4c02';
 const hx=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)),toH=a=>'#'+a.map(v=>Math.round(Math.max(0,Math.min(255,v))).toString(16).padStart(2,'0')).join('');
 const mixC=(c,d,t)=>{const a=hx(c),b=hx(d);return toH(a.map((v,i)=>v+(b[i]-v)*t))};
-const PAL={a:ACC,d:mixC(ACC,'#000000',.32),dd:mixC(ACC,'#000000',.55),l:mixC(ACC,'#ffffff',.45),xl:mixC(ACC,'#ffffff',.88),ink:'#1f2933',g1:'#4b5563',g2:'#8a929a',g3:'#c4c9ce'};
-{const r=document.documentElement.style;r.setProperty('--acc',PAL.a);r.setProperty('--acc-d',PAL.d);r.setProperty('--acc-l',PAL.l);r.setProperty('--acc-xl',PAL.xl)}
+const lum=h=>{const c=hx(h).map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4});return .2126*c[0]+.7152*c[1]+.0722*c[2]};
+const textSafe=c=>{let t=0,x=c;while((1.05)/(lum(x)+.05)<4.6&&t<1){t+=.02;x=mixC(c,'#000000',t)}return x};
+const PAL={t:textSafe(ACC),a:ACC,d:mixC(ACC,'#000000',.32),dd:mixC(ACC,'#000000',.55),l:mixC(ACC,'#ffffff',.45),xl:mixC(ACC,'#ffffff',.88),ink:'#1f2933',g1:'#4b5563',g2:'#8a929a',g3:'#c4c9ce'};
+{const r=document.documentElement.style;r.setProperty('--acc',PAL.t);r.setProperty('--acc-v',PAL.a);r.setProperty('--acc-d',PAL.d);r.setProperty('--acc-l',PAL.l);r.setProperty('--acc-xl',PAL.xl)}
 // ================= DONNÉES =================
 const COL={h:PAL.a,g:PAL.ink,r:PAL.g1,road:PAL.g1,ctx:PAL.g3,cl:PAL.ink};
 const QC={lat:46.8139,lon:-71.208};
@@ -1038,7 +1048,7 @@ function markDone(){document.querySelectorAll('#tl .rt').forEach(b=>{const k=+b.
 let trailOpen=-1,listScroll=0;
 function din(km,up,dn){const th=km/4,tv=up/300+dn/500;return Math.max(th,tv)+Math.min(th,tv)/2}
 const TT=(km,up,dn)=>din(km,up,dn)*pace;
-function diff(t){const e=t.km+t.up/100;let d=e<8?['Facile',PAL.g2]:e<15?['Modérée',PAL.a]:e<22?['Difficile',PAL.d]:['Très difficile',PAL.dd];if(t.ms>=45&&e<15)d=['Difficile (passages raides)',PAL.d];return d}
+function diff(t){const e=t.km+t.up/100;let d=e<8?['Facile','#5f6672']:e<15?['Modérée',PAL.t]:e<22?['Difficile',PAL.d]:['Très difficile',PAL.dd];if(t.ms>=45&&e<15)d=['Difficile (passages raides)',PAL.d];return d}
 const grade=g=>g<8?PAL.g3:g<15?PAL.l:g<25?PAL.a:g<35?PAL.d:PAL.dd;
 function openTrail(k,fresh){
   trailOpen=k;const it=items[k],t=it.d,m=cur,key=m.id+'/'+k;
@@ -1442,6 +1452,7 @@ async function fillPhotos(box){const k=box.dataset.ph,L=await phList(k);if(L===n
 function journalEntry(kind,key,title,sub,go){const d=CK[kind][key];return `<details class="jr"><summary><span class="jd">${esc(d)}</span><span><button class="lk" data-go="${go}">${esc(title)}</button><small>${sub}</small></span>${CK.n[key]?'<span class="jn">✎</span>':''}</summary>
   <div class="jb"><label class="sub">Date <input type="date" data-jdate="${kind}|${esc(key)}" value="${esc(d)}"></label><textarea data-jnote="${esc(key)}" rows="3" placeholder="Notes : conditions, avec qui, ce que vous avez vu…">${esc(CK.n[key]||'')}</textarea><div class="phs" data-ph="${esc(key)}"></div></div></details>`}
 document.addEventListener('toggle',e=>{const d=e.target;if(d.classList&&d.classList.contains('jr')&&d.open){const b=d.querySelector('.phs');if(b&&!b.dataset.ok){b.dataset.ok=1;fillPhotos(b)}}},true);
+document.addEventListener('change',e=>{if(e.target.classList&&e.target.classList.contains('agechk')&&e.target.checked)LS.set('age14',true)});
 document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.jdate){const i=t.dataset.jdate.indexOf('|'),k=t.dataset.jdate.slice(0,i),key=t.dataset.jdate.slice(i+1);if(t.value&&CK[k][key]){CK[k][key]=t.value;saveCK()}}
   if(t.dataset&&t.dataset.jnote!=null){const v=t.value.trim();if(v)CK.n[t.dataset.jnote]=v;else delete CK.n[t.dataset.jnote];saveCK()}});
 
@@ -1554,7 +1565,7 @@ const tminOf=m=>{const t=m.t.match(/(\d+)\s*h(?:\s*(\d+))?|(\d+)\s*min/);return 
 const regOf=m=>m.reg==='sud'?'Sud des États-Unis':m.reg==='baffin'?'Baffin':m.reg==='torngat'?'Torngat':m.st==='QC'?'Québec':'Nouvelle-Angleterre / NY';
 const PG={};
 // ================= MENTIONS LÉGALES =================
-const TOSV='2026-12-17d';
+const TOSV='2026-12-17e';
 PG.legal=()=>{page(`<div class="legal"><h1>Mentions légales</h1><p class="sub">Dernière mise à jour : 17 décembre 2026.</p>
  <div class="toc"><a href="#l-cgu">Conditions d'utilisation</a><a href="#l-secu">Sécurité</a><a href="#l-priv">Confidentialité</a><a href="#l-lic">Données et licences</a><a href="#l-resp">Responsabilité</a><a href="#l-edit">Éditeur et contact</a></div>
  <h2 id="l-cgu">1. Conditions d'utilisation</h2>
@@ -1574,16 +1585,21 @@ PG.legal=()=>{page(`<div class="legal"><h1>Mentions légales</h1><p class="sub">
  <h3>Si vous créez un compte</h3>
  <ul><li><b>Renseignements recueillis :</b> votre adresse courriel, le nom ou surnom que vous choisissez (ou celui de votre compte Google), les dates de création et de dernière visite, et le contenu de votre carnet (sommets, randonnées, voies, dates, notes, itinéraires, traces GPX importées). Vos photos ne sont pas envoyées. Les signalements que vous envoyez sont gardés avec votre nom.</li>
  <li><b>Fins :</b> vous connecter, synchroniser votre carnet entre vos appareils, traiter vos signalements et produire des statistiques globales (nombre de comptes, sommets les plus gravis).</li>
- <li><b>Où :</b> chez Google Firebase (Authentication et Cloud Firestore), sur des serveurs qui peuvent être situés hors du Québec, notamment aux États-Unis. Les mots de passe ne sont jamais vus par le site : Firebase les gère.</li>
+ <li><b>Où :</b> chez Google Firebase. Votre carnet, vos amis, vos avis et vos sorties (Cloud Firestore) sont hébergés à <b>Montréal</b> (région northamerica-northeast1). Les données de connexion (courriel, identifiant, mot de passe chiffré, gérés par Firebase Authentication) peuvent être traitées hors du Québec, notamment aux États-Unis, par Google, sous engagement contractuel de protection. Les mots de passe ne sont jamais vus par le site.</li>
  <li><b>Amis :</b> si vous ajoutez des amis, eux seuls voient votre nom, votre code d'ami, les sommets, randonnées et voies que vous cochez, vos avis et vos progrès dans les défis. Les sorties de groupe (sentier, date, note, réponses) ne sont visibles que par les personnes invitées. Vous pouvez désactiver le partage de vos sorties ou retirer un ami en tout temps. Pour trouver un ami par son code, votre nom et votre code sont visibles par les membres connectés.</li>
  <li><b>Avis publics :</b> si vous publiez un avis sur un sentier, votre nom, votre note, votre texte, l'état du sentier et votre photo sont visibles par tous les visiteurs du site. Vous pouvez supprimer votre avis en tout temps ; l'administrateur peut retirer un avis inapproprié.</li>
  <li><b>Qui y a accès :</b> vous, et l'administrateur du site (pour la gestion des comptes et des signalements). Personne d'autre, et rien n'est vendu.</li>
  <li><b>Vos droits :</b> consulter et corriger vos renseignements (« Mon compte »), exporter votre carnet, et <b>supprimer votre compte et toutes vos données en ligne</b> en tout temps (« Mon compte › Supprimer mon compte »). L'administrateur peut suspendre un compte qui ne respecte pas les conditions.</li>
- <li><b>Conservation :</b> tant que le compte existe ; les données sont effacées à la suppression du compte.</li></ul>
+ <li><b>Conservation :</b> tant que le compte existe. À la suppression du compte, le site efface votre profil, votre carnet, vos traces, vos amis, votre activité, vos avis, vos signalements et les sorties que vous avez créées. Les messages envoyés par « Nous joindre » sont supprimés une fois traités.</li>
+ <li><b>Confidentialité par défaut :</b> le partage de vos sorties avec vos amis est <b>désactivé par défaut</b> ; vous seul pouvez l'activer. La localisation n'est jamais activée sans votre permission.</li>
+ <li><b>Portabilité :</b> « Mon compte › Télécharger mes données » vous remet, dans un fichier structuré (JSON), tout ce que le site garde sur vous en ligne.</li>
+ <li><b>Âge :</b> la création d'un compte est réservée aux personnes de 14 ans et plus, ou à celles dont un parent ou tuteur y a consenti.</li>
+ <li><b>Incidents :</b> en cas d'incident de confidentialité présentant un risque de préjudice sérieux, les personnes concernées et la Commission d'accès à l'information sont avisées, et l'incident est inscrit au registre tenu par le responsable.</li>
+ <li><b>Sécurité :</b> connexion chiffrée (https), mots de passe gérés par Firebase (8 caractères minimum), règles d'accès vérifiées par le serveur : un membre ne peut lire que ses propres données et ce que ses amis acceptent de partager.</li></ul>
  <h3>Sans compte</h3>
  <ul><li><b>Données gardées dans votre navigateur seulement</b> (stockage local et IndexedDB) : votre carnet (sommets, randonnées, voies, dates, notes), vos photos, vos traces GPX importées, vos itinéraires, vos réglages et votre dernière position. Elles ne sont jamais envoyées au site. Vous pouvez les exporter ou les effacer dans « Mon carnet », ou en vidant les données du site dans votre navigateur.</li>
  <li><b>Localisation.</b> La fonction « Près de moi » demande votre permission. La position sert uniquement à trier les randonnées dans votre navigateur ; elle n'est pas transmise. Vous pouvez la refuser et choisir une ville à la place.</li>
- <li><b>Services tiers.</b> Pour s'afficher, la page télécharge des polices (Google Fonts) et des bibliothèques (cdnjs, jsDelivr). Ces fournisseurs reçoivent votre adresse IP, comme pour toute page Web, selon leurs propres politiques. Les liens externes (Google Maps, Windy, OpenStreetMap, OpenBeta, AllTrails, Strava, Garmin Connect) mènent à des sites qui ont leurs propres conditions.</li>
+ <li><b>Services tiers.</b> Pour s'afficher, la page télécharge des bibliothèques de code (cdnjs, jsDelivr) ; la police est hébergée sur le site. Aucun outil de statistiques, de publicité ou de pistage n'est utilisé. Ces fournisseurs reçoivent votre adresse IP, comme pour toute page Web, selon leurs propres politiques. Les liens externes (Google Maps, Windy, OpenStreetMap, OpenBeta, AllTrails, Strava, Garmin Connect) mènent à des sites qui ont leurs propres conditions.</li>
  <li><b>Hébergement.</b> L'hébergeur du site (par ex. Anthropic pour la version Claude, ou GitHub/Netlify) peut conserver des journaux techniques selon ses propres règles.</li>
  <li>Le site ne s'adresse pas spécifiquement aux enfants et ne recueille sciemment aucun renseignement personnel.</li></ul>
  <h2 id="l-lic">4. Données, licences et crédits</h2>
@@ -1597,7 +1613,12 @@ PG.legal=()=>{page(`<div class="legal"><h1>Mentions légales</h1><p class="sub">
  <h2 id="l-resp">5. Limitation de responsabilité</h2>
  <p>Le site est fourni « tel quel » et « selon disponibilité », sans garantie d'exactitude, d'exhaustivité ou de disponibilité. Dans toute la mesure permise par la loi applicable, l'auteur n'est pas responsable des dommages directs ou indirects (blessures, pertes, frais de secours, etc.) découlant de l'utilisation du site, de ses données ou des fichiers téléchargés. Rien dans ces conditions ne limite les droits que vous accorde une loi impérative, notamment la Loi sur la protection du consommateur du Québec.</p>
  <h2 id="l-edit">6. Éditeur et contact</h2>
- <p>Site personnel et non commercial, édité au Québec. Pour une question, une correction de données ou une demande liée à vos renseignements personnels, écrivez à l'auteur à l'adresse indiquée par celui-ci. Les corrections de sentiers et de voies se font directement dans OpenStreetMap et OpenBeta, ce qui améliore aussi le site.</p>
+ <p>Site personnel, gratuit et non commercial, édité au Québec. Il n'y a <b>aucun abonnement, aucun paiement et aucun achat</b> sur le site ; aucune annulation ni aucun remboursement ne s'applique donc.</p>
+ <p><b>Responsable de la protection des renseignements personnels :</b> l'administrateur du site. Pour une question, une demande d'accès, de rectification ou de suppression, le retrait de votre consentement ou une plainte, utilisez la page <a href="#contact">Nous joindre</a> ; une réponse est donnée dans les 30 jours. Vous pouvez aussi vous adresser à la Commission d'accès à l'information du Québec (cai.gouv.qc.ca).</p>
+ <p><b>Avis des membres :</b> les avis sont écrits par des membres inscrits, ne sont pas rémunérés et ne sont ni triés ni retirés selon leur note. Seuls les avis inappropriés (insultes, contenu illégal, photos de personnes sans leur accord, hors sujet) sont retirés. Le site ne publie aucun avis fictif.</p>
+ <p><b>Accessibilité :</b> le site vise le niveau AA des règles WCAG 2.1 (contrastes, zoom permis, libellés pour les lecteurs d'écran, navigation au clavier). Signalez-nous tout obstacle par la page « Nous joindre ».</p>
+ <p><b>Licences des données redistribuées :</b> les fichiers de données du site tirés d'OpenStreetMap (sentiers, repères, métadonnées) sont fournis sous licence ODbL 1.0 ; les voies d'escalade tirées d'OpenBeta, sous licence CC BY-SA 4.0.</p>
+ <p>Les corrections de sentiers et de voies se font directement dans OpenStreetMap et OpenBeta, ce qui améliore aussi le site.</p>
  <p>Droit applicable : lois du Québec et lois fédérales du Canada qui s'y appliquent.</p>
  <div class="qa"><button class="o" id="lgreset">Revoir la fenêtre des conditions</button></div></div>`);
   $('#lgreset').onclick=()=>{LS.set('tos',null);showTos()};
@@ -1624,7 +1645,7 @@ function fbLoad(){if(FB.ready)return FB.ready;if(!FB.cfg||!FB.cfg.apiKey)return 
    .catch(e=>{console.warn('Comptes indisponibles',e);return false})}
 const TS=()=>firebase.firestore.FieldValue.serverTimestamp();
 const uref=uid=>FB.db.collection('users').doc(uid);
-function authMsg(e){const c=(e&&e.code)||'';if(/api-key/.test(c))return 'Configuration Firebase invalide : vérifiez firebase-config.js.';if(/configuration-not-found/.test(c))return 'La connexion n\'est pas encore activée dans Firebase (Authentication › Commencer).';return ({'auth/invalid-email':"Adresse courriel invalide.",'auth/missing-password':'Entrez un mot de passe.','auth/weak-password':'Mot de passe trop faible (6 caractères minimum).','auth/email-already-in-use':'Un compte existe déjà avec ce courriel. Connectez-vous.','auth/invalid-credential':'Courriel ou mot de passe incorrect.','auth/wrong-password':'Courriel ou mot de passe incorrect.','auth/user-not-found':'Aucun compte avec ce courriel.','auth/too-many-requests':'Trop d\'essais. Réessayez dans quelques minutes.','auth/popup-closed-by-user':'Connexion annulée.','auth/network-request-failed':'Pas de connexion Internet.','auth/requires-recent-login':'Pour cette action, reconnectez-vous d\'abord.','auth/unauthorized-domain':'Ce domaine n\'est pas autorisé dans Firebase (Authentication › Paramètres › Domaines autorisés).','auth/operation-not-allowed':'Ce mode de connexion n\'est pas activé dans Firebase.'})[c]||('Erreur : '+(e&&e.message||c))}
+function authMsg(e){const c=(e&&e.code)||'';if(c==='x/age')return 'Cochez la case sur l\'âge pour créer un compte.';if(/api-key/.test(c))return 'Configuration Firebase invalide : vérifiez firebase-config.js.';if(/configuration-not-found/.test(c))return 'La connexion n\'est pas encore activée dans Firebase (Authentication › Commencer).';return ({'auth/invalid-email':"Adresse courriel invalide.",'auth/missing-password':'Entrez un mot de passe.','auth/weak-password':'Mot de passe trop faible (8 caractères minimum, avec lettres et chiffres).','auth/email-already-in-use':'Un compte existe déjà avec ce courriel. Connectez-vous.','auth/invalid-credential':'Courriel ou mot de passe incorrect.','auth/wrong-password':'Courriel ou mot de passe incorrect.','auth/user-not-found':'Aucun compte avec ce courriel.','auth/too-many-requests':'Trop d\'essais. Réessayez dans quelques minutes.','auth/popup-closed-by-user':'Connexion annulée.','auth/network-request-failed':'Pas de connexion Internet.','auth/requires-recent-login':'Pour cette action, reconnectez-vous d\'abord.','auth/unauthorized-domain':'Ce domaine n\'est pas autorisé dans Firebase (Authentication › Paramètres › Domaines autorisés).','auth/operation-not-allowed':'Ce mode de connexion n\'est pas activé dans Firebase.'})[c]||('Erreur : '+(e&&e.message||c))}
 // --- connexion ---
 async function onAuth(u){FB.user=u;setTimeout(()=>authReadyRes&&authReadyRes(),0);if(u&&!$('#wel').hidden){$('#wel').hidden=true;LS.set('welcome',Date.now())}FB.admin=false;FB.blocked=false;FB.prof=null;
   if(u){try{const r=uref(u.uid),s=await r.get();
@@ -1658,7 +1679,7 @@ async function cloudPush(all){if(!FB.user||FB.blocked)return;const r=uref(FB.use
   for(const d of ts.docs)if(!want.has(d.id))await d.ref.delete()}
 // --- actions du compte ---
 const VERIF=()=>({url:location.origin+location.pathname+'#compte'});
-async function signUp(name,email,pw){const c=await FB.auth.createUserWithEmailAndPassword(email,pw);if(name)await c.user.updateProfile({displayName:name});await c.user.sendEmailVerification(VERIF()).catch(()=>{});await onAuth(c.user);toast('Compte créé ! Un courriel de confirmation a été envoyé à '+email+' (regardez aussi les courriels indésirables).');if(name){await uref(c.user.uid).update({name}).catch(()=>{});FB.prof=Object.assign({},FB.prof,{name});await FB.db.collection('profiles').doc(c.user.uid).update({name}).catch(()=>{});pushStats();acctBtn();if(location.hash==='#compte')PG.compte()}}
+async function signUp(name,email,pw){if(String(pw).length<8||!/[A-Za-z]/.test(pw)||!/[0-9]/.test(pw))throw {code:'auth/weak-password'};if(!AGE_OK())throw {code:'x/age'};const c=await FB.auth.createUserWithEmailAndPassword(email,pw);if(name)await c.user.updateProfile({displayName:name});await c.user.sendEmailVerification(VERIF()).catch(()=>{});await onAuth(c.user);toast('Compte créé ! Un courriel de confirmation a été envoyé à '+email+' (regardez aussi les courriels indésirables).');if(name){await uref(c.user.uid).update({name}).catch(()=>{});FB.prof=Object.assign({},FB.prof,{name});await FB.db.collection('profiles').doc(c.user.uid).update({name}).catch(()=>{});pushStats();acctBtn();if(location.hash==='#compte')PG.compte()}}
 async function signIn(email,pw){await FB.auth.signInWithEmailAndPassword(email,pw)}
 async function signGoogle(){const p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});
   // fenêtre Google (popup) partout : la redirection échoue sur Safari quand le site et firebaseapp.com ont des domaines différents
@@ -1668,6 +1689,7 @@ async function deleteMe(){const u=FB.user,r=uref(u.uid),db=FB.db;
     const ac=await db.collection('activity').doc(u.uid).collection('items').get();for(const d of ac.docs)await d.ref.delete();
     const ou=await db.collection('outings').where('members','array-contains',u.uid).get();for(const d of ou.docs)if(d.data().by===u.uid)await d.ref.delete();
     await db.collection('stats').doc(u.uid).delete().catch(()=>{});await db.collection('profiles').doc(u.uid).delete().catch(()=>{})}catch(e){console.warn('nettoyage amis',e)}
+  try{for(const c of ['reviews','reports']){const q=await db.collection(c).where('uid','==',u.uid).get();for(const d of q.docs)await d.ref.delete()}}catch(e){console.warn('nettoyage avis',e)}
 for(const c of ['data','tracks']){const s=await r.collection(c).get();for(const d of s.docs)await d.ref.delete()}await r.delete();await u.delete();LS.set('syncUid',null)}
 
 
@@ -1851,13 +1873,13 @@ const FR={list:[],ready:false,badge:0};
 const fcol=uid=>FB.db.collection('friends').doc(uid).collection('list');
 const CODEABC='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const myName=()=>((FB.prof&&FB.prof.name)||(FB.user&&FB.user.displayName)||'Membre').slice(0,40);
-const shareOn=()=>!(FB.prof&&FB.prof.share===false);
+const shareOn=()=>!!(FB.prof&&FB.prof.share===true);
 async function ensureProfile(){const u=FB.user,r=FB.db.collection('profiles').doc(u.uid);let s=await r.get();
   if(s.exists&&s.data().code){if(s.data().name!==myName())await r.update({name:myName()}).catch(()=>{});FB.code=s.data().code;return}
   let code='';for(let a=0;a<6;a++){code=Array.from(crypto.getRandomValues(new Uint8Array(6)),b=>CODEABC[b%CODEABC.length]).join('');const q=await FB.db.collection('profiles').where('code','==',code).limit(1).get();if(q.empty)break}
   await r.set({name:myName(),code,at:TS()});FB.code=code}
 function defiCounts(){const o={};for(const d of DEFIS){o[d.k]=defEntries(d.k).filter(e=>CK.p[e.key]).length}return o}
-async function pushStats(){if(!FB.user||FB.blocked)return;await FB.db.collection('stats').doc(FB.user.uid).set({name:myName(),np:Object.keys(CK.p).length,nt:Object.keys(CK.t).length,nv:Object.keys(CK.v||{}).length,defis:defiCounts(),at:TS()}).catch(e=>console.warn('stats',e))}
+async function pushStats(){if(!FB.user||FB.blocked||!shareOn())return;await FB.db.collection('stats').doc(FB.user.uid).set({name:myName(),np:Object.keys(CK.p).length,nt:Object.keys(CK.t).length,nv:Object.keys(CK.v||{}).length,defis:defiCounts(),at:TS()}).catch(e=>console.warn('stats',e))}
 async function loadFriends(){if(!FB.user)return [];const s=await fcol(FB.user.uid).get();FR.list=s.docs.map(d=>Object.assign({id:d.id},d.data()));FR.ready=true;await badgeUpdate();return FR.list}
 async function badgeUpdate(){let n=FR.list.filter(f=>f.status==='pending').length;
   try{const q=await FB.db.collection('outings').where('members','array-contains',FB.user.uid).get();const td=todayLocal();
@@ -1919,7 +1941,8 @@ PG.amis=async()=>{const ok=await fbLoad();
      ${pend.length?`<h2 class="s">Demandes reçues</h2>${pend.map(f=>`<div class="frow"><span class="aav sm">${esc((f.name||'?').charAt(0).toUpperCase())}</span><b>${esc(f.name||'Membre')}</b><span style="flex:1"></span><button class="abtn sm" data-acc="${esc(f.id)}">Accepter</button><button class="lk" data-rm="${esc(f.id)}">Refuser</button></div>`).join('')}`:''}
      <h2 class="s">Mes amis · ${acc.length}</h2>${acc.length?`<div id="facc">${acc.map(f=>`<div class="frow" data-fid="${esc(f.id)}"><span class="aav sm">${esc((f.name||'?').charAt(0).toUpperCase())}</span><div><b>${esc(f.name||'Ami')}</b><div class="sub fst">…</div></div><span style="flex:1"></span><button class="lk" data-rm="${esc(f.id)}" data-n="${esc(f.name||'')}">Retirer</button></div>`).join('')}</div>`:'<p class="sub">Partagez votre code ou votre lien : dès que votre ami accepte, vous voyez ses sorties.</p>'}
      ${sent.length?`<h2 class="s">Demandes envoyées</h2>${sent.map(f=>`<div class="frow"><b>${esc(f.name||'Membre')}</b><span class="sub">en attente</span><span style="flex:1"></span><button class="lk" data-rm="${esc(f.id)}">Annuler</button></div>`).join('')}`:''}
-     <p class="note">Vos amis voient votre nom, vos sommets et randonnées cochés, vos voies et vos avis, ainsi que vos progrès dans les défis. ${shareOn()?'':'<b>Le partage de vos sorties est désactivé</b> (Mon compte).'}</p>`;
+     <div class="fshare"><label><input type="checkbox" id="fshr"${shareOn()?' checked':''}> <b>Partager mes sorties avec mes amis</b></label><span class="sub">Désactivé par défaut. Si vous l'activez, vos amis acceptés voient les sommets, randonnées et voies que vous cochez, vos avis et vos progrès dans les défis.</span></div>`;
+    $('#fshr').onchange=async e=>{const v=e.target.checked;FB.prof=Object.assign({},FB.prof,{share:v});await uref(FB.user.uid).update({share:v}).catch(()=>{});if(v)pushStats();else await FB.db.collection('stats').doc(FB.user.uid).delete().catch(()=>{});toast(v?'Vos amis verront vos prochaines sorties.':'Partage désactivé.')};
     $('#fcopy').onclick=async()=>{try{await navigator.clipboard.writeText(link);toast('Lien copié : envoyez-le à vos amis.')}catch(e){prompt('Copiez ce lien :',link)}};
     const sh=$('#fshare');if(sh)sh.onclick=()=>navigator.share({title:'Sommets de l\'Est',text:`Ajoute-moi comme ami sur Sommets de l'Est (code ${FB.code})`,url:link}).catch(()=>{});
     $('#fadd').onsubmit=async e=>{e.preventDefault();$('#ferr').textContent='';try{const m=await addFriendByCode($('#fcin').value);toast(m);PG.amis()}catch(x){$('#ferr').textContent=x.message||authMsg(x)}};
@@ -1957,6 +1980,7 @@ async function handleInvite(code){const ok=await fbLoad();if(!ok)return;if(!FB.u
 
 
 // --- fenêtre de bienvenue : proposer de créer un compte dès la première visite ---
+const AGE_OK=()=>[...document.querySelectorAll('.agechk')].some(c=>c.checked&&c.offsetParent!==null)||LS.get('age14',false);
 let authReadyRes;const authReady=new Promise(r=>authReadyRes=r);
 async function maybeWelcome(force){if(!force&&LS.get('welcome',null))return;const ok=await fbLoad();if(!ok)return;
   await Promise.race([authReady,new Promise(r=>setTimeout(r,6000))]);if(FB.user)return;if(!$('#tos').hidden)return;showWelcome('up')}
@@ -1966,10 +1990,23 @@ function showWelcome(mode){const W=$('#wel'),f=$('#welf'),err=f.querySelector('.
   set(mode);W.hidden=false;if(!MOB)setTimeout(()=>(m==='in'?f.e:f.n).focus(),80);
   const close=()=>{W.hidden=true;LS.set('welcome',Date.now())};
   $('#welx').onclick=close;$('#well').onclick=close;$('#wellg').onclick=close;$('#welm').onclick=()=>set(m==='in'?'up':'in');
-  $('#welg').onclick=async()=>{err.textContent='';try{await signGoogle();close();toast('Bienvenue !')}catch(x){err.textContent=authMsg(x)}};
+  $('#welg').onclick=async()=>{err.textContent='';if(m==='up'&&!AGE_OK()){err.textContent=authMsg({code:'x/age'});return}try{await signGoogle();close();toast('Bienvenue !')}catch(x){err.textContent=authMsg(x)}};
   f.onsubmit=async e=>{e.preventDefault();err.textContent='';const em=f.e.value.trim();
     if(m==='up'&&em.toLowerCase()!==f.e2.value.trim().toLowerCase()){err.textContent='Les deux adresses courriel ne sont pas identiques.';f.e2.focus();return}
     const b=$('#welb');b.disabled=true;try{if(m==='up')await signUp(f.n.value.trim(),em,f.p.value);else await signIn(em,f.p.value);close();if(m==='in')toast('Content de vous revoir !')}catch(x){err.textContent=authMsg(x)}b.disabled=false}}
+
+
+// --- contact et demandes liées aux renseignements personnels ---
+PG.contact=async()=>{page(`<div class="acc"><h1>Nous joindre</h1><p class="sub">Pour une question, une correction ou une demande liée à vos renseignements personnels (accès, rectification, suppression, retrait du consentement, plainte). L'administrateur du site, responsable de la protection des renseignements personnels, répond dans un délai de 30 jours.</p>
+  <form id="cf" class="aform"><label>Sujet<select name="t" style="font:16px Overpass,sans-serif;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:inherit"><option value="vie-privee">Renseignements personnels (accès, suppression, plainte…)</option><option value="question">Question ou suggestion</option><option value="donnees">Erreur dans un sentier ou une voie</option><option value="autre">Autre</option></select></label>
+  <label>Votre courriel (pour la réponse)<input name="e" type="email" required maxlength="200" autocomplete="email"></label>
+  <label>Message<textarea name="m" rows="6" maxlength="1900" required style="font:16px Overpass,sans-serif;padding:10px;border:1px solid var(--line);border-radius:8px;background:transparent;color:inherit"></textarea></label>
+  <p class="aerr" role="alert"></p><button class="abtn">Envoyer</button></form>
+  <p class="note">Votre courriel et votre message servent uniquement à vous répondre ; ils sont supprimés une fois la demande traitée. Voir les <button class="lglink" data-go="legal">mentions légales</button>.</p></div>`);
+  const f=$('#cf'),err=f.querySelector('.aerr');if(FB.user&&FB.user.email)f.e.value=FB.user.email;
+  f.onsubmit=async e=>{e.preventDefault();err.textContent='';const ok=await fbLoad();if(!ok){err.textContent='Envoi impossible ici. Réessayez sur sommets-quebec.github.io.';return}
+    const em=f.e.value.trim(),msg=f.m.value.trim();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)||msg.length<5){err.textContent='Indiquez un courriel valide et un message.';return}
+    try{await FB.db.collection('contacts').add({type:f.t.value,email:em.slice(0,200),text:msg.slice(0,1900),uid:FB.user?FB.user.uid:'',status:'nouveau',at:TS()});f.innerHTML='<p class="tripr">Merci ! Votre message a été envoyé. Vous recevrez une réponse par courriel.</p>'}catch(x){err.textContent='Envoi impossible : '+authMsg(x)}}};
 
 // --- page « Mon compte » ---
 PG.compte=async()=>{const ok=await fbLoad();
@@ -1978,16 +2015,17 @@ PG.compte=async()=>{const ok=await fbLoad();
   if(!u){page(`<div class="acc"><h1>Mon compte</h1><p class="sub">Un compte garde votre carnet (sommets, randonnées, voies, notes, itinéraires et traces) en ligne et le synchronise entre votre téléphone et votre ordinateur. Le site reste utilisable sans compte.</p>
     <div class="seg" role="tablist" id="atab"><button data-m="in" aria-pressed="true">Se connecter</button><button data-m="up" aria-pressed="false">Créer un compte</button></div>
     <form id="aform" class="aform" novalidate><label id="aname" hidden>Nom ou surnom<input name="n" autocomplete="nickname" maxlength="40"></label>
-     <label>Courriel<input name="e" type="email" autocomplete="email" required></label><label id="aemail2" hidden>Confirmer le courriel<input name="e2" type="email" autocomplete="off"></label><label>Mot de passe<input name="p" type="password" autocomplete="current-password" minlength="6" required></label>
+     <label>Courriel<input name="e" type="email" autocomplete="email" required></label><label id="aemail2" hidden>Confirmer le courriel<input name="e2" type="email" autocomplete="off"></label><label>Mot de passe<input name="p" type="password" autocomplete="current-password" minlength="8" required></label>
+     <span id="aage" hidden><label class="age"><input type="checkbox" class="agechk"> J'ai 14 ans ou plus, ou un parent a accepté que je crée ce compte.</label></span>
      <p class="aerr" role="alert"></p><button type="submit" class="abtn">Se connecter</button></form>
     <button class="lglink" id="aforgot">Mot de passe oublié ?</button>
     <div class="aor"><span>ou</span></div><button class="agoogle" id="agoogle"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23 12.3c0-.8-.1-1.6-.2-2.3H12v4.4h6.2a5.3 5.3 0 0 1-2.3 3.5v2.9h3.7c2.2-2 3.4-5 3.4-8.5Z"/><path fill="#34A853" d="M12 23.5c3.1 0 5.7-1 7.6-2.8L15.9 18c-1 .7-2.3 1.1-3.9 1.1-3 0-5.5-2-6.4-4.7H1.8v2.9a11.5 11.5 0 0 0 10.2 6.2Z"/><path fill="#FBBC05" d="M5.6 14.4a6.9 6.9 0 0 1 0-4.4V7.1H1.8a11.5 11.5 0 0 0 0 10.2l3.8-2.9Z"/><path fill="#EA4335" d="M12 4.9c1.7 0 3.2.6 4.4 1.7l3.3-3.3A11.5 11.5 0 0 0 1.8 7.1l3.8 2.9C6.5 7.2 9 4.9 12 4.9Z"/></svg>Continuer avec Google</button>
     <p class="note">En créant un compte, vous acceptez les <button class="lglink" data-go="legal">conditions d'utilisation et la politique de confidentialité</button>. Votre courriel et votre carnet sont gardés chez Google Firebase.</p></div>`);
     let mode='in';const f=$('#aform'),err=f.querySelector('.aerr');
-    $('#atab').querySelectorAll('button').forEach(b=>b.onclick=()=>{mode=b.dataset.m;$('#atab').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('#aname').hidden=mode!=='up';$('#aemail2').hidden=mode!=='up';f.querySelector('.abtn').textContent=mode==='up'?'Créer mon compte':'Se connecter';f.p.autocomplete=mode==='up'?'new-password':'current-password';err.textContent=''});
+    $('#atab').querySelectorAll('button').forEach(b=>b.onclick=()=>{mode=b.dataset.m;$('#atab').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('#aname').hidden=mode!=='up';$('#aemail2').hidden=mode!=='up';$('#aage').hidden=mode!=='up';f.querySelector('.abtn').textContent=mode==='up'?'Créer mon compte':'Se connecter';f.p.autocomplete=mode==='up'?'new-password':'current-password';err.textContent=''});
     f.onsubmit=async e=>{e.preventDefault();err.textContent='';if(mode==='up'&&f.e.value.trim().toLowerCase()!==f.e2.value.trim().toLowerCase()){err.textContent='Les deux adresses courriel ne sont pas identiques.';f.e2.focus();return}const b=f.querySelector('.abtn');b.disabled=true;try{if(mode==='up')await signUp(f.n.value.trim(),f.e.value.trim(),f.p.value);else await signIn(f.e.value.trim(),f.p.value)}catch(x){err.textContent=authMsg(x)}b.disabled=false};
     $('#aforgot').onclick=async()=>{const e=f.e.value.trim();if(!e){err.textContent='Entrez votre courriel ci-dessus, puis appuyez de nouveau.';return}try{await FB.auth.sendPasswordResetEmail(e);err.textContent='';toast('Courriel de réinitialisation envoyé.')}catch(x){err.textContent=authMsg(x)}};
-    $('#agoogle').onclick=async()=>{err.textContent='';try{await signGoogle()}catch(x){err.textContent=authMsg(x)}};return}
+    $('#agoogle').onclick=async()=>{err.textContent='';if(mode==='up'&&!AGE_OK()){err.textContent=authMsg({code:'x/age'});return}try{await signGoogle()}catch(x){err.textContent=authMsg(x)}};return}
   const p=FB.prof||{},S=ckSummary();
   page(`<div class="acc"><h1>Mon compte</h1>
    ${FB.blocked?`<p class="tripr bad">Ce compte a été suspendu par l'administrateur. Votre carnet reste dans ce navigateur mais n'est plus synchronisé.</p>`:''}
@@ -1998,13 +2036,21 @@ PG.compte=async()=>{const ok=await fbLoad();
    ${FB.admin?`<div class="aadm"><b>Vous êtes administrateur.</b><button data-go="admin">Ouvrir l'espace administrateur</button></div>`:''}
    <label class="sub" style="display:flex;gap:8px;align-items:center;margin:10px 0"><input type="checkbox" id="ashare"${shareOn()?' checked':''}> Partager mes sorties (sommets, randonnées, voies, avis) avec mes amis</label>
    <p class="sub">Mon code d'ami : <b>${esc(FB.code||'…')}</b></p>
-   <h2 class="s">Mes données</h2><p class="sub">Votre carnet et vos traces sont synchronisés ; vos photos restent sur chaque appareil. Vous pouvez exporter votre carnet dans « Mon carnet ».</p>
+   <h2 class="s">Mes données</h2><p class="sub">Votre carnet et vos traces sont synchronisés ; vos photos restent sur chaque appareil. « Télécharger mes données » vous remet tout ce que le site garde sur vous en ligne (profil, carnet, traces, avis, amis, sorties).</p>
+   <div class="acts"><button id="aexp">⤓ Télécharger mes données</button></div>
    <div class="acts"><button id="adel" class="danger">Supprimer mon compte et mes données</button></div>
    <p class="note">Identifiant : <code>${esc(u.uid)}</code><br>Administrateur : ${FB.admin?'oui':'non'+(FB.admInfo?' — '+esc(FB.admInfo):'')}</p></div>`);
-  $('#ashare').onchange=async e=>{const v=e.target.checked;FB.prof=Object.assign({},FB.prof,{share:v});await uref(u.uid).update({share:v}).catch(()=>{});toast(v?'Vos amis verront vos sorties.':'Vos nouvelles sorties ne seront plus partagées.')};
+  $('#ashare').onchange=async e=>{const v=e.target.checked;FB.prof=Object.assign({},FB.prof,{share:v});await uref(u.uid).update({share:v}).catch(()=>{});if(v)pushStats();else FB.db.collection('stats').doc(u.uid).delete().catch(()=>{});toast(v?'Vos amis verront vos sorties.':'Vos nouvelles sorties ne seront plus partagées.')};
   $('#aout').onclick=async()=>{await FB.auth.signOut();toast('Vous êtes déconnecté. Votre carnet reste aussi dans ce navigateur.')};
   $('#aren').onclick=async()=>{const v=prompt('Votre nom ou surnom',p.name||'');if(v==null)return;const n=v.trim().slice(0,40);await uref(u.uid).update({name:n}).catch(()=>{});await FB.db.collection('profiles').doc(u.uid).update({name:n}).catch(()=>{});await u.updateProfile({displayName:n}).catch(()=>{});FB.prof=Object.assign({},p,{name:n});acctBtn();PG.compte()};
   const av=$('#aver');if(av)av.onclick=async()=>{await u.sendEmailVerification(VERIF()).then(()=>toast('Courriel de confirmation envoyé à '+u.email+'.')).catch(e=>toast(authMsg(e)))};
+  $('#aexp').onclick=async()=>{const db=FB.db,r=uref(u.uid),o={exporte_le:new Date().toISOString(),compte:{uid:u.uid,courriel:u.email}};
+    const g=async(f,k)=>{try{o[k]=await f()}catch(e){o[k]='non disponible'}};const D=s=>s.docs.map(d=>Object.assign({id:d.id},d.data()));
+    await g(async()=>(await r.get()).data(),'profil');await g(async()=>(await db.collection('profiles').doc(u.uid).get()).data(),'profil_public');
+    await g(async()=>D(await r.collection('data').get()),'carnet');await g(async()=>D(await r.collection('tracks').get()),'traces');
+    await g(async()=>D(await db.collection('reviews').where('uid','==',u.uid).get()),'avis');await g(async()=>D(await fcol(u.uid).get()),'amis');
+    await g(async()=>D(await db.collection('activity').doc(u.uid).collection('items').get()),'activite');await g(async()=>D(await db.collection('outings').where('members','array-contains',u.uid).get()),'sorties');
+    saveFile('mes-donnees-sommets.json',JSON.stringify(o,(k,v)=>v&&v.toDate?v.toDate().toISOString():v,1))};
   $('#adel').onclick=async()=>{if(!confirm('Supprimer définitivement votre compte et les données gardées en ligne ? (Le carnet de ce navigateur n\'est pas effacé.)'))return;try{await deleteMe();toast('Compte supprimé.');location.hash='carnet'}catch(e){alert(authMsg(e))}}};
 // --- annonce de l'administrateur ---
 async function loadAnn(){try{const s=await FB.db.collection('announcements').doc('current').get();const a=s.exists?s.data():null,el=$('#ann');
@@ -2016,7 +2062,7 @@ async function report(what){const ok=await fbLoad();if(!ok||!FB.user){if(confirm
 // --- espace administrateur ---
 let admTab='users';
 PG.admin=async()=>{const ok=await fbLoad();if(!ok||!FB.user||!FB.admin){page(`<h1>Administration</h1><p class="sub">${!ok?'Les comptes ne sont pas activés ici.':!FB.user?'Connectez-vous avec le compte administrateur.':'Ce compte n\'est pas administrateur.'}</p><div class="qa"><button data-go="compte">Mon compte</button></div>`);return}
-  page(`<h1>Administration</h1><div class="seg" id="admt" style="max-width:640px">${[['users','Utilisateurs'],['rev','Avis'],['ann','Annonce'],['rep','Signalements'],['stats','Stats']].map(([k,n])=>`<button data-t="${k}" aria-pressed="${admTab===k}">${n}</button>`).join('')}</div><div id="admb"><p class="sub">Chargement…</p></div>`);
+  page(`<h1>Administration</h1><div class="seg" id="admt" style="max-width:640px">${[['users','Utilisateurs'],['msg','Messages'],['rev','Avis'],['ann','Annonce'],['rep','Signalements'],['stats','Stats']].map(([k,n])=>`<button data-t="${k}" aria-pressed="${admTab===k}">${n}</button>`).join('')}</div><div id="admb"><p class="sub">Chargement…</p></div>`);
   $('#admt').querySelectorAll('button').forEach(b=>b.onclick=()=>{admTab=b.dataset.t;PG.admin()});
   const B=$('#admb');try{
   if(admTab==='users'){const s=await FB.db.collection('users').orderBy('createdAt','desc').limit(500).get();const L=s.docs.map(d=>Object.assign({id:d.id},d.data()));
@@ -2028,6 +2074,12 @@ PG.admin=async()=>{const ok=await fbLoad();if(!ok||!FB.user||!FB.admin){page(`<h
     $('#uq').oninput=e=>{const v=norm(e.target.value.trim());B.querySelectorAll('#utb tbody tr').forEach(r=>r.hidden=v&&!r.dataset.q.includes(v))};
     B.querySelectorAll('[data-blk]').forEach(b=>b.onclick=async()=>{if(b.dataset.blk===FB.user.uid)return alert('Vous ne pouvez pas suspendre votre propre compte.');await uref(b.dataset.blk).update({blocked:b.dataset.v==='1'});PG.admin()});
     B.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{if(!confirm(`Effacer les données en ligne de « ${b.dataset.n} » ?`))return;const r=uref(b.dataset.del);for(const c of ['data','tracks']){const s=await r.collection(c).get();for(const d of s.docs)await d.ref.delete()}await r.delete();PG.admin()})}
+  else if(admTab==='msg'){const s=await FB.db.collection('contacts').orderBy('at','desc').limit(200).get();const L=s.docs.map(d=>Object.assign({id:d.id},d.data()));
+    const TT={'vie-privee':'Renseignements personnels','question':'Question','donnees':'Erreur de données','autre':'Autre'};
+    B.innerHTML=`<p class="sub">Les demandes liées aux renseignements personnels doivent recevoir une réponse dans les 30 jours. Supprimez le message une fois traité.</p>`+(L.length?L.map(r=>`<div class="rrow${r.status==='traité'?' done':''}"><div><b>${esc(TT[r.type]||r.type||'')}</b> <span class="sub">· <a href="mailto:${encodeURIComponent(r.email||'')}">${esc(r.email||'')}</a> · ${r.at&&r.at.toDate?r.at.toDate().toLocaleString('fr-CA'):''} · ${esc(r.status||'')}</span></div><p></p><div class="acts"><button data-ms="${esc(r.id)}">${r.status==='traité'?'Rouvrir':'Marquer traité'}</button><button data-md="${esc(r.id)}">Supprimer</button></div></div>`).join(''):'<p class="sub">Aucun message.</p>');
+    B.querySelectorAll('.rrow p').forEach((p,i)=>p.textContent=L[i].text||'');
+    B.querySelectorAll('[data-ms]').forEach(b=>b.onclick=async()=>{const r=L.find(x=>x.id===b.dataset.ms);await FB.db.collection('contacts').doc(r.id).update({status:r.status==='traité'?'nouveau':'traité'});PG.admin()});
+    B.querySelectorAll('[data-md]').forEach(b=>b.onclick=async()=>{if(confirm('Supprimer ce message ?')){await FB.db.collection('contacts').doc(b.dataset.md).delete();PG.admin()}})}
   else if(admTab==='rev'){const s=await FB.db.collection('reviews').orderBy('at','desc').limit(150).get();const L=s.docs.map(d=>Object.assign({id:d.id},d.data()));
     B.innerHTML=L.length?L.map(r=>`<div class="rrow"><div><span class="stars">${starsTxt(r.rating||0)}</span> <b>${esc(r.tn||'')}</b> <span class="sub">· ${esc(r.mn||'')} · ${esc(r.name||'')} · ${r.at&&r.at.toDate?r.at.toDate().toLocaleString('fr-CA'):''}${r.cond?' · '+esc(condTxt(r.cond)):''}</span></div><p></p>${typeof r.photo==='string'&&r.photo.startsWith('data:image/jpeg;base64,')?`<img src="${r.photo}" alt="" style="max-height:120px;border-radius:6px">`:''}
       <div class="acts"><button data-go="m-${esc(r.mid||'')}/t-${+r.ti||0}">Voir le sentier</button><button data-rvd="${esc(r.id)}">Supprimer</button></div></div>`).join(''):'<p class="sub">Aucun avis.</p>';
@@ -2117,7 +2169,7 @@ PG.carnet=async()=>{
     <div><h2>Randonnées à faire</h2>${li(tw,t=>`<li><button data-go="m-${t.id}/t-${t.i}">${esc(t.n)}</button><small>${esc(t.m.n)} · ${t.km.toLocaleString('fr-CA')} km · +${fmt(t.up)} m · ${hm(TT(t.km,t.up,t.dn)+TT(t.km,t.dn,t.up))} aller-retour</small></li>`)}</div>
    </div>
    <div class="qa"><button class="o" id="cexp">Exporter mon carnet</button><label class="o" style="border:1px solid var(--ink);border-radius:8px;padding:10px 16px;font-weight:700;cursor:pointer">Importer<input type="file" id="cimp" accept=".json" hidden></label><button class="o" id="crst">Tout effacer</button></div>
-   <p class="note"><button class="lglink" data-go="legal">Mentions légales, conditions et confidentialité</button></p>
+   <p class="note"><button class="lglink" data-go="legal">Mentions légales, conditions et confidentialité</button> · <button class="lglink" data-go="contact">Nous joindre</button></p>
    <p class="note">L'export contient vos coches, dates, notes, itinéraires et traces. Les photos restent dans ce navigateur.</p>`);
   $('#cexp').onclick=()=>saveFile('carnet-sommets.json',JSON.stringify(Object.assign({},CK,{tracks:TRACKS}),null,1));
   $('#cimp').onchange=async e=>{try{const o=JSON.parse(await e.target.files[0].text());for(const k of ['p','w','t','tw','n','r','v'])Object.assign(CK[k],o[k]||{});if(Array.isArray(o.tracks))for(const t of o.tracks)if(!TRACKS.some(x=>x.id===t.id))TRACKS.push(t);saveTracks();trackLines();saveCK();PG.carnet()}catch(x){alert('Fichier invalide')}};
@@ -2153,7 +2205,7 @@ $('#rnd').onclick=()=>{const L=M.filter(m=>m.c.h>0);location.hash='m-'+L[Math.fl
 // ================= ROUTAGE =================
 function route(){
   const h=location.hash.slice(1);tw=null;stopFly();mobRoute(h);
-  if(PG[h]){document.body.classList.remove('map');crumbs([[({liste:'Tableau des sommets',rando:'Randonnées',carnet:'Mon carnet',legal:'Mentions légales',compte:'Mon compte',admin:'Administration',amis:'Amis'})[h]]]);rebuild=null;PG[h]();return}
+  if(PG[h]){document.body.classList.remove('map');crumbs([[({liste:'Tableau des sommets',rando:'Randonnées',carnet:'Mon carnet',legal:'Mentions légales',compte:'Mon compte',admin:'Administration',amis:'Amis',contact:'Nous joindre'})[h]]]);rebuild=null;PG[h]();return}
   document.body.classList.remove('pg');
   if(h.startsWith('defi-')){const d=DEFIS.find(x=>'defi-'+x.k===h);if(d){enterMap();crumbs([['Défis','carnet'],[d.n]]);showDefi(d).catch(err);return}}
   if(h.startsWith('ami-')){handleInvite(h.slice(4));return}

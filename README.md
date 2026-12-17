@@ -10,3 +10,9 @@ Voir la page « Mentions légales » du site pour les conditions d'utilisation, 
 - Relief : AWS Terrain Tiles (SRTM, USGS 3DEP, CDEM, ETOPO1).
 - Images satellite : contient des données Copernicus Sentinel-2 modifiées (ESA).
 - three.js : licence MIT.
+
+## Licences des fichiers de données redistribués
+- `data/trails.json`, `data/m/*_r.json`, `data/x/*.json`, `data/meta.json` : dérivés d'OpenStreetMap, **ODbL 1.0** (© contributeurs OpenStreetMap).
+- `data/climb.json` et les voies dans `data/m/*_r.json` : dérivés d'OpenBeta, **CC BY-SA 4.0**.
+- `data/tiles/`, `data/m/*.json` (relief) : AWS Terrain Tiles (sources publiques). `data/sat/` : contient des données Copernicus Sentinel-2 modifiées.
+- `fonts/` : police Overpass, SIL Open Font License 1.1.

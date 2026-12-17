@@ -108,6 +108,16 @@ service cloud.firestore {
         && request.resource.data.text is string && request.resource.data.text.size() < 2000
         && request.resource.data.status == 'nouveau';
       allow read, update, delete: if isAdmin();
+      allow read, delete: if signedIn() && resource.data.uid == request.auth.uid;
+    }
+
+    // Messages « Nous joindre » (demandes vie privée, questions) : tout visiteur peut écrire ; seul l'administrateur lit.
+    match /contacts/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['type', 'email', 'text', 'uid', 'status', 'at'])
+        && request.resource.data.email is string && request.resource.data.email.size() <= 200
+        && request.resource.data.text is string && request.resource.data.text.size() <= 1900
+        && request.resource.data.status == 'nouveau';
+      allow read, update, delete: if isAdmin();
     }
   }
 }
