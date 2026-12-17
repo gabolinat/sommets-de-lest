@@ -18,4 +18,4 @@ Voir la page « Mentions légales » du site pour les conditions d'utilisation, 
 - `data/trails.json`, `data/m/*_r.json`, `data/x/*.json`, `data/meta.json` : dérivés d'OpenStreetMap, **ODbL 1.0** (© contributeurs OpenStreetMap).
 - `data/climb.json` et les voies dans `data/m/*_r.json` : dérivés d'OpenBeta, **CC BY-SA 4.0**.
 - `data/tiles/`, `data/m/*.json` (relief) : AWS Terrain Tiles (sources publiques). `data/sat/` : contient des données Copernicus Sentinel-2 modifiées.
-- `fonts/` : police Overpass, SIL Open Font License 1.1.
+- `fonts/` : polices Barlow et Barlow Condensed (fichiers @fontsource), SIL Open Font License 1.1 (voir `fonts/Barlow-OFL.txt`).

@@ -1,5 +1,5 @@
 // Service worker : le site et les sommets déjà ouverts restent disponibles sans réseau.
-const V='sommets-app-v2',D='sommets-data-v1';
+const V='sommets-app-v3',D='sommets-data-v1';
 const CORE=['./','index.html','manifest.json','icon-192.png','icon-512.png','firebase-config.js','data/tiles/manifest.json','data/trails.json'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(V).then(c=>c.addAll(CORE)).catch(()=>{}))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V&&k!==D).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
