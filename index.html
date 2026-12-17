@@ -577,9 +577,9 @@ body.mob #top .logo{font-size:21px}
 .why p{color:var(--mute);margin:0;max-width:44ch}
 .why .whyg>div{border-top:3px solid var(--acc-v);padding-top:12px}
 @media(max-width:760px){.hsearch input{height:52px;font-size:16px}}
-.scrolly{position:relative;height:calc(300vh - 112px)}
+.scrolly{position:relative;height:calc(600vh - 336px)}
 .scrolly .stick{position:sticky;top:0;height:calc(100vh - 56px);overflow:hidden}
-body.mob .scrolly{height:calc(300vh - 3*var(--tabh) - 112px)}body.mob .scrolly .stick{height:calc(100vh - 56px - var(--tabh))}
+body.mob .scrolly{height:calc(600vh - 6*var(--tabh) - 336px)}body.mob .scrolly .stick{height:calc(100vh - 56px - var(--tabh))}
 .scrolly .hero{height:100%;padding-bottom:0}
 .scrolly .hero .in{opacity:calc(1 - var(--fx1,0)*1.6);transform:translateY(calc(var(--fx1,0)*-60px))}
 .scrolly .hero::before{opacity:calc(1 - var(--fx1,0)*0.25)}
@@ -588,9 +588,13 @@ body.fxlive .scrolly .hero::before{background:linear-gradient(180deg,rgba(21,48,
 body.homefx #stage{display:block!important}
 body.homefx #home{background:transparent}
 body.homefx #home>*:not(.scrolly){background:var(--panel)}body.homefx #home .hstats{background:var(--bg)}
-.fxcap{position:absolute;left:24px;bottom:28px;margin:0;font:700 clamp(22px,3vw,40px)/1 'Barlow Condensed',Barlow,sans-serif;color:#fff;text-shadow:0 2px 18px rgba(0,0,0,.6);opacity:calc(var(--fx1,0)*1.4);pointer-events:none;z-index:2}
 .fxhint{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);color:#eef3f1;font-size:13px;opacity:calc(1 - var(--fx1,0)*3);z-index:2}
 @media(max-width:760px){#home .hero{padding-top:30px}#home .stats b{font-size:32px}}
+.fxcards{position:absolute;left:24px;bottom:56px;right:24px;pointer-events:none;z-index:2}
+.fxc{position:absolute;left:0;bottom:0;max-width:440px;background:rgba(21,48,42,.86);color:#eef3f1;border-left:4px solid #e8590c;border-radius:3px;padding:16px 20px 18px;opacity:0;visibility:hidden;pointer-events:auto;backdrop-filter:blur(6px)}
+.fxc h2{font:700 30px/1 'Barlow Condensed',Barlow,sans-serif;margin:0 0 8px;color:#fff}.fxc p{margin:0;font-size:16px;line-height:1.5;color:#d7e2dd}
+.fxc .qa{margin-top:14px}.fxc .qa button{border-color:#eef3f1;color:#eef3f1;background:none}.fxc .qa button:not(.o){background:#e8590c;border-color:#e8590c;color:#fff}
+@media(max-width:760px){.fxcards{left:12px;right:12px;bottom:20px}.fxc{max-width:none}.fxc h2{font-size:24px}}
 </style>
 </head>
 <body>
@@ -611,7 +615,7 @@ body.homefx #home>*:not(.scrolly){background:var(--panel)}body.homefx #home .hst
   <p class="lead">Les montagnes du Québec et de l'Est en 3D, réunies au même endroit : chaque sentier avec son profil, son dénivelé et son temps de marche, chaque voie d'escalade, l'état de la glace et les règles des parcs. Gratuit, sans compte obligatoire.</p>
   <div class="hsearch" role="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><input id="hsi" type="search" placeholder="Chercher un sommet, un sentier ou une falaise" aria-label="Chercher un sommet, un sentier ou une falaise" autocomplete="off"><div id="hsr" class="sres" role="listbox"></div></div>
   <div class="qa"><button data-go="">Ouvrir la carte 3D</button><button class="o" data-go="pres">Randonnées près de moi</button><button class="o" data-go="rando">Trouver une randonnée</button><button class="o" data-go="voies">Escalade</button><button class="o" id="rnd">Sommet au hasard</button></div>
- </div><p class="fxhint">Faites défiler pour survoler la montagne ↓</p><p class="hcred">Mont Washington en 3D, rendu par le site · images Copernicus Sentinel-2, EOX · sentiers © OpenStreetMap</p></div><p class="fxcap" id="fxcap" aria-hidden="true"></p></div></div>
+ </div><p class="fxhint">Faites défiler pour survoler la montagne ↓</p><p class="hcred">Mont Washington en 3D, rendu par le site · images Copernicus Sentinel-2, EOX · sentiers © OpenStreetMap</p></div><div class="fxcards" id="fxcards"></div></div></div>
  <div class="hstats"><div class="in"><div class="stats" id="hstats"></div></div></div>
  <section class="why"><div class="in"><h2>À quoi sert le site</h2><div class="whyg">
   <div><h3>Voir la montagne avant d'y aller</h3><p>Le relief en 3D, en image satellite ou en courbes de niveau, avec les vrais sentiers d'OpenStreetMap posés dessus.</p></div>
@@ -2794,19 +2798,36 @@ function attachSearch(inp,box,big){let res=[],on=0;
 attachSearch($('#gsi'),$('#gsr'),false);attachSearch($('#hsi'),$('#hsr'),true);
 addEventListener('keydown',e=>{if(e.key==='/'&&!e.target.closest('input,select,textarea')){e.preventDefault();(location.hash==='#accueil'?$('#hsi'):$('#gsi')).focus()}});
 
-// ================= ACCUEIL : survol 3D et neige pilotés par le défilement =================
-const HFX={on:false,ready:false,loading:false,prevMode:null,p:0};
-function homeFxStart(){if(HFX.on||matchMedia('(prefers-reduced-motion: reduce)').matches)return;HFX.on=true;document.body.classList.add('homefx');HFX.prevMode=mode;
-  if(!HFX.loading){HFX.loading=true;const m=M.find(x=>x.id==='washington');showMountain(m,true,true).then(()=>{if(!HFX.on)return;HFX.ready=true;ctl.enabled=false;if(mode!=='sat')setMode('sat');homeFxUpd();document.body.classList.add('fxlive')}).catch(()=>{HFX.loading=false})}
-  else if(HFX.ready){ctl.enabled=false;if(mode!=='sat')setMode('sat');homeFxUpd();document.body.classList.add('fxlive')}}
-function homeFxStop(){if(!HFX.on)return;HFX.on=false;HFX.ready=false;HFX.loading=false;document.body.classList.remove('homefx','fxlive');SNOWU.value=0;ctl.enabled=true;if(HFX.prevMode&&mode!==HFX.prevMode)setMode(HFX.prevMode);leaveMountain()}
-function homeFxUpd(){const sc=$('#scrolly'),H=$('#home');if(!sc)return;const vh=H.clientHeight,tot=sc.offsetHeight-vh,p=Math.max(0,Math.min(1,H.scrollTop/Math.max(1,tot)));HFX.p=p;
-  const p1=Math.min(1,p/0.5),p2=Math.max(0,(p-0.5)/0.5),e=x=>x<.5?2*x*x:1-(-2*x+2)**2/2;
-  sc.style.setProperty('--fx1',p1.toFixed(3));sc.style.setProperty('--fx2',p2.toFixed(3));
-  const cap=$('#fxcap');cap.textContent=p<0.08?'':p2<0.05?'Mont Washington, New Hampshire · été':p2<0.95?'Les premières neiges arrivent…':'Mont Washington en hiver';
-  if(!HFX.ready||!cineArgs)return;const A=cineArgs;SNOWU.value=e(p2);
-  const hd=A.hd-0.9+e(p1)*2.1+p2*0.9,tilt=1.02+e(p1)*0.2-p2*0.06,d=A.d*(1.45-e(p1)*0.55+p2*0.15);
-  const v=viewAt(A.T.x,A.T.z,d,tilt,hd);cam.position.copy(v[0]);ctl.target.copy(v[1]);cam.lookAt(v[1]);kick(500)}
+// ================= ACCUEIL : survol 3D en séquences, piloté par le défilement =================
+// Chaque séquence = une étape du défilement avec son encadré d'information. Pour en ajouter une : un objet de plus dans FXSEQ.
+const FXSNOW=0.5;   // niveau d'enneigement final (les sommets blancs, les vallées vertes)
+const FXSEQ=[
+ {k:'intro'},
+ {k:'relief',t:m=>'Le relief, à l\'échelle',x:m=>`${m.n}, ${fmt(m.alt||m.dem)} m. Le relief vient des données d'élévation publiques ; de loin, il est exagéré pour rester lisible.`},
+ {k:'sentiers',t:m=>'Chaque sentier, mesuré',x:m=>`${m.c.h} sentiers nommés autour du sommet, avec distance, dénivelé, pente et temps de marche selon votre rythme.`},
+ {k:'escalade',t:m=>'Escalade de roche et de glace',x:m=>`${m.c.g+m.c.r} voies d'escalade ici, dont le ravin Huntington, la référence de la glace alpine en Nouvelle-Angleterre.`},
+ {k:'neige',t:m=>'Les premières neiges',x:m=>'Le site estime l\'état de la glace selon les températures et montre les pistes d\'hiver (ski, raquette) quand elles sont cartographiées.',snow:1},
+ {k:'fin',t:m=>'Prêt à partir ?',x:m=>'Ouvrez la montagne pour choisir votre sentier, ou explorez toute la carte.',go:1}];
+const HFX={on:false,ready:false,loading:false,prevMode:null,p:0,c:0,pr:null};
+function fxCards(){const m=M.find(x=>x.id==='washington'),el=$('#fxcards');if(!el||!m||el.dataset.done)return;el.dataset.done=1;
+  el.innerHTML=FXSEQ.map((q,i)=>q.t?`<article class="fxc" data-i="${i}"><h2>${esc(q.t(m))}</h2><p>${esc(q.x(m))}</p>${q.go?`<div class="qa"><button data-go="m-washington">Ouvrir le ${esc(m.n.replace(/^Mont /,'mont '))} en 3D</button><button class="o" data-go="">Ouvrir la carte</button></div>`:''}</article>`:'').join('')}
+function homeFxStart(){if(HFX.on||matchMedia('(prefers-reduced-motion: reduce)').matches)return;HFX.on=true;document.body.classList.add('homefx');HFX.prevMode=mode;fxCards();
+  HFX.pr=renderer.getPixelRatio();const lim=matchMedia('(pointer:coarse)').matches?1.2:1.5;if(HFX.pr>lim){renderer.setPixelRatio(lim);resize()}
+  const go=()=>{ctl.enabled=false;if(mode!=='sat')setMode('sat');HFX.c=HFX.p;fxPose(HFX.c);document.body.classList.add('fxlive')};
+  if(!HFX.loading){HFX.loading=true;const m=M.find(x=>x.id==='washington');showMountain(m,true,true).then(()=>{if(!HFX.on)return;HFX.ready=true;go()}).catch(()=>{HFX.loading=false})}
+  else if(HFX.ready)go()}
+function homeFxStop(){if(!HFX.on)return;HFX.on=false;HFX.ready=false;HFX.loading=false;document.body.classList.remove('homefx','fxlive');SNOWU.value=0;ctl.enabled=true;
+  if(HFX.pr&&renderer.getPixelRatio()!==HFX.pr){renderer.setPixelRatio(HFX.pr);resize()}if(HFX.prevMode&&mode!==HFX.prevMode)setMode(HFX.prevMode);leaveMountain()}
+const fxE=x=>x<.5?2*x*x:1-(-2*x+2)**2/2,fxC=x=>Math.max(0,Math.min(1,x));
+function fxPose(p){if(!cineArgs)return;const A=cineArgs,n=FXSEQ.length,u=p*n;   // u : position en séquences (0 → n)
+  const si=FXSEQ.findIndex(q=>q.snow);SNOWU.value=si<0?0:FXSNOW*fxE(fxC(u-si));
+  const intro=fxE(fxC(u));const hd=A.hd-0.9+intro*0.8+u*0.55,tilt=1.0+intro*0.2,d=A.d*(1.45-intro*0.5+0.06*Math.sin(u*1.3));
+  const v=viewAt(A.T.x,A.T.z,d,tilt,hd);cam.position.copy(v[0]);ctl.target.copy(v[1]);cam.lookAt(v[1])}
+function homeFxStep(){if(!HFX.ready)return;const dlt=HFX.p-HFX.c;if(Math.abs(dlt)<2e-5)return;HFX.c+=dlt*0.085;fxPose(HFX.c);kick(200)}
+function homeFxUpd(){const sc=$('#scrolly'),H=$('#home');if(!sc)return;const vh=H.clientHeight,tot=sc.offsetHeight-vh,p=fxC(H.scrollTop/Math.max(1,tot));HFX.p=p;
+  const n=FXSEQ.length,u=p*n;sc.style.setProperty('--fx1',fxC(u/0.6).toFixed(3));
+  document.querySelectorAll('#fxcards .fxc').forEach(c=>{const i=+c.dataset.i,l=u-i,o=fxC((l-0.12)/0.18)*(i===n-1?1:fxC((0.92-l)/0.15));c.style.opacity=o.toFixed(3);c.style.transform=`translateY(${((1-o)*24).toFixed(1)}px)`;c.style.visibility=o>0.01?'visible':'hidden'});
+  kick(300)}
 $('#home').addEventListener('scroll',()=>{if(location.hash!=='#accueil')return;if(!HFX.on&&$('#home').scrollTop>4)homeFxStart();homeFxUpd()},{passive:true});
 // ================= ROUTAGE =================
 function route(){
@@ -2843,10 +2864,11 @@ function loop(now){requestAnimationFrame(loop);if(REC)return;if(!(document.body.
   // la caméra a-t-elle bougé ?
   const p=cam.position,q=cam.quaternion,t=ctl.target;let moved=false;const v=[p.x,p.y,p.z,q.x,q.y,q.z,t.x+t.y*7+t.z*13];const tol=Math.max(1e-6,camDist()*2e-6);for(let i=0;i<7;i++)if(Math.abs(v[i]-camSig[i])>(i>2&&i<6?1e-6:tol)){moved=true;camSig[i]=v[i]}
   if(moved)kick(300);
+  if(HFX.on)homeFxStep();
   const busy=tw||fo||CINE||TM.loading>0||TM.q.length>0||satLoading>0;
   if(!busy&&now>HOT){if(!(LIVE.on&&now-liveT>250))return;liveT=now}
   frameTick();mobOffset();updTiles();
-  if(++pinT%10===0)updPins();if(pinT%45===0&&TRK.children.length)trackHeights();renderer.render(scene,cam);placeLabels();
+  if(!HFX.on&&++pinT%10===0)updPins();if(pinT%45===0&&TRK.children.length)trackHeights();renderer.render(scene,cam);if(HFX.on)return;placeLabels();
   const rot=`rotate(${(-heading()*180/Math.PI).toFixed(1)} 22 22)`;needle.setAttribute('transform',rot);fneedle.setAttribute('transform',rot)}
 I18N.ready.then(()=>{startI18n();setMob();trackLines();renderHome();renderCarnetHome();{let done=false;const go=()=>{if(done||location.hash!=='#accueil')return;done=true;renderTops().catch(()=>{$('#tops').innerHTML=''})};go();addEventListener('hashchange',go)}{const [x,z]=W2(46,-71);cam.position.set(x,2500,z+2500);ctl.target.set(x,0,z)}route();requestAnimationFrame(loop);});
 }
