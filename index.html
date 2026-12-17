@@ -766,7 +766,7 @@ const LL=(x,z)=>[latf(z/E+OY),lonf(x/E+OX)];
 
 const VS=`attribute float elev;attribute float wat;varying float vE;varying float vW;varying vec3 vP;varying vec2 vU;
 void main(){vE=elev;vW=wat;vU=uv;vP=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`;
-const FS=`uniform float iv;uniform float night;uniform float sea;uniform float sat;uniform sampler2D tex;uniform vec3 ld;uniform vec4 hole;uniform vec3 fogC;uniform vec2 fogR;uniform sampler2D shd;uniform float useShd;
+const FS=`uniform float iv;uniform float night;uniform float sea;uniform float sat;uniform sampler2D tex;uniform vec4 uvT;uniform vec3 ld;uniform vec4 hole;uniform vec3 fogC;uniform vec2 fogR;uniform sampler2D shd;uniform float useShd;
 varying float vE;varying float vW;varying vec3 vP;varying vec2 vU;
 vec3 ramp(float h){
  vec3 c=vec3(.965,.968,.955);
@@ -781,7 +781,7 @@ void main(){
  float l=clamp(dot(n,normalize(ld)),0.,1.);
  vec3 c;
  bool water=vW>.5||(sea>.5&&vE<=5.);
- if(sat>.5){c=texture2D(tex,vU).rgb*(0.78+0.42*l);}
+ if(sat>.5){c=texture2D(tex,vU*uvT.zw+uvT.xy).rgb*(0.78+0.42*l);}
  else if(water){c=vec3(.69,.83,.93)*(0.97+0.04*l);c*=mix(1.,.55,night);}
  else{
   c=ramp(vE)*(0.80+0.26*l);
@@ -798,7 +798,7 @@ void main(){
 let terrainMesh=null;const SUN=new THREE.Vector3(-.6,.9,-.5);const MATS=[];
 const FOGC=new THREE.Color(0xeef1f3),FOGR=new THREE.Vector2(1e5,2e5),HOLE=new THREE.Vector4(1,1,0,0),NOHOLE=new THREE.Vector4(1,1,0,0);
 function terrainMat(iv,sea,tile){const m=new THREE.ShaderMaterial({vertexShader:VS,fragmentShader:FS,extensions:{derivatives:true},side:tile?THREE.DoubleSide:THREE.FrontSide,
-  uniforms:{iv:{value:iv},night:{value:dark()?1:0},sea:{value:sea},sat:{value:0},tex:{value:null},ld:{value:SUN},hole:{value:tile?HOLE:NOHOLE},fogC:{value:FOGC},fogR:{value:FOGR},shd:{value:null},useShd:{value:0}}});
+  uniforms:{iv:{value:iv},night:{value:dark()?1:0},sea:{value:sea},sat:{value:0},tex:{value:null},uvT:{value:new THREE.Vector4(0,0,1,1)},ld:{value:SUN},hole:{value:tile?HOLE:NOHOLE},fogC:{value:FOGC},fogR:{value:FOGR},shd:{value:null},useShd:{value:0}}});
   if(tile){m.polygonOffset=true;m.polygonOffsetFactor=1;m.polygonOffsetUnits=4}MATS.push(m);return m}
 function terrain(h,W,H,sx,sz,vs,iv,sea){
   const g=new THREE.PlaneGeometry(sx,sz,W-1,H-1);g.rotateX(-Math.PI/2);
@@ -841,16 +841,30 @@ function tileMesh(z,x,y,b){const N=NN,n=2**z,V=N*N+4*N,pos=new Float32Array(V*3)
   const m=new THREE.Mesh(g,TMAT);m.frustumCulled=false;m.userData.zxy=[z,x,y];return m}
 // --- satellite sur toute la carte : Sentinel-2 cloudless (EOX, CC BY 4.0), une image 512 px par tuile ---
 const SATURL=(z,x,y)=>`https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/${z}/${y}/${x}.jpg`;
-let satLoading=0;
-function tileSatMat(m){const u=m.userData;if(u.sm||u.sl||u.fail>=3||satLoading>=10)return u.sm;const [z,x,y]=u.zxy;u.sl=1;satLoading++;
-  const iz=Math.min(z+1,15),k=2**(iz-z),px=512/k,c=document.createElement('canvas');c.width=c.height=512;const g=c.getContext('2d');let left=k*k,bad=0;
-  const done=()=>{if(--left)return;satLoading--;if(bad===k*k){u.sl=0;u.fail=(u.fail||0)+1;return}
-    const t=new THREE.CanvasTexture(c);t.anisotropy=renderer.capabilities.getMaxAnisotropy();
-    const mt=new THREE.ShaderMaterial({vertexShader:VS,fragmentShader:FS,extensions:{derivatives:true},side:THREE.DoubleSide,uniforms:Object.assign({},TMAT.uniforms,{sat:{value:1},tex:{value:t}})});
-    mt.polygonOffset=true;mt.polygonOffsetFactor=1;mt.polygonOffsetUnits=4;u.sm=mt};
-  for(let j=0;j<k;j++)for(let i=0;i<k;i++){const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{g.drawImage(im,i*px,j*px,px,px);done()};im.onerror=()=>{bad++;done()};im.src=SATURL(iz,x*k+i,y*k+j)}
-  return null}
-function tileSatDispose(m){const u=m.userData;if(u.sm){u.sm.uniforms.tex.value.dispose();u.sm.dispose();u.sm=null}}
+// cache des images satellite par tuile (indépendant des maillages) ; une tuile pas encore chargée
+// affiche la partie correspondante de l'image d'une tuile parente : jamais de trou blanc
+const SATC=new Map(),SATQ=[];let satLoading=0,satUse=0;
+function satReq(z,x,y,pri){const k=z+'/'+x+'/'+y;let e=SATC.get(k);if(e){e.u=++satUse;return e}
+  e={k,z,x,y,tex:null,st:0,u:++satUse,pri:pri||0};SATC.set(k,e);SATQ.push(e);satPump();return e}
+function satPump(){while(satLoading<12&&SATQ.length){SATQ.sort((a,b)=>(a.pri-b.pri)||(a.z-b.z)||(b.u-a.u));const e=SATQ.shift();if(e.st)continue;e.st=1;satLoading++;
+  const {z,x,y}=e,iz=Math.min(z+(z>=8?1:0),15),k=2**(iz-z),W=k>1?512:256,px=W/k,c=document.createElement('canvas');c.width=c.height=W;const g=c.getContext('2d');let left=k*k,bad=0;
+  const done=()=>{if(--left)return;satLoading--;if(bad===k*k){e.st=0;e.fail=(e.fail||0)+1;if(e.fail<3)setTimeout(()=>{SATQ.push(e);satPump()},1500*e.fail);satPump();return}
+    const t=new THREE.CanvasTexture(c);t.anisotropy=renderer.capabilities.getMaxAnisotropy();e.tex=t;e.st=2;satTrim();e.res&&e.res();satPump()};
+  for(let j=0;j<k;j++)for(let i=0;i<k;i++){const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{g.drawImage(im,i*px,j*px,px,px);done()};im.onerror=()=>{bad++;done()};im.src=SATURL(iz,x*k+i,y*k+j)}}}
+function satTrim(){if(SATC.size<=260)return;const a=[...SATC.values()].filter(e=>e.st===2&&!e.keep).sort((p,q)=>p.u-q.u);
+  for(const e of a.slice(0,SATC.size-220)){e.tex.dispose();SATC.delete(e.k)}}
+const satReady=e=>e.st===2?Promise.resolve():new Promise(r=>{const o=e.res;e.res=()=>{if(o)o();r()}});
+function tileSatMat(m){const u=m.userData,[z,x,y]=u.zxy;satReq(z,x,y,1);if(z>=6)satReq(z-2,x>>2,y>>2,0);
+  let a=null,d=0;for(;d<=z;d++){const e=SATC.get((z-d)+'/'+(x>>d)+'/'+(y>>d));if(e&&e.st===2){e.u=++satUse;a=e;break}}
+  if(!a)return null;if(u.sm&&u.sk===a.k)return u.sm;if(u.sm)u.sm.dispose();
+  const kk=2**d,i=x-(x>>d)*kk,j=y-(y>>d)*kk;
+  const mt=new THREE.ShaderMaterial({vertexShader:VS,fragmentShader:FS,extensions:{derivatives:true},side:THREE.DoubleSide,uniforms:Object.assign({},TMAT.uniforms,{sat:{value:1},tex:{value:a.tex},uvT:{value:new THREE.Vector4(i/kk,1-(j+1)/kk,1/kk,1/kk)}})});
+  mt.polygonOffset=true;mt.polygonOffsetFactor=1;mt.polygonOffsetUnits=4;u.sm=mt;u.sk=a.k;return mt}
+function tileSatDispose(m){const u=m.userData;if(u.sm){u.sm.dispose();u.sm=null;u.sk=null}}
+// précharge les images autour d'un point (avant la cinématique)
+function satPrefetch(lat,lon){const ps=[];for(const [z,r] of [[7,1],[8,1],[9,1],[10,2],[11,2]]){const n=2**z,mx=mxf(lon)*n,my=myf(lat)*n,cx=Math.floor(mx),cy=Math.floor(my);
+  for(let dx=-r;dx<=r;dx++)for(let dy=-r;dy<=r;dy++){const e=satReq(z,cx+dx,cy+dy,-1);e.keep=1;setTimeout(()=>{e.keep=0},60000);ps.push(satReady(e))}}return Promise.all(ps)}
+
 const frus=new THREE.Frustum(),pmx=new THREE.Matrix4(),bx3=new THREE.Box3(),SPLIT=2.4;
 function updTiles(){if(!TM.man)return;TM.frame++;cam.updateMatrixWorld();pmx.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);frus.setFromProjectionMatrix(pmx);
   const sy=world.scale.y,cp=cam.position,want=[];
@@ -1064,8 +1078,9 @@ function satBlend(D,own){return new Promise(res=>{const z=13,n=2**z,cs=Math.cos(
   for(let ty=Math.floor(Y0);ty<=Math.floor(Y1);ty++)for(let tx=Math.floor(X0);tx<=Math.floor(X1);tx++){left++;tot++;const im=new Image();im.crossOrigin='anonymous';
     im.onload=()=>{g.drawImage(im,(tx-X0)*sx,(ty-Y0)*sy,sx+.6,sy+.6);ok++;fin()};im.onerror=fin;im.src=SATURL(z,tx,ty)}})}
 let satFor=null;
-function blendCur(){const m=cur,D=curD;if(mode!=='sat'||!m||!D||satFor===m.id)return;satFor=m.id;const own=satTex;
-  satBlend(D,own&&own.image).then(t=>{if(!t)return;if(cur!==m||satFor!==m.id){t.dispose();return}satTex=t;if(own)own.dispose();setMode(mode)})}
+let blendP=null;
+function blendCur(){const m=cur,D=curD;if(mode!=='sat'||!m||!D||satFor===m.id)return blendP;satFor=m.id;const own=satTex;
+  return blendP=satBlend(D,own&&own.image).then(t=>{if(!t)return;if(cur!==m||satFor!==m.id){t.dispose();return}satTex=t;if(own)own.dispose();setMode(mode)})}
 function loadSat(m){return new Promise(res=>{new THREE.TextureLoader().load(`data/sat/${m.id}.jpg`,t=>{t.anisotropy=renderer.capabilities.getMaxAnisotropy();res(t)},undefined,()=>res(null))})}
 // repère local d'un sommet (unités de 10 m) → monde
 const toW=v=>{mg.updateMatrixWorld(true);return mg.localToWorld(v.clone())};
@@ -1113,7 +1128,10 @@ async function showMountain(m,keepCam){
   home=viewAt(T.x,T.z,d,1.0,Math.PI-vb);
   if(!keepCam){sel=-1;const S=toW(top.clone());const info={name:m.n,alt:m.alt||Math.round(best),eye:[m.st,regOf(m),m.t?m.t+' de Québec':''].filter(Boolean).join(' · '),
       sub:[m.c.h?m.c.h+' sentier'+(m.c.h>1?'s':''):'',(m.c.g+m.c.r)?(m.c.g+m.c.r)+' voie'+((m.c.g+m.c.r)>1?'s':'')+' d\'escalade':''].filter(Boolean).join(' · ')||'Relief en 3D'};
-    if(!cineStart(m,S,T,Math.PI-vb,d,info))fly(home[0].clone(),home[1].clone(),1800)}
+    (async()=>{if(mode==='sat'&&cineOn&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const L=$('#load');L.textContent='Chargement des images satellite…';L.style.display='block';
+      await Promise.race([Promise.all([satPrefetch(D.lat,D.lon),blendP||Promise.resolve()]),new Promise(r=>setTimeout(r,5000))]);L.style.display='none';
+      if(cur!==m||location.hash.slice(1).split('/')[0]!=='m-'+m.id)return}
+    if(!cineStart(m,S,T,Math.PI-vb,d,info))fly(home[0].clone(),home[1].clone(),1800)})()}
   rebuild=null;XD=null;
   xReady=getJSON(`data/x/${m.id}.json`,'Repères et pistes d\'hiver').then(x=>{if(cur===m){XD=x;buildX()}}).catch(()=>{});
   applySlope();applySun();
