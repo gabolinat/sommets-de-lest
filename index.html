@@ -1620,7 +1620,7 @@ async function cloudPush(all){if(!FB.user||FB.blocked)return;const r=uref(FB.use
   for(const d of ts.docs)if(!want.has(d.id))await d.ref.delete()}
 // --- actions du compte ---
 const VERIF=()=>({url:location.origin+location.pathname+'#compte'});
-async function signUp(name,email,pw){const c=await FB.auth.createUserWithEmailAndPassword(email,pw);if(name)await c.user.updateProfile({displayName:name});await c.user.sendEmailVerification(VERIF()).catch(()=>{});await onAuth(c.user);toast('Compte créé ! Un courriel de confirmation a été envoyé à '+email+' (regardez aussi les courriels indésirables).');if(name){await uref(c.user.uid).update({name}).catch(()=>{});FB.prof=Object.assign({},FB.prof,{name});acctBtn();if(location.hash==='#compte')PG.compte()}}
+async function signUp(name,email,pw){const c=await FB.auth.createUserWithEmailAndPassword(email,pw);if(name)await c.user.updateProfile({displayName:name});await c.user.sendEmailVerification(VERIF()).catch(()=>{});await onAuth(c.user);toast('Compte créé ! Un courriel de confirmation a été envoyé à '+email+' (regardez aussi les courriels indésirables).');if(name){await uref(c.user.uid).update({name}).catch(()=>{});FB.prof=Object.assign({},FB.prof,{name});await FB.db.collection('profiles').doc(c.user.uid).update({name}).catch(()=>{});pushStats();acctBtn();if(location.hash==='#compte')PG.compte()}}
 async function signIn(email,pw){await FB.auth.signInWithEmailAndPassword(email,pw)}
 async function signGoogle(){const p=new firebase.auth.GoogleAuthProvider();if(MOB||isStandalone())return FB.auth.signInWithRedirect(p);try{await FB.auth.signInWithPopup(p)}catch(e){if(/popup|environment/.test(e.code||''))return FB.auth.signInWithRedirect(p);throw e}}
 async function deleteMe(){const u=FB.user,r=uref(u.uid),db=FB.db;
@@ -1903,7 +1903,7 @@ PG.compte=async()=>{const ok=await fbLoad();
    <p class="note">Identifiant : <code>${esc(u.uid)}</code><br>Administrateur : ${FB.admin?'oui':'non'+(FB.admInfo?' — '+esc(FB.admInfo):'')}</p></div>`);
   $('#ashare').onchange=async e=>{const v=e.target.checked;FB.prof=Object.assign({},FB.prof,{share:v});await uref(u.uid).update({share:v}).catch(()=>{});toast(v?'Vos amis verront vos sorties.':'Vos nouvelles sorties ne seront plus partagées.')};
   $('#aout').onclick=async()=>{await FB.auth.signOut();toast('Vous êtes déconnecté. Votre carnet reste aussi dans ce navigateur.')};
-  $('#aren').onclick=async()=>{const v=prompt('Votre nom ou surnom',p.name||'');if(v==null)return;const n=v.trim().slice(0,40);await uref(u.uid).update({name:n}).catch(()=>{});await u.updateProfile({displayName:n}).catch(()=>{});FB.prof=Object.assign({},p,{name:n});acctBtn();PG.compte()};
+  $('#aren').onclick=async()=>{const v=prompt('Votre nom ou surnom',p.name||'');if(v==null)return;const n=v.trim().slice(0,40);await uref(u.uid).update({name:n}).catch(()=>{});await FB.db.collection('profiles').doc(u.uid).update({name:n}).catch(()=>{});await u.updateProfile({displayName:n}).catch(()=>{});FB.prof=Object.assign({},p,{name:n});acctBtn();PG.compte()};
   const av=$('#aver');if(av)av.onclick=async()=>{await u.sendEmailVerification(VERIF()).then(()=>toast('Courriel de confirmation envoyé à '+u.email+'.')).catch(e=>toast(authMsg(e)))};
   $('#adel').onclick=async()=>{if(!confirm('Supprimer définitivement votre compte et les données gardées en ligne ? (Le carnet de ce navigateur n\'est pas effacé.)'))return;try{await deleteMe();toast('Compte supprimé.');location.hash='carnet'}catch(e){alert(authMsg(e))}}};
 // --- annonce de l'administrateur ---
