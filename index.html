@@ -1521,7 +1521,7 @@ async function onAuth(u){FB.user=u;FB.admin=false;FB.blocked=false;FB.prof=null;
       if(!s.exists)await r.set({name:u.displayName||(u.email||'').split('@')[0],email:u.email||'',createdAt:TS(),lastSeen:TS(),blocked:false});
       else await r.update({lastSeen:TS(),email:u.email||''}).catch(()=>{});
       FB.prof=(await r.get()).data()||{};FB.blocked=!!FB.prof.blocked;
-      FB.admin=(await FB.db.collection('admins').doc(u.uid).get().catch(()=>({exists:false}))).exists;
+      try{const a=await FB.db.collection('admins').doc(u.uid).get();FB.admin=a.exists;FB.admInfo=a.exists?'':'aucun document admins/'+u.uid+' dans Firestore'}catch(x){FB.admin=false;FB.admInfo='lecture refusée ('+(x.code||x.message)+') : vérifiez les règles publiées'}
       if(!FB.blocked)await cloudPull()}catch(e){console.warn(e);FB.sync='Synchronisation impossible pour l\'instant.'}}
   acctBtn();const h=location.hash.slice(1);if(h==='compte'||h==='admin')route()}
 function acctBtn(){const b=$('#acct');if(!b)return;const u=FB.user;b.textContent=u?((FB.prof&&FB.prof.name)||u.email||'?').trim().charAt(0).toUpperCase():'';b.classList.toggle('in',!!u);b.title=u?'Mon compte':'Se connecter';
@@ -1578,7 +1578,7 @@ PG.compte=async()=>{const ok=await fbLoad();
    ${FB.admin?`<div class="aadm"><b>Vous êtes administrateur.</b><button data-go="admin">Ouvrir l'espace administrateur</button></div>`:''}
    <h2 class="s">Mes données</h2><p class="sub">Votre carnet et vos traces sont synchronisés ; vos photos restent sur chaque appareil. Vous pouvez exporter votre carnet dans « Mon carnet ».</p>
    <div class="acts"><button id="adel" class="danger">Supprimer mon compte et mes données</button></div>
-   <p class="note">Identifiant : <code>${esc(u.uid)}</code></p></div>`);
+   <p class="note">Identifiant : <code>${esc(u.uid)}</code><br>Administrateur : ${FB.admin?'oui':'non'+(FB.admInfo?' — '+esc(FB.admInfo):'')}</p></div>`);
   $('#aout').onclick=async()=>{await FB.auth.signOut();toast('Vous êtes déconnecté. Votre carnet reste aussi dans ce navigateur.')};
   $('#aren').onclick=async()=>{const v=prompt('Votre nom ou surnom',p.name||'');if(v==null)return;const n=v.trim().slice(0,40);await uref(u.uid).update({name:n}).catch(()=>{});await u.updateProfile({displayName:n}).catch(()=>{});FB.prof=Object.assign({},p,{name:n});acctBtn();PG.compte()};
   const av=$('#aver');if(av)av.onclick=async()=>{await u.sendEmailVerification().then(()=>toast('Courriel envoyé.')).catch(e=>toast(authMsg(e)))};
