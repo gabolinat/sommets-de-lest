@@ -7,7 +7,15 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Sommets">
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" type="image/png" href="icon-192.png">
-<title>Sommets de l'Est en 3D</title>
+<title>Sommets de l'Est en 3D · montagnes du Québec, sentiers et escalade</title>
+<meta name="description" content="Carte 3D gratuite des montagnes du Québec et de l'Est : sentiers avec profil et temps, boucles, GPX pour montre Garmin, voies d'escalade de roche et de glace, randonnées près de moi, carnet et défis.">
+<link rel="canonical" href="https://sommets-quebec.github.io/">
+<meta property="og:type" content="website"><meta property="og:locale" content="fr_CA"><meta property="og:site_name" content="Sommets de l'Est">
+<meta property="og:title" content="Sommets de l'Est · montagnes du Québec en 3D">
+<meta property="og:description" content="Sentiers, boucles et GPX pour ta montre, escalade de roche et de glace, randonnées près de toi. Gratuit.">
+<meta property="og:url" content="https://sommets-quebec.github.io/"><meta property="og:image" content="https://sommets-quebec.github.io/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://sommets-quebec.github.io/og.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Sommets de l'Est","alternateName":"Sommets Québec","url":"https://sommets-quebec.github.io/","inLanguage":"fr-CA","description":"Carte 3D des montagnes du Québec et de l'Est : sentiers, escalade, GPX."}</script>
 <meta name="claude:search" content="Site de cartes 3D des montagnes de l'est de l'Amérique du Nord : sommets près de Québec et tous les grands sommets de plus de 1 500 m, des Appalaches du Sud aux monts Torngat et à l'île de Baffin. On choisit une catégorie, on explore le relief ou l'image satellite, puis on clique sur un sommet pour voir ses sentiers OpenStreetMap avec profil, dénivelé et temps estimé, et ses voies d'escalade OpenBeta.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
@@ -29,7 +37,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{o
 #crumbs button{border:0;background:none;color:var(--hike);font-weight:600;cursor:pointer;padding:6px 2px}
 #top .sp{flex:1}
 #top nav{display:flex;gap:4px}
-#top nav button{border:0;background:none;padding:8px 12px;border-radius:6px;cursor:pointer;font-weight:600;font-size:15px;min-height:40px}
+#top nav button{white-space:nowrap;border:0;background:none;padding:8px 12px;border-radius:6px;cursor:pointer;font-weight:600;font-size:15px;min-height:40px}
 #top nav button:hover{background:var(--hov)}
 /* accueil */
 #home{position:fixed;inset:56px 0 0 0;overflow-y:auto;background:var(--panel);z-index:15}
@@ -278,6 +286,21 @@ body.mob .jb{padding-left:0}
 body.mob #page h1{font-size:28px}
 
 
+
+/* ======== AVIS, HORS LIGNE ======== */
+@media(max-width:1380px){#top nav button{padding:8px 8px;font-size:14px}#top nav button[data-go="legal"]{display:none}#gs input{width:170px}}
+@media(max-width:1120px){#crumbs{display:none}}
+#crumbs{flex:0 1 auto;min-width:0}#crumbs span,#crumbs button{overflow:hidden;text-overflow:ellipsis}
+.revs{margin-top:8px}.rvsum{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:6px 0}.stars{color:var(--acc);letter-spacing:1px;font-size:17px}
+.rv{border-bottom:1px solid var(--line);padding:10px 0}.rv .h{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}.rv .h b{font-weight:700}.rv .h small{color:var(--mute)}
+.rv p{margin:4px 0;white-space:pre-wrap}.rv img{max-width:100%;max-height:260px;border-radius:8px;display:block;margin-top:6px;cursor:zoom-in}
+.cond{display:inline-block;font-size:12px;font-weight:700;border-radius:10px;padding:1px 8px;background:var(--hov);border:1px solid var(--line)}
+.cond.warn{background:var(--acc-xl);border-color:var(--acc-l);color:var(--acc-d)}
+.rvf{border:1px solid var(--line);border-radius:10px;padding:12px;margin:10px 0;display:flex;flex-direction:column;gap:10px}
+.rvf .chips button{flex:0 0 auto}.rvf textarea{font:16px Overpass,sans-serif;padding:8px;border:1px solid var(--line);border-radius:6px;background:transparent;color:inherit}
+.starpick button{border:0;background:none;font-size:28px;cursor:pointer;color:var(--line);padding:0 2px;line-height:1}.starpick button.on{color:var(--acc)}
+.rvf input[type=date]{font:15px Overpass,sans-serif;border:1px solid var(--line);border-radius:6px;padding:4px 6px;background:transparent;color:inherit}
+.offl{display:flex;gap:10px;align-items:center;flex-wrap:wrap;border:1px dashed var(--line);border-radius:10px;padding:10px 12px;margin:12px 0}.offl b{font-size:14px}
 /* ======== COMPTES ======== */
 #acct{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--panel);cursor:pointer;display:grid;place-items:center;font-weight:800;font-size:16px;padding:0;flex:none;color:var(--ink)}
 #acct svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8}
@@ -370,6 +393,7 @@ body.mob.map #attr{display:block;bottom:auto;top:calc(60px + env(safe-area-inset
   <li><b>Pas un outil de navigation certifié.</b> Ne vous fiez pas uniquement à ce site ou aux fichiers GPX : apportez une carte, une boussole et de quoi vous orienter.</li>
   <li><b>Accès et propriété privée.</b> Un sentier ou une voie affiché n'est pas forcément ouvert au public. Respectez les propriétaires, les parcs et les interdictions.</li>
   <li><b>Vos données.</b> Sans compte, carnet, photos, traces et position restent dans votre navigateur. Si vous créez un compte (facultatif), votre courriel, votre nom et votre carnet sont gardés chez Google Firebase pour la synchronisation ; vous pouvez supprimer votre compte en tout temps.</li>
+  <li><b>Avis publics.</b> Les avis et photos que vous publiez sont visibles par tous : restez respectueux, ne publiez que vos propres photos et aucune personne identifiable sans son accord.</li>
   <li>Le site est fourni « tel quel », sans garantie, dans les limites permises par la loi.</li>
  </ul>
  <p style="font-size:14px;color:var(--mute)">Détails : conditions complètes, confidentialité, licences des données et crédits dans les <a href="#legal" id="toslink">mentions légales</a>.</p>
@@ -977,6 +1001,7 @@ function openTrail(k,fresh){
     </ol>
     <p class="note" style="margin-top:6px">Le fichier contient le tronçon principal du sentier selon OpenStreetMap, orienté du bas vers le haut, avec les altitudes du modèle de terrain. Fonctionne aussi avec Suunto, Coros, Apple Watch (via une app) et la plupart des applications de randonnée. Vérifiez toujours le tracé et l'état du sentier avant de partir.</p>
    </details>
+   <div class="revs" id="revs"></div>
    <p><button class="lglink" id="trep">Signaler un problème sur ce sentier</button></p>
    <h2 class="s">Voir les données exactes</h2>
    <div class="links">
@@ -990,7 +1015,7 @@ function openTrail(k,fresh){
   $('#tback').onclick=()=>{stopFly();setMark(null);trailOpen=-1;sel=-1;hl(-1);setHash('m-'+cur.id);renderPanelMountain(cur,null,curR);$('#pb').scrollTop=listScroll};
   $('#fly').onclick=()=>{if(fo)stopFly();else startFly(k)};
   $('#gpx').onclick=()=>{const g=$('#garmin');g.open=true;g.scrollIntoView({behavior:'smooth',block:'start'})};
-  $('#trep').onclick=()=>report(`Sentier « ${t.n} » (${m.n})`);$('#g1').onclick=()=>gpx(it,false);$('#g2').onclick=()=>gpx(it,true);
+  $('#trep').onclick=()=>report(`Sentier « ${t.n} » (${m.n})`);loadReviews(m,k,t);$('#g1').onclick=()=>gpx(it,false);$('#g2').onclick=()=>gpx(it,true);
   bindPace(()=>openTrail(k,false));bindTrip(()=>{const st=$('#pb').scrollTop;openTrail(k,false);$('#pb').scrollTop=st});
   drawProfile(t);$('#pb').scrollTop=0;
 }
@@ -1042,14 +1067,14 @@ function renderPanelMountain(m,dem,R){
   if(iceC.length)h+=`<h2 class="s">Escalade de glace · OpenBeta</h2>`+iceC.map(crag).join('');
   if(cls.length)h+=`<h2 class="s">Classiques de glace · position approximative</h2><p class="sub">Absentes d'OpenBeta ; nom et cotation d'après les guides publiés, tracé placé à la main.</p>`+cls.map(it=>`<button class="rt" data-k="${idx(it)}"><i style="background:${COL.cl}">G</i><span class="t">${esc(it.d.n)}</span><span class="g">${esc(it.d.g)} · <a href="https://www.google.com/search?q=${encodeURIComponent(it.d.n+' '+m.n.replace(/^Mont /,'Mount ')+' mountainproject')}" target="_blank" rel="noopener">Mountain Project ↗</a></span></button>`).join('');
   if(rockC.length)h+=`<h2 class="s">Escalade de rocher · OpenBeta</h2>`+rockC.map(crag).join('');
-  h+=winterHtml();h+=`<p><button class="lglink" id="mrep">Signaler un problème sur ce sommet</button></p>`;
+  h+=offlineHtml(m);h+=winterHtml();h+=`<p><button class="lglink" id="mrep">Signaler un problème sur ce sommet</button></p>`;
   h+=`<p class="note">Sentiers : © contributeurs OpenStreetMap (ODbL) via Overture Maps. Voies : OpenBeta, positionnées au secteur. Image satellite : Copernicus Sentinel-2. Relief ≈ 60 m de résolution. Le point de couleur indique la difficulté estimée.</p>`;
   $('#pb').innerHTML=h;markDone();
   for(const b of document.querySelectorAll('[data-k]')){const k=+b.dataset.k;b.addEventListener('click',e=>{if(e.target.closest('a'))return;pick(items[k].kind!=='t'&&sel===k&&b.tagName!=='SUMMARY'?-1:k,true)});b.onmouseenter=()=>{if(sel<0)hl(k)};b.onmouseleave=()=>{if(sel<0)hl(-1)}}
   const q=$('#q');if(q)q.oninput=()=>{const v=norm(q.value.trim());for(const b of document.querySelectorAll('#tl .rt'))b.hidden=v&&!b.dataset.n.includes(v)};
   const so2=$('#sort');if(so2){so2.value=sortBy;so2.onchange=()=>{sortBy=so2.value;renderPanelMountain(m,dem,R)}}
   bindPace(()=>{const st=$('#pb').scrollTop;renderPanelMountain(m,dem,R);$('#pb').scrollTop=st});
-  $('#plo').onclick=()=>openPlanner();$('#mrep').onclick=()=>report(`Sommet « ${m.n} »`);
+  $('#plo').onclick=()=>openPlanner();{const ob=$('#offb');if(ob)ob.onclick=()=>{ob.disabled=true;saveOffline(m)}}$('#mrep').onclick=()=>report(`Sommet « ${m.n} »`);
   if(trs.length)xReady.then(()=>setTimeout(renderLoops,30));
 }
 
@@ -1446,7 +1471,7 @@ const tminOf=m=>{const t=m.t.match(/(\d+)\s*h(?:\s*(\d+))?|(\d+)\s*min/);return 
 const regOf=m=>m.reg==='sud'?'Sud des États-Unis':m.reg==='baffin'?'Baffin':m.reg==='torngat'?'Torngat':m.st==='QC'?'Québec':'Nouvelle-Angleterre / NY';
 const PG={};
 // ================= MENTIONS LÉGALES =================
-const TOSV='2026-12-17b';
+const TOSV='2026-12-17c';
 PG.legal=()=>{page(`<div class="legal"><h1>Mentions légales</h1><p class="sub">Dernière mise à jour : 17 décembre 2026.</p>
  <div class="toc"><a href="#l-cgu">Conditions d'utilisation</a><a href="#l-secu">Sécurité</a><a href="#l-priv">Confidentialité</a><a href="#l-lic">Données et licences</a><a href="#l-resp">Responsabilité</a><a href="#l-edit">Éditeur et contact</a></div>
  <h2 id="l-cgu">1. Conditions d'utilisation</h2>
@@ -1467,6 +1492,7 @@ PG.legal=()=>{page(`<div class="legal"><h1>Mentions légales</h1><p class="sub">
  <ul><li><b>Renseignements recueillis :</b> votre adresse courriel, le nom ou surnom que vous choisissez (ou celui de votre compte Google), les dates de création et de dernière visite, et le contenu de votre carnet (sommets, randonnées, voies, dates, notes, itinéraires, traces GPX importées). Vos photos ne sont pas envoyées. Les signalements que vous envoyez sont gardés avec votre nom.</li>
  <li><b>Fins :</b> vous connecter, synchroniser votre carnet entre vos appareils, traiter vos signalements et produire des statistiques globales (nombre de comptes, sommets les plus gravis).</li>
  <li><b>Où :</b> chez Google Firebase (Authentication et Cloud Firestore), sur des serveurs qui peuvent être situés hors du Québec, notamment aux États-Unis. Les mots de passe ne sont jamais vus par le site : Firebase les gère.</li>
+ <li><b>Avis publics :</b> si vous publiez un avis sur un sentier, votre nom, votre note, votre texte, l'état du sentier et votre photo sont visibles par tous les visiteurs du site. Vous pouvez supprimer votre avis en tout temps ; l'administrateur peut retirer un avis inapproprié.</li>
  <li><b>Qui y a accès :</b> vous, et l'administrateur du site (pour la gestion des comptes et des signalements). Personne d'autre, et rien n'est vendu.</li>
  <li><b>Vos droits :</b> consulter et corriger vos renseignements (« Mon compte »), exporter votre carnet, et <b>supprimer votre compte et toutes vos données en ligne</b> en tout temps (« Mon compte › Supprimer mon compte »). L'administrateur peut suspendre un compte qui ne respecte pas les conditions.</li>
  <li><b>Conservation :</b> tant que le compte existe ; les données sont effacées à la suppression du compte.</li></ul>
@@ -1552,6 +1578,71 @@ async function signUp(name,email,pw){const c=await FB.auth.createUserWithEmailAn
 async function signIn(email,pw){await FB.auth.signInWithEmailAndPassword(email,pw)}
 async function signGoogle(){const p=new firebase.auth.GoogleAuthProvider();if(MOB||isStandalone())return FB.auth.signInWithRedirect(p);try{await FB.auth.signInWithPopup(p)}catch(e){if(/popup|environment/.test(e.code||''))return FB.auth.signInWithRedirect(p);throw e}}
 async function deleteMe(){const u=FB.user,r=uref(u.uid);for(const c of ['data','tracks']){const s=await r.collection(c).get();for(const d of s.docs)await d.ref.delete()}await r.delete();await u.delete();LS.set('syncUid',null)}
+
+
+// ================= HORS CONNEXION =================
+if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude\.ai|claudeusercontent/.test(location.hostname)){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+addEventListener('offline',()=>toast('Hors connexion : les sommets téléchargés restent disponibles.'));
+addEventListener('online',()=>toast('Connexion rétablie.'));
+let OFFL=LS.get('offline',{});
+const canOffline=()=>'serviceWorker' in navigator&&!!navigator.serviceWorker.controller;
+function offTiles(m,half){const out=[],c=Math.cos(m.lat*D2R),dl=half/111,dL=half/(111*c);
+  const tx=(lo,z)=>Math.floor((lo+180)/360*2**z),ty=(la,z)=>{const r=la*D2R;return Math.floor((1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*2**z)};
+  for(let z=3;z<=11;z++){const x0=tx(m.lon-dL*3,z),x1=tx(m.lon+dL*3,z),y0=ty(m.lat+dl*3,z),y1=ty(m.lat-dl*3,z),seen=new Set();
+    for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++){if(!TM.has||!TM.has(z,x,y))continue;const k=`${z}/${x>>4}_${y>>4}`;if(!seen.has(k)){seen.add(k);out.push(`data/tiles/${k}.webp`)}}}
+  return out}
+async function saveOffline(m){const D=curD&&curD.id===m.id?curD:null,half=D?D.half:5;
+  const urls=[`data/m/${m.id}.json`,`data/m/${m.id}_r.json`,`data/x/${m.id}.json`,`data/sat/${m.id}.jpg`,'data/trails.json','data/climb.json',...offTiles(m,half),
+    'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js','https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js'];
+  const b=$('#offb');let n=0,okc=0;for(const u of urls){try{const r=await fetch(u,{mode:u.startsWith('http')?'no-cors':'same-origin'});if(r.ok||r.type==='opaque')okc++}catch(e){}n++;if(b)b.textContent=`Téléchargement… ${Math.round(n/urls.length*100)} %`}
+  OFFL[m.id]=today();LS.set('offline',OFFL);toast(`${m.n} : disponible hors connexion (${okc} fichiers).`);const st=$('#pb').scrollTop;renderPanelMountain(m,null,curR);$('#pb').scrollTop=st}
+function offlineHtml(m){if(!canOffline())return '';return `<div class="offl"><b>${OFFL[m.id]?'✓ Disponible hors connexion':'Hors connexion'}</b><span class="sub" style="flex:1">${OFFL[m.id]?'Carte, sentiers et relief de ce sommet sont gardés sur cet appareil.':'Gardez la carte de ce sommet pour l\'ouvrir en montagne sans réseau.'}</span><button class="ftog" style="display:inline-flex;margin:0" id="offb">${OFFL[m.id]?'Mettre à jour':'⤓ Télécharger'}</button></div>`}
+
+// ================= AVIS ET CONDITIONS DES SENTIERS =================
+const CONDS=[['sec','Sec, bon état'],['boue','Boue'],['eau','Eau, ruisseaux hauts'],['neige','Neige'],['glace','Glace (crampons)'],['arbres','Arbres tombés'],['ferme','Fermé']];
+const condTxt=c=>(CONDS.find(x=>x[0]===c)||[,''])[1],condWarn=c=>c&&c!=='sec';
+const starsTxt=n=>'★★★★★'.slice(0,Math.round(n))+'☆☆☆☆☆'.slice(0,5-Math.round(n));
+const agoTxt=ms=>{const d=Math.round((Date.now()-ms)/864e5);return d<=0?"aujourd'hui":d===1?'hier':d<31?`il y a ${d} jours`:new Date(ms).toLocaleDateString('fr-CA')};
+async function resizePhoto(file){const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=URL.createObjectURL(file)});
+  for(const [mx,q] of [[1000,.7],[800,.6],[640,.55],[480,.5]]){const sc=Math.min(1,mx/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);c.getContext('2d').drawImage(img,0,0,c.width,c.height);const d=c.toDataURL('image/jpeg',q);if(d.length<380000){URL.revokeObjectURL(img.src);return d}}
+  URL.revokeObjectURL(img.src);throw new Error('photo trop lourde')}
+async function loadReviews(m,k,t){const box=$('#revs');if(!box)return;const ok=await fbLoad();
+  if(!ok){box.innerHTML='<h2 class="s">Avis et conditions</h2><p class="sub">Les avis sont disponibles sur le site public sommets-quebec.github.io.</p>';return}
+  const key=m.id+'/'+k;let L=[];
+  try{const s=await FB.db.collection('reviews').where('key','==',key).limit(60).get();L=s.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>((b.at&&b.at.toMillis&&b.at.toMillis())||0)-((a.at&&a.at.toMillis&&a.at.toMillis())||0))}catch(e){console.warn(e)}
+  if(!$('#revs')||trailOpen!==k)return;
+  const avg=L.length?L.reduce((a,r)=>a+(r.rating||0),0)/L.length:0,lc=L.find(r=>r.cond);
+  const when=r=>r.at&&r.at.toMillis?agoTxt(r.at.toMillis()):'';
+  box.innerHTML=`<h2 class="s">Avis et conditions${L.length?' · '+L.length:''}</h2>
+   ${L.length?`<div class="rvsum"><span class="stars" title="${avg.toFixed(1)} sur 5">${starsTxt(avg)}</span><b>${avg.toLocaleString('fr-CA',{maximumFractionDigits:1})} / 5</b>${lc?`<span class="cond${condWarn(lc.cond)?' warn':''}">Dernier état : ${esc(condTxt(lc.cond))} · ${esc(when(lc))}</span>`:''}</div>`:'<p class="sub">Aucun avis pour l\'instant. Soyez le premier à dire comment était le sentier !</p>'}
+   <div id="rvform"></div><div id="rvlist"></div>`;
+  const list=$('#rvlist');
+  for(const r of L.slice(0,30)){const d=document.createElement('div');d.className='rv';
+    d.innerHTML=`<div class="h"><span class="stars">${starsTxt(r.rating||0)}</span><b></b><small>${esc(when(r))}${r.date?' · sortie du '+esc(r.date):''}</small>${r.cond?`<span class="cond${condWarn(r.cond)?' warn':''}">${esc(condTxt(r.cond))}</span>`:''}</div><p></p>`;
+    d.querySelector('b').textContent=r.name||'Membre';d.querySelector('p').textContent=r.text||'';
+    if(typeof r.photo==='string'&&r.photo.startsWith('data:image/jpeg;base64,')){const im=document.createElement('img');im.src=r.photo;im.alt='Photo du sentier';im.loading='lazy';im.onclick=()=>window.open().document.write(`<img src="${im.src}" style="max-width:100%">`);d.appendChild(im)}
+    if(FB.user&&(r.uid===FB.user.uid||FB.admin)){const b=document.createElement('button');b.className='lglink';b.textContent=r.uid===FB.user.uid?'Supprimer mon avis':'Supprimer (admin)';b.onclick=async()=>{if(confirm('Supprimer cet avis ?')){await FB.db.collection('reviews').doc(r.id).delete();loadReviews(m,k,t)}};d.appendChild(b)}
+    list.appendChild(d)}
+  const F=$('#rvform');
+  if(!FB.user){F.innerHTML=`<p class="sub"><button class="lglink" data-go="compte">Connectez-vous</button> pour laisser un avis, une photo ou l'état du sentier.</p>`;return}
+  if(FB.blocked){F.innerHTML='';return}
+  F.innerHTML=`<button class="ftog" id="rvopen" style="display:inline-flex">✎ Laisser un avis</button>`;
+  $('#rvopen').onclick=()=>{let st=0,cd='',ph=null;
+    F.innerHTML=`<div class="rvf"><div><span class="sub">Votre note</span><div class="starpick">${[1,2,3,4,5].map(i=>`<button type="button" data-s="${i}" aria-label="${i} sur 5">★</button>`).join('')}</div></div>
+     <div><span class="sub">État du sentier</span><div class="chips">${CONDS.map(([c,n])=>`<button type="button" data-c="${c}" aria-pressed="false">${n}</button>`).join('')}</div></div>
+     <label class="sub">Date de la sortie <input type="date" id="rvd" value="${todayLocal()}" max="${todayLocal()}"></label>
+     <textarea id="rvt" rows="3" maxlength="700" placeholder="Comment c'était ? Conseils, stationnement, vue, difficulté…"></textarea>
+     <label class="impbtn" style="margin:0;align-self:flex-start">＋ Ajouter une photo<input type="file" accept="image/*" id="rvp" hidden></label><img id="rvpv" alt="" hidden style="max-height:140px;border-radius:8px;align-self:flex-start">
+     <p class="aerr" id="rve"></p><div class="acts"><button id="rvs" style="background:var(--acc);color:#fff;border-color:var(--acc)">Publier l'avis</button><button id="rvc">Annuler</button></div>
+     <p class="note" style="margin:0">Votre nom, votre avis et votre photo seront visibles par tous les visiteurs.</p></div>`;
+    F.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{st=+b.dataset.s;F.querySelectorAll('[data-s]').forEach(x=>x.classList.toggle('on',+x.dataset.s<=st))});
+    F.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{cd=cd===b.dataset.c?'':b.dataset.c;F.querySelectorAll('[data-c]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.c===cd))});
+    $('#rvp').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{ph=await resizePhoto(f);const v=$('#rvpv');v.src=ph;v.hidden=false}catch(x){$('#rve').textContent='Photo impossible à ajouter.'}};
+    $('#rvc').onclick=()=>loadReviews(m,k,t);
+    $('#rvs').onclick=async()=>{const tx=$('#rvt').value.trim();if(!st){$('#rve').textContent='Choisissez une note (étoiles).';return}
+      const doc={key,mid:m.id,ti:k,tn:String(t.n).slice(0,120),mn:m.n,uid:FB.user.uid,name:((FB.prof&&FB.prof.name)||'Membre').slice(0,40),rating:st,cond:cd,date:$('#rvd').value||'',text:tx.slice(0,700),at:TS()};if(ph)doc.photo=ph;
+      $('#rvs').disabled=true;try{await FB.db.collection('reviews').add(doc);toast('Merci ! Votre avis est publié.');loadReviews(m,k,t)}catch(x){$('#rve').textContent='Envoi impossible : '+authMsg(x);$('#rvs').disabled=false}}}}
+
 // --- page « Mon compte » ---
 PG.compte=async()=>{const ok=await fbLoad();
   if(!ok){page(`<h1>Mon compte</h1><div class="empty" style="max-width:640px">${FB.cfg&&FB.cfg.apiKey?`<p>Les comptes ne sont pas disponibles ici (connexion à Firebase impossible). Ils fonctionnent sur le site public : <a href="https://sommets-quebec.github.io/#compte">sommets-quebec.github.io</a>.</p>`:`<p>Les comptes ne sont pas encore activés sur ce site.</p><p class="sub">Administrateur : remplissez le fichier <code>firebase-config.js</code> (voir FIREBASE.md).</p>`}<p>Vous pouvez utiliser tout le site sans compte : votre carnet reste dans ce navigateur.</p></div>`);return}
@@ -1559,14 +1650,14 @@ PG.compte=async()=>{const ok=await fbLoad();
   if(!u){page(`<div class="acc"><h1>Mon compte</h1><p class="sub">Un compte garde votre carnet (sommets, randonnées, voies, notes, itinéraires et traces) en ligne et le synchronise entre votre téléphone et votre ordinateur. Le site reste utilisable sans compte.</p>
     <div class="seg" role="tablist" id="atab"><button data-m="in" aria-pressed="true">Se connecter</button><button data-m="up" aria-pressed="false">Créer un compte</button></div>
     <form id="aform" class="aform" novalidate><label id="aname" hidden>Nom ou surnom<input name="n" autocomplete="nickname" maxlength="40"></label>
-     <label>Courriel<input name="e" type="email" autocomplete="email" required></label><label>Mot de passe<input name="p" type="password" autocomplete="current-password" minlength="6" required></label>
+     <label>Courriel<input name="e" type="email" autocomplete="email" required></label><label id="aemail2" hidden>Confirmer le courriel<input name="e2" type="email" autocomplete="off"></label><label>Mot de passe<input name="p" type="password" autocomplete="current-password" minlength="6" required></label>
      <p class="aerr" role="alert"></p><button type="submit" class="abtn">Se connecter</button></form>
     <button class="lglink" id="aforgot">Mot de passe oublié ?</button>
     <div class="aor"><span>ou</span></div><button class="agoogle" id="agoogle"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23 12.3c0-.8-.1-1.6-.2-2.3H12v4.4h6.2a5.3 5.3 0 0 1-2.3 3.5v2.9h3.7c2.2-2 3.4-5 3.4-8.5Z"/><path fill="#34A853" d="M12 23.5c3.1 0 5.7-1 7.6-2.8L15.9 18c-1 .7-2.3 1.1-3.9 1.1-3 0-5.5-2-6.4-4.7H1.8v2.9a11.5 11.5 0 0 0 10.2 6.2Z"/><path fill="#FBBC05" d="M5.6 14.4a6.9 6.9 0 0 1 0-4.4V7.1H1.8a11.5 11.5 0 0 0 0 10.2l3.8-2.9Z"/><path fill="#EA4335" d="M12 4.9c1.7 0 3.2.6 4.4 1.7l3.3-3.3A11.5 11.5 0 0 0 1.8 7.1l3.8 2.9C6.5 7.2 9 4.9 12 4.9Z"/></svg>Continuer avec Google</button>
     <p class="note">En créant un compte, vous acceptez les <button class="lglink" data-go="legal">conditions d'utilisation et la politique de confidentialité</button>. Votre courriel et votre carnet sont gardés chez Google Firebase.</p></div>`);
     let mode='in';const f=$('#aform'),err=f.querySelector('.aerr');
-    $('#atab').querySelectorAll('button').forEach(b=>b.onclick=()=>{mode=b.dataset.m;$('#atab').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('#aname').hidden=mode!=='up';f.querySelector('.abtn').textContent=mode==='up'?'Créer mon compte':'Se connecter';f.p.autocomplete=mode==='up'?'new-password':'current-password';err.textContent=''});
-    f.onsubmit=async e=>{e.preventDefault();err.textContent='';const b=f.querySelector('.abtn');b.disabled=true;try{if(mode==='up')await signUp(f.n.value.trim(),f.e.value.trim(),f.p.value);else await signIn(f.e.value.trim(),f.p.value)}catch(x){err.textContent=authMsg(x)}b.disabled=false};
+    $('#atab').querySelectorAll('button').forEach(b=>b.onclick=()=>{mode=b.dataset.m;$('#atab').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('#aname').hidden=mode!=='up';$('#aemail2').hidden=mode!=='up';f.querySelector('.abtn').textContent=mode==='up'?'Créer mon compte':'Se connecter';f.p.autocomplete=mode==='up'?'new-password':'current-password';err.textContent=''});
+    f.onsubmit=async e=>{e.preventDefault();err.textContent='';if(mode==='up'&&f.e.value.trim().toLowerCase()!==f.e2.value.trim().toLowerCase()){err.textContent='Les deux adresses courriel ne sont pas identiques.';f.e2.focus();return}const b=f.querySelector('.abtn');b.disabled=true;try{if(mode==='up')await signUp(f.n.value.trim(),f.e.value.trim(),f.p.value);else await signIn(f.e.value.trim(),f.p.value)}catch(x){err.textContent=authMsg(x)}b.disabled=false};
     $('#aforgot').onclick=async()=>{const e=f.e.value.trim();if(!e){err.textContent='Entrez votre courriel ci-dessus, puis appuyez de nouveau.';return}try{await FB.auth.sendPasswordResetEmail(e);err.textContent='';toast('Courriel de réinitialisation envoyé.')}catch(x){err.textContent=authMsg(x)}};
     $('#agoogle').onclick=async()=>{err.textContent='';try{await signGoogle()}catch(x){err.textContent=authMsg(x)}};return}
   const p=FB.prof||{},S=ckSummary();
@@ -1594,7 +1685,7 @@ async function report(what){const ok=await fbLoad();if(!ok||!FB.user){if(confirm
 // --- espace administrateur ---
 let admTab='users';
 PG.admin=async()=>{const ok=await fbLoad();if(!ok||!FB.user||!FB.admin){page(`<h1>Administration</h1><p class="sub">${!ok?'Les comptes ne sont pas activés ici.':!FB.user?'Connectez-vous avec le compte administrateur.':'Ce compte n\'est pas administrateur.'}</p><div class="qa"><button data-go="compte">Mon compte</button></div>`);return}
-  page(`<h1>Administration</h1><div class="seg" id="admt" style="max-width:640px">${[['users','Utilisateurs'],['ann','Annonce'],['rep','Signalements'],['stats','Statistiques']].map(([k,n])=>`<button data-t="${k}" aria-pressed="${admTab===k}">${n}</button>`).join('')}</div><div id="admb"><p class="sub">Chargement…</p></div>`);
+  page(`<h1>Administration</h1><div class="seg" id="admt" style="max-width:640px">${[['users','Utilisateurs'],['rev','Avis'],['ann','Annonce'],['rep','Signalements'],['stats','Stats']].map(([k,n])=>`<button data-t="${k}" aria-pressed="${admTab===k}">${n}</button>`).join('')}</div><div id="admb"><p class="sub">Chargement…</p></div>`);
   $('#admt').querySelectorAll('button').forEach(b=>b.onclick=()=>{admTab=b.dataset.t;PG.admin()});
   const B=$('#admb');try{
   if(admTab==='users'){const s=await FB.db.collection('users').orderBy('createdAt','desc').limit(500).get();const L=s.docs.map(d=>Object.assign({id:d.id},d.data()));
@@ -1606,6 +1697,11 @@ PG.admin=async()=>{const ok=await fbLoad();if(!ok||!FB.user||!FB.admin){page(`<h
     $('#uq').oninput=e=>{const v=norm(e.target.value.trim());B.querySelectorAll('#utb tbody tr').forEach(r=>r.hidden=v&&!r.dataset.q.includes(v))};
     B.querySelectorAll('[data-blk]').forEach(b=>b.onclick=async()=>{if(b.dataset.blk===FB.user.uid)return alert('Vous ne pouvez pas suspendre votre propre compte.');await uref(b.dataset.blk).update({blocked:b.dataset.v==='1'});PG.admin()});
     B.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{if(!confirm(`Effacer les données en ligne de « ${b.dataset.n} » ?`))return;const r=uref(b.dataset.del);for(const c of ['data','tracks']){const s=await r.collection(c).get();for(const d of s.docs)await d.ref.delete()}await r.delete();PG.admin()})}
+  else if(admTab==='rev'){const s=await FB.db.collection('reviews').orderBy('at','desc').limit(150).get();const L=s.docs.map(d=>Object.assign({id:d.id},d.data()));
+    B.innerHTML=L.length?L.map(r=>`<div class="rrow"><div><span class="stars">${starsTxt(r.rating||0)}</span> <b>${esc(r.tn||'')}</b> <span class="sub">· ${esc(r.mn||'')} · ${esc(r.name||'')} · ${r.at&&r.at.toDate?r.at.toDate().toLocaleString('fr-CA'):''}${r.cond?' · '+esc(condTxt(r.cond)):''}</span></div><p></p>${typeof r.photo==='string'&&r.photo.startsWith('data:image/jpeg;base64,')?`<img src="${r.photo}" alt="" style="max-height:120px;border-radius:6px">`:''}
+      <div class="acts"><button data-go="m-${esc(r.mid||'')}/t-${+r.ti||0}">Voir le sentier</button><button data-rvd="${esc(r.id)}">Supprimer</button></div></div>`).join(''):'<p class="sub">Aucun avis.</p>';
+    B.querySelectorAll('.rrow p').forEach((p,i)=>p.textContent=L[i].text||'');
+    B.querySelectorAll('[data-rvd]').forEach(b=>b.onclick=async()=>{if(confirm('Supprimer cet avis ?')){await FB.db.collection('reviews').doc(b.dataset.rvd).delete();PG.admin()}})}
   else if(admTab==='ann'){const s=await FB.db.collection('announcements').doc('current').get(),a=s.exists?s.data():{text:'',on:false};
     B.innerHTML=`<p class="sub">Message affiché en haut du site pour tous les visiteurs (ex. : « Sentier X fermé jusqu'au 15 mai »).</p><textarea id="antx" rows="3" maxlength="300" style="width:100%;max-width:640px;font:16px Overpass,sans-serif;padding:10px;border:1px solid var(--line);border-radius:8px;background:transparent;color:inherit"></textarea>
      <label class="sub" style="display:flex;gap:8px;align-items:center;margin:8px 0"><input type="checkbox" id="anon"${a.on?' checked':''}> Afficher l'annonce</label><div class="acts"><button id="ansv">Enregistrer</button></div>`;
