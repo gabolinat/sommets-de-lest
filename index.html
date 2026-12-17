@@ -277,6 +277,25 @@ body.mob .cgrid{grid-template-columns:1fr}
 body.mob .jb{padding-left:0}
 body.mob #page h1{font-size:28px}
 
+
+/* ======== COMPTES ======== */
+#acct{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--panel);cursor:pointer;display:grid;place-items:center;font-weight:800;font-size:16px;padding:0;flex:none;color:var(--ink)}
+#acct svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8}
+#acct.in{background:var(--acc);border-color:var(--acc);color:#fff}
+#ann{position:fixed;top:64px;left:50%;transform:translateX(-50%);z-index:30;background:var(--ink);color:var(--panel);padding:10px 14px;border-radius:10px;display:flex;gap:12px;align-items:center;max-width:min(680px,calc(100% - 24px));font-size:14.5px;box-shadow:0 4px 18px #0003}
+#ann[hidden]{display:none}#ann button{border:0;background:none;color:inherit;cursor:pointer;font-size:16px;padding:4px}
+.acc{max-width:520px}.aform{display:flex;flex-direction:column;gap:12px;margin:14px 0 6px}
+.aform label{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:600}.aform label[hidden]{display:none}
+.aform input{font:16px Overpass,sans-serif;padding:11px 12px;border:1px solid var(--line);border-radius:8px;background:transparent;color:inherit}
+.abtn{border:0;background:var(--acc);color:#fff;border-radius:8px;padding:12px;font-weight:800;cursor:pointer;min-height:46px;font-size:16px}.abtn:disabled{opacity:.6}
+.aerr{color:var(--acc-d);font-size:14px;margin:0;min-height:1em}
+.aor{display:flex;align-items:center;gap:10px;color:var(--mute);font-size:13px;margin:14px 0}.aor::before,.aor::after{content:'';flex:1;height:1px;background:var(--line)}
+.agoogle{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:11px;font-weight:700;cursor:pointer;min-height:46px;font-size:15px;color:var(--ink)}.agoogle svg{width:20px;height:20px}
+.acard{display:flex;gap:14px;align-items:center;margin:12px 0}.aav{width:52px;height:52px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font-weight:800;font-size:22px;flex:none}
+.aadm{display:flex;gap:12px;align-items:center;flex-wrap:wrap;border:1px solid var(--acc);border-radius:10px;padding:10px 14px;margin:14px 0}.aadm button{border:0;background:var(--acc);color:#fff;border-radius:8px;padding:8px 12px;font-weight:700;cursor:pointer}
+.acts button.danger{border-color:var(--acc-d);color:var(--acc-d)}
+.rrow{border-bottom:1px solid var(--line);padding:10px 0;max-width:860px}.rrow p{margin:6px 0;white-space:pre-wrap}.rrow.done{opacity:.55}
+body.mob #ann{top:calc(62px + env(safe-area-inset-top))}
 /* ======== LÉGAL ======== */
 #tos{position:fixed;inset:0;z-index:60;background:#0008;display:flex;align-items:center;justify-content:center;padding:16px}
 #tos[hidden]{display:none}
@@ -305,6 +324,7 @@ body.mob.map #attr{display:block;bottom:auto;top:calc(60px + env(safe-area-inset
  <nav><button data-go="">Carte</button><button data-go="pres">Près de moi</button><button data-go="accueil">Catégories</button><button data-go="liste">Sommets</button><button data-go="rando">Randonnées</button><button data-go="carnet">Mon carnet</button><button data-go="legal">Légal</button></nav>
  <div id="gs"><input id="gsi" type="search" placeholder="Chercher (sommet, sentier)…" aria-label="Chercher un sommet ou un sentier" autocomplete="off"><div id="gsr" role="listbox"></div></div>
  <button id="theme" title="Thème clair / sombre" aria-label="Changer de thème">◐</button>
+ <button id="acct" data-go="compte" aria-label="Mon compte" title="Se connecter"></button>
 </header>
 <main id="page"><div class="in" id="pin"></div></main>
 
@@ -338,6 +358,7 @@ body.mob.map #attr{display:block;bottom:auto;top:calc(60px + env(safe-area-inset
  <div class="cbtn"><button id="reset">Recentrer</button><button id="fs">Plein écran</button></div>
  <div id="hint">Glisser : déplacer · Molette : zoom · Clic droit : pivoter<br><span class="kbd">Touches : S satellite · R recentrer · N nord · + / − relief · Échap retour</span></div>
 </div>
+<div id="ann" role="status" hidden><span></span><button aria-label="Fermer l'annonce">✕</button></div>
 <div id="readout"></div>
 <div id="attr">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a><span class="src"> · Overture · OpenBeta · Copernicus · AWS Terrain Tiles</span> · <a href="#legal">Mentions légales</a></div>
 <div id="tos" role="dialog" aria-modal="true" aria-labelledby="tosh" hidden><div class="box"><div class="bd">
@@ -348,7 +369,7 @@ body.mob.map #attr{display:block;bottom:auto;top:calc(60px + env(safe-area-inset
   <li><b>La montagne est dangereuse.</b> Randonnée, escalade de roche et de glace, ski et raquette comportent des risques de blessure grave ou de mort. Vous êtes seul responsable de vos décisions, de votre préparation, de votre équipement et de votre sécurité. Vérifiez la météo, l'état des sentiers, les fermetures et les règles des parcs avant de partir.</li>
   <li><b>Pas un outil de navigation certifié.</b> Ne vous fiez pas uniquement à ce site ou aux fichiers GPX : apportez une carte, une boussole et de quoi vous orienter.</li>
   <li><b>Accès et propriété privée.</b> Un sentier ou une voie affiché n'est pas forcément ouvert au public. Respectez les propriétaires, les parcs et les interdictions.</li>
-  <li><b>Vos données restent chez vous.</b> Carnet, photos, traces et position sont gardés dans votre navigateur ; le site n'a pas de compte ni de base de données.</li>
+  <li><b>Vos données.</b> Sans compte, carnet, photos, traces et position restent dans votre navigateur. Si vous créez un compte (facultatif), votre courriel, votre nom et votre carnet sont gardés chez Google Firebase pour la synchronisation ; vous pouvez supprimer votre compte en tout temps.</li>
   <li>Le site est fourni « tel quel », sans garantie, dans les limites permises par la loi.</li>
  </ul>
  <p style="font-size:14px;color:var(--mute)">Détails : conditions complètes, confidentialité, licences des données et crédits dans les <a href="#legal" id="toslink">mentions légales</a>.</p>
@@ -357,6 +378,7 @@ body.mob.map #attr{display:block;bottom:auto;top:calc(60px + env(safe-area-inset
 <div id="fab"><button id="fLay" aria-label="Couches et réglages" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d='m12 3 9 5-9 5-9-5Z'/><path d='m3 13 9 5 9-5'/></svg></button><button id="fComp" aria-label="Orienter au nord"><svg viewBox="0 0 44 44" style="width:30px;height:30px;stroke:none"><g id="fneedle"><path d="M22 6 L27 22 L17 22Z" fill="var(--acc)"/><path d="M22 38 L27 22 L17 22Z" fill="currentColor" opacity=".45"/></g></svg></button><button id="fLoc" aria-label="Près de moi"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx='12' cy='12' r='3.2'/><circle cx='12' cy='12' r='8'/><path d='M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3'/></svg></button><button id="fHome" aria-label="Recentrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d='M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5'/></svg></button></div>
 <div id="load">Chargement…</div>
 
+<script src="firebase-config.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/lines/LineSegmentsGeometry.js"></script>
@@ -520,7 +542,7 @@ const paceSel=()=>`<select class="pace" aria-label="Mon rythme">${PACES.map(([v,
 function bindPace(cb){document.querySelectorAll('select.pace').forEach(s=>s.onchange=()=>{pace=+s.value;LS.set('pace',pace);cb()})}
 // carnet personnel : p = sommets gravis, w = sommets à faire, t = sentiers faits, tw = sentiers à faire
 const CK=Object.assign({p:{},w:{},t:{},tw:{}},LS.get('carnet',{}));
-const saveCK=()=>{LS.set('carnet',CK);renderCarnetHome()};
+const saveCK=()=>{LS.set('carnet',CK);renderCarnetHome();cloudSoon()};
 const today=()=>todayLocal();
 function toggleCK(kind,key){if(CK[kind][key])delete CK[kind][key];else{CK[kind][key]=today();if(kind==='p')delete CK.w[key];if(kind==='t')delete CK.tw[key]}saveCK()}
 const ckBtn=(kind,key,on,off,cls='',re='')=>`<button class="chk ${cls||(kind==='w'||kind==='tw'?'fav':'')}" data-ck="${kind}|${esc(key)}" data-on="${esc(on)}" data-off="${esc(off)}"${re?' data-re="1"':''} aria-pressed="${!!CK[kind][key]}">${kind==='p'||kind==='t'||kind==='v'?'✓':'★'}${on?`<span style="font-size:13px;margin-left:5px">${esc(CK[kind][key]?on:off)}</span>`:''}</button>`;
@@ -955,6 +977,7 @@ function openTrail(k,fresh){
     </ol>
     <p class="note" style="margin-top:6px">Le fichier contient le tronçon principal du sentier selon OpenStreetMap, orienté du bas vers le haut, avec les altitudes du modèle de terrain. Fonctionne aussi avec Suunto, Coros, Apple Watch (via une app) et la plupart des applications de randonnée. Vérifiez toujours le tracé et l'état du sentier avant de partir.</p>
    </details>
+   <p><button class="lglink" id="trep">Signaler un problème sur ce sentier</button></p>
    <h2 class="s">Voir les données exactes</h2>
    <div class="links">
     ${osm.map((o,i)=>`<a href="https://www.openstreetmap.org/${o}" target="_blank" rel="noopener">${i?'Autre tronçon':'Tracé exact sur OpenStreetMap'}<small>${o}</small></a>`).join('')}
@@ -967,7 +990,7 @@ function openTrail(k,fresh){
   $('#tback').onclick=()=>{stopFly();setMark(null);trailOpen=-1;sel=-1;hl(-1);setHash('m-'+cur.id);renderPanelMountain(cur,null,curR);$('#pb').scrollTop=listScroll};
   $('#fly').onclick=()=>{if(fo)stopFly();else startFly(k)};
   $('#gpx').onclick=()=>{const g=$('#garmin');g.open=true;g.scrollIntoView({behavior:'smooth',block:'start'})};
-  $('#g1').onclick=()=>gpx(it,false);$('#g2').onclick=()=>gpx(it,true);
+  $('#trep').onclick=()=>report(`Sentier « ${t.n} » (${m.n})`);$('#g1').onclick=()=>gpx(it,false);$('#g2').onclick=()=>gpx(it,true);
   bindPace(()=>openTrail(k,false));bindTrip(()=>{const st=$('#pb').scrollTop;openTrail(k,false);$('#pb').scrollTop=st});
   drawProfile(t);$('#pb').scrollTop=0;
 }
@@ -1019,14 +1042,14 @@ function renderPanelMountain(m,dem,R){
   if(iceC.length)h+=`<h2 class="s">Escalade de glace · OpenBeta</h2>`+iceC.map(crag).join('');
   if(cls.length)h+=`<h2 class="s">Classiques de glace · position approximative</h2><p class="sub">Absentes d'OpenBeta ; nom et cotation d'après les guides publiés, tracé placé à la main.</p>`+cls.map(it=>`<button class="rt" data-k="${idx(it)}"><i style="background:${COL.cl}">G</i><span class="t">${esc(it.d.n)}</span><span class="g">${esc(it.d.g)} · <a href="https://www.google.com/search?q=${encodeURIComponent(it.d.n+' '+m.n.replace(/^Mont /,'Mount ')+' mountainproject')}" target="_blank" rel="noopener">Mountain Project ↗</a></span></button>`).join('');
   if(rockC.length)h+=`<h2 class="s">Escalade de rocher · OpenBeta</h2>`+rockC.map(crag).join('');
-  h+=winterHtml();
+  h+=winterHtml();h+=`<p><button class="lglink" id="mrep">Signaler un problème sur ce sommet</button></p>`;
   h+=`<p class="note">Sentiers : © contributeurs OpenStreetMap (ODbL) via Overture Maps. Voies : OpenBeta, positionnées au secteur. Image satellite : Copernicus Sentinel-2. Relief ≈ 60 m de résolution. Le point de couleur indique la difficulté estimée.</p>`;
   $('#pb').innerHTML=h;markDone();
   for(const b of document.querySelectorAll('[data-k]')){const k=+b.dataset.k;b.addEventListener('click',e=>{if(e.target.closest('a'))return;pick(items[k].kind!=='t'&&sel===k&&b.tagName!=='SUMMARY'?-1:k,true)});b.onmouseenter=()=>{if(sel<0)hl(k)};b.onmouseleave=()=>{if(sel<0)hl(-1)}}
   const q=$('#q');if(q)q.oninput=()=>{const v=norm(q.value.trim());for(const b of document.querySelectorAll('#tl .rt'))b.hidden=v&&!b.dataset.n.includes(v)};
   const so2=$('#sort');if(so2){so2.value=sortBy;so2.onchange=()=>{sortBy=so2.value;renderPanelMountain(m,dem,R)}}
   bindPace(()=>{const st=$('#pb').scrollTop;renderPanelMountain(m,dem,R);$('#pb').scrollTop=st});
-  $('#plo').onclick=()=>openPlanner();
+  $('#plo').onclick=()=>openPlanner();$('#mrep').onclick=()=>report(`Sommet « ${m.n} »`);
   if(trs.length)xReady.then(()=>setTimeout(renderLoops,30));
 }
 
@@ -1227,7 +1250,8 @@ renderer.domElement.addEventListener('pointerup',e=>{if(!pdn)return;const mv=Mat
 
 // ================= MES TRACES GPX (importées) =================
 let TRACKS=LS.get('tracks',[]);const TRK=new THREE.Group();world.add(TRK);TRK.renderOrder=20;let trkMat=null;
-function saveTracks(){try{localStorage.setItem('tracks',JSON.stringify(TRACKS));return true}catch(e){toast('Mémoire du navigateur pleine : la trace n\'a pas pu être gardée.');return false}}
+function saveTracks(){const ok=saveTracksLocal();if(ok)cloudSoon();return ok}
+function saveTracksLocal(){try{localStorage.setItem('tracks',JSON.stringify(TRACKS));return true}catch(e){toast('Mémoire du navigateur pleine : la trace n\'a pas pu être gardée.');return false}}
 function parseGPX(txt,fname){const x=new DOMParser().parseFromString(txt,'application/xml');if(x.querySelector('parsererror'))throw new Error('GPX illisible');
   let P=[...x.getElementsByTagName('trkpt')];if(!P.length)P=[...x.getElementsByTagName('rtept')];if(P.length<2)throw new Error('aucun point dans ce fichier');
   const nm=(x.querySelector('trk > name')||x.querySelector('metadata > name')||x.querySelector('rte > name')||{}).textContent||fname.replace(/\.gpx$/i,'');
@@ -1342,7 +1366,7 @@ async function showClimbSite(i){await mapReady();makePins();const S=await climbD
    <div class="acts">${near?`<button data-go="m-${near[0].id}">Voir en 3D : ${esc(near[0].n)}</button>`:''}<a href="https://www.google.com/maps/dir/?api=1&destination=${s.la},${s.lo}" target="_blank" rel="noopener">Route ↗</a><a href="https://www.windy.com/${s.la.toFixed(3)}/${s.lo.toFixed(3)}?${s.la.toFixed(3)},${s.lo.toFixed(3)},12" target="_blank" rel="noopener">Météo ↗</a></div>`;
   $('#pb').innerHTML=s.c.map(c=>`<details data-cu="${c.u}"${s.c.length<=3?' open':''}><summary class="rt"><i style="background:${CKD[c.r.some(r=>r[2]==='g'||r[2]==='x')?'g':c.r.every(r=>r[2]==='b')?'b':'r'][0]}">${c.r.length}</i><span class="t">${esc(c.n)}</span><span class="g">${kTags(c.r.reduce((k,r)=>(k[r[2]]=(k[r[2]]||0)+1,k),{}))} · <a href="https://openbeta.io/area/${c.u}" target="_blank" rel="noopener">OpenBeta ↗</a></span></summary>
     <ul class="vl">${c.r.map(r=>`<li>${ckBtn('v',r[4],'','')}<a href="https://openbeta.io/climb/${r[4]}" target="_blank" rel="noopener">${esc(r[0])}</a><span>${[r[1],r[3]?r[3]+' m':'',CKD[r[2]][1].toLowerCase()].filter(Boolean).map(esc).join(' · ')}</span></li>`).join('')}</ul></details>`).join('')
-   +`<p class="note">Voies et cotations : OpenBeta (CC BY-SA), position au secteur. Cochez ✓ les voies que vous avez faites : elles s'ajoutent à votre carnet.</p>`}
+   +`<p><button class="lglink" id="crep">Signaler un problème sur ce site</button></p><p class="note">Voies et cotations : OpenBeta (CC BY-SA), position au secteur. Cochez ✓ les voies que vous avez faites : elles s'ajoutent à votre carnet.</p>`;$('#crep').onclick=()=>report(`Site d'escalade « ${s.n} »`)}
 
 // ================= PRÈS DE MOI (localisation en direct) =================
 let ME=LS.get('me',null),meWatch=null,meL=null,meSrc=ME?ME.src:'',meErr='',pickMe=false,nearMax=+LS.get('nearMax',100)||100,nearDur=LS.get('nearDur','');
@@ -1422,7 +1446,7 @@ const tminOf=m=>{const t=m.t.match(/(\d+)\s*h(?:\s*(\d+))?|(\d+)\s*min/);return 
 const regOf=m=>m.reg==='sud'?'Sud des États-Unis':m.reg==='baffin'?'Baffin':m.reg==='torngat'?'Torngat':m.st==='QC'?'Québec':'Nouvelle-Angleterre / NY';
 const PG={};
 // ================= MENTIONS LÉGALES =================
-const TOSV='2026-12-17';
+const TOSV='2026-12-17b';
 PG.legal=()=>{page(`<div class="legal"><h1>Mentions légales</h1><p class="sub">Dernière mise à jour : 17 décembre 2026.</p>
  <div class="toc"><a href="#l-cgu">Conditions d'utilisation</a><a href="#l-secu">Sécurité</a><a href="#l-priv">Confidentialité</a><a href="#l-lic">Données et licences</a><a href="#l-resp">Responsabilité</a><a href="#l-edit">Éditeur et contact</a></div>
  <h2 id="l-cgu">1. Conditions d'utilisation</h2>
@@ -1438,7 +1462,15 @@ PG.legal=()=>{page(`<div class="legal"><h1>Mentions légales</h1><p class="sub">
  <li>Vérifiez avant de partir : météo et avalanches (par ex. Avalanche Québec), état et ouverture des sentiers, règles et réservations des parcs (Sépaq, Parcs Canada, parcs d'État), accès aux falaises (Fédération québécoise de la montagne et de l'escalade).</li>
  <li>Un sentier, une piste ou une voie affiché n'est pas nécessairement public, ouvert ou entretenu. Respectez la propriété privée, les fermetures saisonnières et les zones protégées.</li></ul>
  <h2 id="l-priv">3. Confidentialité (Loi 25 du Québec, LPRPDE)</h2>
- <p>Le site n'a <b>ni compte, ni base de données, ni publicité, ni outil de suivi ou de statistiques</b>. Il ne vend ni ne partage aucune donnée.</p>
+ <p>Le site n'a <b>ni publicité, ni outil de suivi ou de statistiques de navigation</b>. Il ne vend ni ne partage aucune donnée. Le compte est <b>facultatif</b> : tout le site fonctionne sans.</p>
+ <h3>Si vous créez un compte</h3>
+ <ul><li><b>Renseignements recueillis :</b> votre adresse courriel, le nom ou surnom que vous choisissez (ou celui de votre compte Google), les dates de création et de dernière visite, et le contenu de votre carnet (sommets, randonnées, voies, dates, notes, itinéraires, traces GPX importées). Vos photos ne sont pas envoyées. Les signalements que vous envoyez sont gardés avec votre nom.</li>
+ <li><b>Fins :</b> vous connecter, synchroniser votre carnet entre vos appareils, traiter vos signalements et produire des statistiques globales (nombre de comptes, sommets les plus gravis).</li>
+ <li><b>Où :</b> chez Google Firebase (Authentication et Cloud Firestore), sur des serveurs qui peuvent être situés hors du Québec, notamment aux États-Unis. Les mots de passe ne sont jamais vus par le site : Firebase les gère.</li>
+ <li><b>Qui y a accès :</b> vous, et l'administrateur du site (pour la gestion des comptes et des signalements). Personne d'autre, et rien n'est vendu.</li>
+ <li><b>Vos droits :</b> consulter et corriger vos renseignements (« Mon compte »), exporter votre carnet, et <b>supprimer votre compte et toutes vos données en ligne</b> en tout temps (« Mon compte › Supprimer mon compte »). L'administrateur peut suspendre un compte qui ne respecte pas les conditions.</li>
+ <li><b>Conservation :</b> tant que le compte existe ; les données sont effacées à la suppression du compte.</li></ul>
+ <h3>Sans compte</h3>
  <ul><li><b>Données gardées dans votre navigateur seulement</b> (stockage local et IndexedDB) : votre carnet (sommets, randonnées, voies, dates, notes), vos photos, vos traces GPX importées, vos itinéraires, vos réglages et votre dernière position. Elles ne sont jamais envoyées au site. Vous pouvez les exporter ou les effacer dans « Mon carnet », ou en vidant les données du site dans votre navigateur.</li>
  <li><b>Localisation.</b> La fonction « Près de moi » demande votre permission. La position sert uniquement à trier les randonnées dans votre navigateur ; elle n'est pas transmise. Vous pouvez la refuser et choisir une ville à la place.</li>
  <li><b>Services tiers.</b> Pour s'afficher, la page télécharge des polices (Google Fonts) et des bibliothèques (cdnjs, jsDelivr). Ces fournisseurs reçoivent votre adresse IP, comme pour toute page Web, selon leurs propres politiques. Les liens externes (Google Maps, Windy, OpenStreetMap, OpenBeta, AllTrails, Strava, Garmin Connect) mènent à des sites qui ont leurs propres conditions.</li>
@@ -1470,6 +1502,128 @@ function page(html){document.body.classList.add('pg');document.body.classList.re
 function tableSort(tb,rows,cols,init,draw){let k=init[0],dir=init[1];const go=()=>{rows.sort((a,b)=>{const x=cols[k](a),y=cols[k](b);return (typeof x==='string'?x.localeCompare(y,'fr'):x-y)*dir});draw(rows);
   tb.querySelectorAll('th[data-s]').forEach(th=>th.textContent=th.dataset.l+(th.dataset.s===k?(dir>0?' ▲':' ▼'):''))};
   tb.querySelectorAll('th[data-s]').forEach(th=>{th.dataset.l=th.textContent;th.onclick=()=>{if(k===th.dataset.s)dir=-dir;else{k=th.dataset.s;dir=typeof cols[k](rows[0])==='string'?1:-1}go()}});go()}
+// ================= COMPTES ET ADMINISTRATION (Firebase) =================
+// La configuration se trouve dans firebase-config.js. Sans configuration, le site marche sans comptes.
+const FB={cfg:window.FIREBASE_CONFIG||null,ready:null,ok:false,user:null,admin:false,blocked:false,prof:null,sync:'',pushT:null,adopting:false};
+const FBV='10.14.1';
+function fbLoad(){if(FB.ready)return FB.ready;if(!FB.cfg||!FB.cfg.apiKey)return FB.ready=Promise.resolve(false);
+  const L=n=>new Promise((res,rej)=>{const s=document.createElement('script');s.src=`https://cdn.jsdelivr.net/npm/firebase@${FBV}/${n}.js`;s.onload=res;s.onerror=()=>rej(new Error('chargement '+n));document.head.appendChild(s)});
+  return FB.ready=L('firebase-app-compat').then(()=>Promise.all([L('firebase-auth-compat'),L('firebase-firestore-compat')])).then(()=>{
+    firebase.initializeApp(FB.cfg);FB.auth=firebase.auth();FB.db=firebase.firestore();FB.auth.languageCode='fr';FB.ok=true;
+    FB.auth.getRedirectResult().catch(e=>toast(authMsg(e)));FB.auth.onAuthStateChanged(u=>onAuth(u).catch(e=>console.warn(e)));loadAnn();return true})
+   .catch(e=>{console.warn('Comptes indisponibles',e);return false})}
+const TS=()=>firebase.firestore.FieldValue.serverTimestamp();
+const uref=uid=>FB.db.collection('users').doc(uid);
+function authMsg(e){const c=(e&&e.code)||'';if(/api-key/.test(c))return 'Configuration Firebase invalide : vérifiez firebase-config.js.';return ({'auth/invalid-email':"Adresse courriel invalide.",'auth/missing-password':'Entrez un mot de passe.','auth/weak-password':'Mot de passe trop faible (6 caractères minimum).','auth/email-already-in-use':'Un compte existe déjà avec ce courriel. Connectez-vous.','auth/invalid-credential':'Courriel ou mot de passe incorrect.','auth/wrong-password':'Courriel ou mot de passe incorrect.','auth/user-not-found':'Aucun compte avec ce courriel.','auth/too-many-requests':'Trop d\'essais. Réessayez dans quelques minutes.','auth/popup-closed-by-user':'Connexion annulée.','auth/network-request-failed':'Pas de connexion Internet.','auth/requires-recent-login':'Pour cette action, reconnectez-vous d\'abord.','auth/unauthorized-domain':'Ce domaine n\'est pas autorisé dans Firebase (Authentication › Paramètres › Domaines autorisés).','auth/operation-not-allowed':'Ce mode de connexion n\'est pas activé dans Firebase.'})[c]||('Erreur : '+(e&&e.message||c))}
+// --- connexion ---
+async function onAuth(u){FB.user=u;FB.admin=false;FB.blocked=false;FB.prof=null;
+  if(u){try{const r=uref(u.uid),s=await r.get();
+      if(!s.exists)await r.set({name:u.displayName||(u.email||'').split('@')[0],email:u.email||'',createdAt:TS(),lastSeen:TS(),blocked:false});
+      else await r.update({lastSeen:TS(),email:u.email||''}).catch(()=>{});
+      FB.prof=(await r.get()).data()||{};FB.blocked=!!FB.prof.blocked;
+      FB.admin=(await FB.db.collection('admins').doc(u.uid).get().catch(()=>({exists:false}))).exists;
+      if(!FB.blocked)await cloudPull()}catch(e){console.warn(e);FB.sync='Synchronisation impossible pour l\'instant.'}}
+  acctBtn();const h=location.hash.slice(1);if(h==='compte'||h==='admin')route()}
+function acctBtn(){const b=$('#acct');if(!b)return;const u=FB.user;b.textContent=u?((FB.prof&&FB.prof.name)||u.email||'?').trim().charAt(0).toUpperCase():'';b.classList.toggle('in',!!u);b.title=u?'Mon compte':'Se connecter';
+  if(!u)b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>'}
+// --- synchronisation du carnet et des traces ---
+function ckSummary(){return {np:Object.keys(CK.p).length,nt:Object.keys(CK.t).length,nv:Object.keys(CK.v||{}).length,ntr:TRACKS.length,peaks:Object.keys(CK.p).slice(0,400),trails:Object.keys(CK.t).slice(0,400)}}
+async function cloudPull(){const uid=FB.user.uid,r=uref(uid);FB.sync='Synchronisation…';
+  const [cs,ts]=await Promise.all([r.collection('data').doc('carnet').get(),r.collection('tracks').get()]);
+  const cloud=cs.exists?JSON.parse(cs.data().ck||'{}'):null,ctr=ts.docs.map(d=>{try{return JSON.parse(d.data().t)}catch(e){return null}}).filter(Boolean);
+  const same=LS.get('syncUid',null)===uid;
+  FB.adopting=true;
+  if(cloud){for(const k of ['p','w','t','tw','n','r','v']){const c=cloud[k]||{};if(same)CK[k]=Object.assign({},c);else CK[k]=Object.assign({},c,CK[k]||{})}}
+  if(same)TRACKS=ctr.slice();else{const ids=new Set(TRACKS.map(t=>t.id));for(const t of ctr)if(!ids.has(t.id))TRACKS.push(t)}
+  LS.set('carnet',CK);saveTracksLocal();LS.set('syncUid',uid);FB.adopting=false;
+  renderCarnetHome();trackLines();if(cur&&document.body.classList.contains('map'))markDone();
+  await cloudPush(true);FB.sync='Carnet synchronisé.';if(location.hash==='#carnet')PG.carnet()}
+function cloudSoon(){if(!FB.user||FB.blocked||FB.adopting)return;clearTimeout(FB.pushT);FB.pushT=setTimeout(()=>cloudPush().catch(e=>console.warn(e)),1500)}
+async function cloudPush(all){if(!FB.user||FB.blocked)return;const r=uref(FB.user.uid),ck={};for(const k of ['p','w','t','tw','n','r','v'])ck[k]=CK[k]||{};
+  await r.collection('data').doc('carnet').set({ck:JSON.stringify(ck),at:TS()});
+  await r.update(Object.assign({lastSeen:TS()},ckSummary())).catch(()=>{});
+  // traces : une par document ; on retire celles supprimées
+  const ts=await r.collection('tracks').get(),have=new Set(ts.docs.map(d=>d.id)),want=new Set(TRACKS.map(t=>t.id));
+  for(const t of TRACKS)if(all||!have.has(t.id)){const s=JSON.stringify(t);if(s.length<900000)await r.collection('tracks').doc(t.id).set({t:s,at:TS()})}
+  for(const d of ts.docs)if(!want.has(d.id))await d.ref.delete()}
+// --- actions du compte ---
+async function signUp(name,email,pw){const c=await FB.auth.createUserWithEmailAndPassword(email,pw);if(name)await c.user.updateProfile({displayName:name});await c.user.sendEmailVerification().catch(()=>{});await onAuth(c.user)}
+async function signIn(email,pw){await FB.auth.signInWithEmailAndPassword(email,pw)}
+async function signGoogle(){const p=new firebase.auth.GoogleAuthProvider();if(MOB||isStandalone())return FB.auth.signInWithRedirect(p);try{await FB.auth.signInWithPopup(p)}catch(e){if(/popup|environment/.test(e.code||''))return FB.auth.signInWithRedirect(p);throw e}}
+async function deleteMe(){const u=FB.user,r=uref(u.uid);for(const c of ['data','tracks']){const s=await r.collection(c).get();for(const d of s.docs)await d.ref.delete()}await r.delete();await u.delete();LS.set('syncUid',null)}
+// --- page « Mon compte » ---
+PG.compte=async()=>{const ok=await fbLoad();
+  if(!ok){page(`<h1>Mon compte</h1><div class="empty" style="max-width:640px">${FB.cfg&&FB.cfg.apiKey?`<p>Les comptes ne sont pas disponibles ici (connexion à Firebase impossible). Ils fonctionnent sur le site public : <a href="https://gabolinat.github.io/sommets-de-lest/#compte">gabolinat.github.io/sommets-de-lest</a>.</p>`:`<p>Les comptes ne sont pas encore activés sur ce site.</p><p class="sub">Administrateur : remplissez le fichier <code>firebase-config.js</code> (voir FIREBASE.md).</p>`}<p>Vous pouvez utiliser tout le site sans compte : votre carnet reste dans ce navigateur.</p></div>`);return}
+  const u=FB.user;
+  if(!u){page(`<div class="acc"><h1>Mon compte</h1><p class="sub">Un compte garde votre carnet (sommets, randonnées, voies, notes, itinéraires et traces) en ligne et le synchronise entre votre téléphone et votre ordinateur. Le site reste utilisable sans compte.</p>
+    <div class="seg" role="tablist" id="atab"><button data-m="in" aria-pressed="true">Se connecter</button><button data-m="up" aria-pressed="false">Créer un compte</button></div>
+    <form id="aform" class="aform" novalidate><label id="aname" hidden>Nom ou surnom<input name="n" autocomplete="nickname" maxlength="40"></label>
+     <label>Courriel<input name="e" type="email" autocomplete="email" required></label><label>Mot de passe<input name="p" type="password" autocomplete="current-password" minlength="6" required></label>
+     <p class="aerr" role="alert"></p><button type="submit" class="abtn">Se connecter</button></form>
+    <button class="lglink" id="aforgot">Mot de passe oublié ?</button>
+    <div class="aor"><span>ou</span></div><button class="agoogle" id="agoogle"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23 12.3c0-.8-.1-1.6-.2-2.3H12v4.4h6.2a5.3 5.3 0 0 1-2.3 3.5v2.9h3.7c2.2-2 3.4-5 3.4-8.5Z"/><path fill="#34A853" d="M12 23.5c3.1 0 5.7-1 7.6-2.8L15.9 18c-1 .7-2.3 1.1-3.9 1.1-3 0-5.5-2-6.4-4.7H1.8v2.9a11.5 11.5 0 0 0 10.2 6.2Z"/><path fill="#FBBC05" d="M5.6 14.4a6.9 6.9 0 0 1 0-4.4V7.1H1.8a11.5 11.5 0 0 0 0 10.2l3.8-2.9Z"/><path fill="#EA4335" d="M12 4.9c1.7 0 3.2.6 4.4 1.7l3.3-3.3A11.5 11.5 0 0 0 1.8 7.1l3.8 2.9C6.5 7.2 9 4.9 12 4.9Z"/></svg>Continuer avec Google</button>
+    <p class="note">En créant un compte, vous acceptez les <button class="lglink" data-go="legal">conditions d'utilisation et la politique de confidentialité</button>. Votre courriel et votre carnet sont gardés chez Google Firebase.</p></div>`);
+    let mode='in';const f=$('#aform'),err=f.querySelector('.aerr');
+    $('#atab').querySelectorAll('button').forEach(b=>b.onclick=()=>{mode=b.dataset.m;$('#atab').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('#aname').hidden=mode!=='up';f.querySelector('.abtn').textContent=mode==='up'?'Créer mon compte':'Se connecter';f.p.autocomplete=mode==='up'?'new-password':'current-password';err.textContent=''});
+    f.onsubmit=async e=>{e.preventDefault();err.textContent='';const b=f.querySelector('.abtn');b.disabled=true;try{if(mode==='up')await signUp(f.n.value.trim(),f.e.value.trim(),f.p.value);else await signIn(f.e.value.trim(),f.p.value)}catch(x){err.textContent=authMsg(x)}b.disabled=false};
+    $('#aforgot').onclick=async()=>{const e=f.e.value.trim();if(!e){err.textContent='Entrez votre courriel ci-dessus, puis appuyez de nouveau.';return}try{await FB.auth.sendPasswordResetEmail(e);err.textContent='';toast('Courriel de réinitialisation envoyé.')}catch(x){err.textContent=authMsg(x)}};
+    $('#agoogle').onclick=async()=>{err.textContent='';try{await signGoogle()}catch(x){err.textContent=authMsg(x)}};return}
+  const p=FB.prof||{},S=ckSummary();
+  page(`<div class="acc"><h1>Mon compte</h1>
+   ${FB.blocked?`<p class="tripr bad">Ce compte a été suspendu par l'administrateur. Votre carnet reste dans ce navigateur mais n'est plus synchronisé.</p>`:''}
+   <div class="acard"><div class="aav">${esc(((p.name||u.email||'?').trim().charAt(0)||'?').toUpperCase())}</div><div><b id="apn">${esc(p.name||u.displayName||'')}</b><br><span class="sub">${esc(u.email||'')}${u.emailVerified?' · vérifié':' · courriel non vérifié'}</span></div></div>
+   <p class="sub">${esc(FB.sync||'')}</p>
+   <div class="facts" style="max-width:640px"><div><b>${S.np}</b><span>sommets gravis</span></div><div><b>${S.nt}</b><span>randonnées faites</span></div><div><b>${S.ntr}</b><span>traces</span></div></div>
+   <div class="acts"><button data-go="carnet">Mon carnet</button><button id="aren">Changer mon nom</button>${u.emailVerified||!u.email?'':'<button id="aver">Renvoyer le courriel de vérification</button>'}<button id="aout">Se déconnecter</button></div>
+   ${FB.admin?`<div class="aadm"><b>Vous êtes administrateur.</b><button data-go="admin">Ouvrir l'espace administrateur</button></div>`:''}
+   <h2 class="s">Mes données</h2><p class="sub">Votre carnet et vos traces sont synchronisés ; vos photos restent sur chaque appareil. Vous pouvez exporter votre carnet dans « Mon carnet ».</p>
+   <div class="acts"><button id="adel" class="danger">Supprimer mon compte et mes données</button></div>
+   <p class="note">Identifiant : <code>${esc(u.uid)}</code></p></div>`);
+  $('#aout').onclick=async()=>{await FB.auth.signOut();toast('Vous êtes déconnecté. Votre carnet reste aussi dans ce navigateur.')};
+  $('#aren').onclick=async()=>{const v=prompt('Votre nom ou surnom',p.name||'');if(v==null)return;const n=v.trim().slice(0,40);await uref(u.uid).update({name:n}).catch(()=>{});await u.updateProfile({displayName:n}).catch(()=>{});FB.prof=Object.assign({},p,{name:n});acctBtn();PG.compte()};
+  const av=$('#aver');if(av)av.onclick=async()=>{await u.sendEmailVerification().then(()=>toast('Courriel envoyé.')).catch(e=>toast(authMsg(e)))};
+  $('#adel').onclick=async()=>{if(!confirm('Supprimer définitivement votre compte et les données gardées en ligne ? (Le carnet de ce navigateur n\'est pas effacé.)'))return;try{await deleteMe();toast('Compte supprimé.');location.hash='carnet'}catch(e){alert(authMsg(e))}}};
+// --- annonce de l'administrateur ---
+async function loadAnn(){try{const s=await FB.db.collection('announcements').doc('current').get();const a=s.exists?s.data():null,el=$('#ann');
+  if(!a||!a.on||!a.text||LS.get('annSeen','')===a.text){el.hidden=true;return}el.querySelector('span').textContent=a.text;el.hidden=false;el.querySelector('button').onclick=()=>{LS.set('annSeen',a.text);el.hidden=true}}catch(e){}}
+// --- signaler un problème ---
+async function report(what){const ok=await fbLoad();if(!ok||!FB.user){if(confirm('Pour signaler un problème, connectez-vous à votre compte. Ouvrir la page du compte ?'))location.hash='compte';return}
+  const t=prompt(`Signaler un problème : ${what}\n\nDécrivez-le (sentier fermé, tracé faux, voie mal placée…) :`);if(!t||!t.trim())return;
+  try{await FB.db.collection('reports').add({uid:FB.user.uid,name:(FB.prof&&FB.prof.name)||'',where:location.hash.slice(1),what:String(what).slice(0,200),text:t.trim().slice(0,1900),status:'nouveau',at:TS()});toast('Merci ! Votre signalement a été envoyé.')}catch(e){toast('Envoi impossible : '+authMsg(e))}}
+// --- espace administrateur ---
+let admTab='users';
+PG.admin=async()=>{const ok=await fbLoad();if(!ok||!FB.user||!FB.admin){page(`<h1>Administration</h1><p class="sub">${!ok?'Les comptes ne sont pas activés ici.':!FB.user?'Connectez-vous avec le compte administrateur.':'Ce compte n\'est pas administrateur.'}</p><div class="qa"><button data-go="compte">Mon compte</button></div>`);return}
+  page(`<h1>Administration</h1><div class="seg" id="admt" style="max-width:640px">${[['users','Utilisateurs'],['ann','Annonce'],['rep','Signalements'],['stats','Statistiques']].map(([k,n])=>`<button data-t="${k}" aria-pressed="${admTab===k}">${n}</button>`).join('')}</div><div id="admb"><p class="sub">Chargement…</p></div>`);
+  $('#admt').querySelectorAll('button').forEach(b=>b.onclick=()=>{admTab=b.dataset.t;PG.admin()});
+  const B=$('#admb');try{
+  if(admTab==='users'){const s=await FB.db.collection('users').orderBy('createdAt','desc').limit(500).get();const L=s.docs.map(d=>Object.assign({id:d.id},d.data()));
+    const dt=v=>v&&v.toDate?v.toDate().toLocaleDateString('fr-CA'):'–';
+    B.innerHTML=`<p class="sub">${L.length} compte${L.length>1?'s':''}${L.length>=500?' (500 plus récents)':''}.</p><div class="tools"><input id="uq" type="search" placeholder="Chercher un nom ou un courriel" style="flex:1;max-width:420px"></div>
+     <div style="overflow-x:auto"><table class="tb" id="utb"><thead><tr><th>Nom</th><th>Courriel</th><th>Inscrit</th><th>Vu</th><th class="num">Sommets</th><th class="num">Randos</th><th>État</th><th></th></tr></thead><tbody>${L.map(u=>`<tr data-q="${esc(norm((u.name||'')+' '+(u.email||'')))}"><td><b>${esc(u.name||'–')}</b></td><td>${esc(u.email||'')}</td><td>${dt(u.createdAt)}</td><td>${dt(u.lastSeen)}</td><td class="num">${u.np||0}</td><td class="num">${u.nt||0}</td><td>${u.blocked?'<b>suspendu</b>':'actif'}</td>
+      <td><button class="lk" data-blk="${esc(u.id)}" data-v="${u.blocked?0:1}">${u.blocked?'Réactiver':'Suspendre'}</button> · <button class="lk" data-del="${esc(u.id)}" data-n="${esc(u.name||u.email||u.id)}">Effacer ses données</button></td></tr>`).join('')}</tbody></table></div>
+     <p class="note">« Suspendre » empêche la synchronisation et les signalements. « Effacer ses données » supprime son carnet en ligne et son profil ; pour supprimer aussi le compte de connexion, utilisez la console Firebase (Authentication › Utilisateurs).</p>`;
+    $('#uq').oninput=e=>{const v=norm(e.target.value.trim());B.querySelectorAll('#utb tbody tr').forEach(r=>r.hidden=v&&!r.dataset.q.includes(v))};
+    B.querySelectorAll('[data-blk]').forEach(b=>b.onclick=async()=>{if(b.dataset.blk===FB.user.uid)return alert('Vous ne pouvez pas suspendre votre propre compte.');await uref(b.dataset.blk).update({blocked:b.dataset.v==='1'});PG.admin()});
+    B.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{if(!confirm(`Effacer les données en ligne de « ${b.dataset.n} » ?`))return;const r=uref(b.dataset.del);for(const c of ['data','tracks']){const s=await r.collection(c).get();for(const d of s.docs)await d.ref.delete()}await r.delete();PG.admin()})}
+  else if(admTab==='ann'){const s=await FB.db.collection('announcements').doc('current').get(),a=s.exists?s.data():{text:'',on:false};
+    B.innerHTML=`<p class="sub">Message affiché en haut du site pour tous les visiteurs (ex. : « Sentier X fermé jusqu'au 15 mai »).</p><textarea id="antx" rows="3" maxlength="300" style="width:100%;max-width:640px;font:16px Overpass,sans-serif;padding:10px;border:1px solid var(--line);border-radius:8px;background:transparent;color:inherit"></textarea>
+     <label class="sub" style="display:flex;gap:8px;align-items:center;margin:8px 0"><input type="checkbox" id="anon"${a.on?' checked':''}> Afficher l'annonce</label><div class="acts"><button id="ansv">Enregistrer</button></div>`;
+    $('#antx').value=a.text||'';$('#ansv').onclick=async()=>{await FB.db.collection('announcements').doc('current').set({text:$('#antx').value.trim().slice(0,300),on:$('#anon').checked,at:TS(),by:FB.user.uid});toast('Annonce enregistrée.');loadAnn()}}
+  else if(admTab==='rep'){const s=await FB.db.collection('reports').orderBy('at','desc').limit(200).get();const L=s.docs.map(d=>Object.assign({id:d.id},d.data()));
+    B.innerHTML=L.length?L.map(r=>`<div class="rrow${r.status==='traité'?' done':''}"><div><b>${esc(r.what||'')}</b> <span class="sub">· ${esc(r.name||'anonyme')} · ${r.at&&r.at.toDate?r.at.toDate().toLocaleString('fr-CA'):''} · ${esc(r.status||'')}</span></div><p></p>
+      <div class="acts">${r.where?`<button data-go="${esc(r.where)}">Voir sur la carte</button>`:''}<button data-st="${esc(r.id)}" data-v="${r.status==='traité'?'nouveau':'traité'}">${r.status==='traité'?'Rouvrir':'Marquer traité'}</button><button data-rd="${esc(r.id)}">Supprimer</button></div></div>`).join(''):'<p class="sub">Aucun signalement.</p>';
+    B.querySelectorAll('.rrow p').forEach((p,i)=>p.textContent=L[i].text||'');
+    B.querySelectorAll('[data-st]').forEach(b=>b.onclick=async()=>{await FB.db.collection('reports').doc(b.dataset.st).update({status:b.dataset.v});PG.admin()});
+    B.querySelectorAll('[data-rd]').forEach(b=>b.onclick=async()=>{if(confirm('Supprimer ce signalement ?')){await FB.db.collection('reports').doc(b.dataset.rd).delete();PG.admin()}})}
+  else{const s=await FB.db.collection('users').get();const U=s.docs.map(d=>d.data()),now=Date.now(),act=U.filter(u=>u.lastSeen&&u.lastSeen.toDate&&now-u.lastSeen.toDate()<30*864e5).length;
+    const cnt={};for(const u of U)for(const k of u.peaks||[])cnt[k]=(cnt[k]||0)+1;const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,15);
+    const tc={};for(const u of U)for(const k of u.trails||[])tc[k]=(tc[k]||0)+1;const T=await trailsIdx(),tt=Object.entries(tc).sort((a,b)=>b[1]-a[1]).slice(0,10);
+    const pn=k=>{const m=M.find(x=>x.id===k);return m?m.n:k.startsWith('d:')?k.split(':')[2]:k},tn=k=>{const [id,i]=k.split('/'),t=T.find(x=>x.id===id&&x.i===+i);return t?t.n+' ('+t.m.n+')':k};
+    B.innerHTML=`<div class="facts" style="max-width:760px;grid-template-columns:repeat(4,minmax(0,1fr))"><div><b>${U.length}</b><span>comptes</span></div><div><b>${act}</b><span>actifs (30 jours)</span></div><div><b>${U.reduce((a,u)=>a+(u.np||0),0)}</b><span>sommets cochés</span></div><div><b>${U.reduce((a,u)=>a+(u.nt||0),0)}</b><span>randos faites</span></div></div>
+     <div class="tops" style="margin-top:20px"><div><h2>Sommets les plus gravis</h2><ol>${top.map(([k,n])=>`<li>${esc(pn(k))}<small>${n} membre${n>1?'s':''}</small></li>`).join('')||'<li>—</li>'}</ol></div><div><h2>Randonnées les plus faites</h2><ol>${tt.map(([k,n])=>`<li>${esc(tn(k))}<small>${n} membre${n>1?'s':''}</small></li>`).join('')||'<li>—</li>'}</ol></div></div>`}
+  }catch(e){B.innerHTML=`<p class="tripr bad">Erreur : ${esc(e.message||e)}. Vérifiez que les règles Firestore (firestore.rules) sont publiées.</p>`}};
+fbLoad();acctBtn();
+
 PG.liste=()=>{
   page(`<h1>Tableau des sommets</h1><p class="sub">Les ${M.length} sommets et sites du site. Cliquez sur un en-tête pour trier, sur une ligne pour ouvrir la carte 3D. Cochez ceux que vous avez gravis.</p>
    <div class="filters"><label>Chercher<input type="search" id="lq" placeholder="Nom, État…"></label><label>Région<select id="lr"><option value="">Toutes</option>${[...new Set(M.map(regOf))].map(r=>`<option>${r}</option>`).join('')}</select></label><label>Altitude min. <span id="lav">0 m</span><input type="range" id="la" min="0" max="2000" step="100" value="0"></label></div>
@@ -1523,6 +1677,7 @@ PG.carnet=async()=>{
     for(const u of V){const x=idx[u];if(x)J.push({d:CK.v[u],h:journalEntry('v',u,x[0][0],`Voie d'escalade · ${x[0][1]?esc(x[0][1])+' · ':''}${esc(x[1].n)}, ${esc(x[2].n)}`,'esc-'+x[2].i)})}J.sort((a,b)=>b.d.localeCompare(a.d))}
   page(`<h1>Mon carnet</h1><p class="sub">Vos sommets, randonnées, itinéraires et traces, enregistrés dans ce navigateur seulement (rien n'est envoyé).</p>
    <div class="facts" style="max-width:900px;grid-template-columns:repeat(6,minmax(0,1fr))"><div><b>${g.length+extra.length}</b><span>sommets gravis</span></div><div><b>${td.length}</b><span>randonnées faites</span></div><div><b>${V.length}</b><span>voies grimpées</span></div><div><b>${TRACKS.length}</b><span>traces GPX</span></div><div><b>${km.toLocaleString('fr-CA',{maximumFractionDigits:1})} km</b><span>parcourus</span></div><div><b>+${fmt(up)} m</b><span>dénivelé cumulé</span></div></div>
+   <p class="sub">${FB.user?`Connecté : ${esc((FB.prof&&FB.prof.name)||FB.user.email||'')} · carnet synchronisé en ligne. <button class="lglink" data-go="compte">Mon compte</button>`:`<button class="lglink" data-go="compte">Créez un compte</button> pour retrouver votre carnet sur tous vos appareils.`}</p>
    <div class="qa" style="margin:14px 0 4px"><button data-go="cat-carnet">Voir mes sommets sur la carte 3D</button><label class="o impbtn" style="margin:0">⤒ Importer un GPX (montre, Strava)<input type="file" accept=".gpx,application/gpx+xml" multiple hidden class="gpxin"></label></div>
    <h2 class="s" style="font-size:20px;margin-top:26px">Mes défis</h2><div class="cgrid">${defisHtml(false)}</div>
    <h2 class="s" style="font-size:20px;margin-top:26px">Journal</h2><p class="sub">Ouvrez une sortie pour changer la date, écrire des notes et ajouter des photos.</p>
@@ -1570,7 +1725,7 @@ $('#rnd').onclick=()=>{const L=M.filter(m=>m.c.h>0);location.hash='m-'+L[Math.fl
 // ================= ROUTAGE =================
 function route(){
   const h=location.hash.slice(1);tw=null;stopFly();mobRoute(h);
-  if(PG[h]){document.body.classList.remove('map');crumbs([[({liste:'Tableau des sommets',rando:'Randonnées',carnet:'Mon carnet',legal:'Mentions légales'})[h]]]);rebuild=null;PG[h]();return}
+  if(PG[h]){document.body.classList.remove('map');crumbs([[({liste:'Tableau des sommets',rando:'Randonnées',carnet:'Mon carnet',legal:'Mentions légales',compte:'Mon compte',admin:'Administration'})[h]]]);rebuild=null;PG[h]();return}
   document.body.classList.remove('pg');
   if(h.startsWith('defi-')){const d=DEFIS.find(x=>'defi-'+x.k===h);if(d){enterMap();crumbs([['Défis','carnet'],[d.n]]);showDefi(d).catch(err);return}}
   if(h==='pres'){enterMap();crumbs([['Près de moi']]);showNear().catch(err);return}

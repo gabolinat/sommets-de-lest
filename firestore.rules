@@ -1,0 +1,49 @@
+rules_version = '2';
+// Règles de sécurité de Sommets de l'Est (à copier dans Firebase › Firestore › Règles, puis « Publier »).
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function isAdmin() { return signedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)); }
+    function me(uid) { return signedIn() && request.auth.uid == uid; }
+    function notBlocked(uid) {
+      return !exists(/databases/$(database)/documents/users/$(uid))
+        || get(/databases/$(database)/documents/users/$(uid)).data.get('blocked', false) != true;
+    }
+
+    // Administrateurs : créés à la main dans la console (document admins/<uid>), jamais depuis le site.
+    match /admins/{uid} {
+      allow read: if me(uid) || isAdmin();
+      allow write: if false;
+    }
+
+    // Profil de chaque membre : lui-même et l'administrateur seulement.
+    match /users/{uid} {
+      allow read: if me(uid) || isAdmin();
+      allow create: if me(uid) && request.resource.data.get('blocked', false) == false;
+      allow update: if isAdmin()
+        || (me(uid) && request.resource.data.get('blocked', false) == resource.data.get('blocked', false));
+      allow delete: if me(uid) || isAdmin();
+
+      // Carnet et traces synchronisés.
+      match /{sub}/{doc} {
+        allow read: if me(uid) || isAdmin();
+        allow write: if (me(uid) && notBlocked(uid)) || isAdmin();
+      }
+    }
+
+    // Annonce affichée à tous.
+    match /announcements/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Signalements : un membre connecté peut en créer ; seul l'administrateur les lit et les gère.
+    match /reports/{id} {
+      allow create: if signedIn() && notBlocked(request.auth.uid)
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.text is string && request.resource.data.text.size() < 2000
+        && request.resource.data.status == 'nouveau';
+      allow read, update, delete: if isAdmin();
+    }
+  }
+}
