@@ -1221,6 +1221,8 @@ function clearTmp(){labels.filter(L=>L.tmp).forEach(L=>L.el.remove());labels=lab
 function addLabel(pos,html,cls,onclick,o={}){kick();const d=document.createElement('div');d.className=cls;d.innerHTML=html;if(onclick)d.addEventListener('click',onclick);labelsEl.appendChild(d);const L=Object.assign({p:pos,el:d,tmp:true},o);labels.push(L);return L}
 function dropLabel(L){if(!L)return;L.el.remove();labels=labels.filter(x=>x!==L)}
 const tv=new THREE.Vector3();
+// tailles d'étiquettes mesurées avant le chargement de la police : on les remesure ensuite
+if(document.fonts){const rm=()=>{labels.forEach(L=>{L.w=0;L.h=0});kick()};document.fonts.ready.then(rm);document.fonts.addEventListener&&document.fonts.addEventListener('loadingdone',rm)}
 function placeLabels(){const w=innerWidth,h=innerHeight-56,boxes=[];
   {const at=document.getElementById('attr'),r=at&&at.getBoundingClientRect();if(r&&r.width>0){boxes.push([r.left-4,r.top-56-4,r.right+4,r.bottom-56+4])}}   // pas d'étiquette sous les crédits
   for(const L of labels){if(L.off){L.vis=false;continue}tv.copy(L.p).applyMatrix4((L.par||world).matrixWorld);tv.project(cam);L.sx=(tv.x+1)/2*w;L.sy=(1-tv.y)/2*h;L.vis=tv.z<1&&tv.x>-1.05&&tv.x<1.05&&tv.y>-1.05&&tv.y<1.05}
