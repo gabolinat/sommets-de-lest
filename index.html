@@ -775,6 +775,29 @@ body.cine #zLay{opacity:0;pointer-events:none}
 /* thème sombre : les pastilles « encre » (couleur en ligne) deviennent claires pour rester visibles */
 :root[data-theme=dark] [style*="background:#0f1d2e"]{background:var(--ink)!important;color:var(--panel)!important}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) [style*="background:#0f1d2e"]{background:var(--ink)!important;color:var(--panel)!important}}
+/* ======== TÉLÉPHONE : finitions (en-tête, cibles tactiles de 44 px) ======== */
+body.mob #top{gap:6px}
+body.mob #top .logo{flex:0 1 auto;overflow:hidden}
+body.mob #gs{flex:1 1 64px;min-width:56px}
+body.mob #gs input{min-width:0;max-width:100%;padding:7px 6px;min-height:44px}
+body.mob #gs:focus-within{position:absolute;left:10px;right:10px;top:calc(env(safe-area-inset-top) + 6px);z-index:2;background:var(--panel)}
+body.mob #lang{flex:none;min-width:44px;min-height:44px;padding:0 6px;font-size:0}
+body.mob #lang::after{content:attr(lang);font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+body.mob #acct{width:44px;height:44px}
+@media(max-width:380px){body.mob #top{padding-left:8px;padding-right:8px;gap:5px}body.mob #top .logo{font-size:18px;gap:6px}body.mob #top .logo .mark{width:26px;height:18px}}
+body.mob #cX{width:44px;height:44px}
+body.mob .cskip{min-height:44px}
+body.mob .wx{width:44px;height:44px;top:6px;right:6px}
+body.mob #ctrl .lchk{min-height:44px}
+body.mob .back{min-height:44px}
+body.mob .acts button,body.mob .acts a{min-height:44px}
+body.mob .ftog{min-height:44px}
+body.mob .toc a{display:inline-flex;align-items:center;min-height:44px}
+body.mob .sub .lk{display:flex;align-items:center;min-height:44px;margin-top:0}
+body.mob.map #attr a{padding:14px 0}
+body.mob .tb .chk{position:relative}
+body.mob .tb .chk::after{content:'';position:absolute;inset:-7px}
+body.mob #fxregions .fxr::before{content:'';position:absolute;inset:-6px -4px}
 </style>
 </head>
 <body>
@@ -1461,7 +1484,7 @@ async function showExplore(){await mapReady();makePins();leaveMountain();curCat=
   else fly(home[0].clone(),home[1].clone(),1400);
   const reg=CATS.filter(c=>c.g==='r'),alt=CATS.filter(c=>c.g==='a');
   const btn=c=>{const n=M.filter(c.f).length;return `<button class="row" data-go="cat-${c.k}"><span class="n">${esc(c.n)}</span><span class="a">${n}</span><span class="m">${esc(c.d)}</span></button>`};
-  $('#ph').innerHTML=`<h1 class="t">Explorer la carte</h1><p class="sub">Glisser pour vous déplacer, molette ou pincement pour zoomer, clic droit (ou deux doigts) pour pivoter. Cliquez sur un sommet pour l'ouvrir.</p>`;
+  $('#ph').innerHTML=`<h1 class="t">Explorer la carte</h1><p class="sub">${matchMedia('(max-width:760px)').matches?"Glissez un doigt pour vous déplacer, pincez pour zoomer, tournez avec deux doigts pour pivoter. Touchez un sommet pour l'ouvrir.":"Glisser pour vous déplacer, molette ou pincement pour zoomer, clic droit (ou deux doigts) pour pivoter. Cliquez sur un sommet pour l'ouvrir."}</p>`;
   $('#pb').innerHTML=`<button class="row" data-go="pres"><span class="n">◎ Randonnées près de moi</span><span class="a">›</span><span class="m">Les sentiers les plus proches de votre position, en direct.</span></button><h2 class="s">Par région</h2>${reg.map(btn).join('')}<h2 class="s">Par altitude et activité</h2>${alt.map(btn).join('')}
     <h2 class="s">Escalade</h2><button class="row" data-go="esc"><span class="n">Escalade au Québec : roche, glace et bloc</span><span class="a">3 553</span><span class="m">Toutes les voies d'OpenBeta, de Charlevoix (Gros-Bras, Hautes-Gorges) à l'Abitibi, dont 284 voies de glace et de mixte.</span></button>
     <h2 class="s">Défis</h2>${defisHtml(true)}
@@ -2301,11 +2324,13 @@ meLabel();
 // ================= VERSION TÉLÉPHONE : onglets, panneau glissant, boutons ronds =================
 const MQ=matchMedia('(max-width:760px)');let MOB=MQ.matches,SHEET='half',VO=0;
 const isStandalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone;
-function setMob(){MOB=MQ.matches;document.body.classList.toggle('mob',MOB);if(!MOB){document.body.classList.remove('ctrl');document.documentElement.style.removeProperty('--sheet');cam.clearViewOffset();VO=0}else setSheet(SHEET);resize()}
+function setMob(){MOB=MQ.matches;document.body.classList.toggle('mob',MOB);$('#gsi').placeholder=MOB?'Chercher':'Chercher (sommet, sentier)…';$('#hsi').placeholder=MOB?'Sommet, sentier ou falaise':'Chercher un sommet, un sentier ou une falaise';if(!MOB){document.body.classList.remove('ctrl');document.documentElement.style.removeProperty('--sheet');cam.clearViewOffset();VO=0}else setSheet(SHEET);resize()}
 MQ.addEventListener?MQ.addEventListener('change',setMob):MQ.addListener(setMob);
 const tabH=()=>$('#tabs').offsetHeight||60,availH=()=>innerHeight-56-tabH();
 function peekPx(){const t=$('#ph .t'),p=$('#panel');if(!t||!p.offsetHeight)return 120;const r=t.getBoundingClientRect(),q=p.getBoundingClientRect();return Math.max(96,Math.round(r.bottom-q.top+14))}
-function sheetPx(st){const H=availH();return st==='peek'?Math.round(Math.min(peekPx(),H*0.45)):st==='full'?H-6:Math.round(H*0.5)}
+function sheetPx(st){const H=availH();return st==='peek'?Math.round(Math.min(peekPx(),H*0.45)):st==='full'?H-6:Math.round(Math.min(H-6,Math.max(H*0.5,halfMin())))}
+function halfMin(){const ph=$('#ph'),g=$('#grab');return (ph?ph.offsetHeight:0)+(g?g.offsetHeight:0)+88}   // à mi-hauteur, l'en-tête du panneau tient en entier et laisse voir le début du contenu
+if(window.ResizeObserver)new ResizeObserver(()=>{if(MOB&&SHEET==='half'&&!$('#panel').classList.contains('drag'))setSheet('half')}).observe($('#ph'));   // l'en-tête change de taille (contenu chargé) : on réajuste
 function setSheet(st){SHEET=st;document.body.classList.toggle('sfull',st==='full');if(!MOB)return;document.documentElement.style.setProperty('--sheet',sheetPx(st)+'px');$('#panel').dataset.sheet=st}
 // glisser la poignée (ou l'en-tête) pour monter / descendre le panneau
 {let y0=0,h0=0,moved=false,on=false,t0=0;
