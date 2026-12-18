@@ -700,6 +700,7 @@ body.mob .ftog{border-radius:3px}
 body.mob #zoomb{border-radius:22px}
 .hcred{color:#e3eae6;text-shadow:0 1px 2px #000,0 0 6px rgba(0,0,0,.6);font-size:11.5px}
 .fxhint{font-size:14px;font-weight:600;text-shadow:0 1px 3px #000,0 0 8px rgba(0,0,0,.6)}
+#labels{contain:strict}
 </style>
 </head>
 <body>
@@ -959,6 +960,7 @@ const dec=b=>{const s=atob(b),u=new Uint8Array(s.length);for(let i=0;i<s.length;
 const dark=()=>{const t=document.documentElement.dataset.theme;return t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches};
 const cache={};
 // ===== rendu à la demande : on ne redessine la 3D que si quelque chose change =====
+let LBLD=1,LBLT=0,ATR=null,ATRT=0;   // étiquettes à replacer ? (voir placeLabels)
 let HOT=0;const kick=(ms=1200)=>{const t=performance.now()+ms;if(t>HOT)HOT=t};
 ['pointerdown','wheel','keydown','input','change','click','touchstart','touchmove','resize','hashchange','visibilitychange','focus'].forEach(ev=>addEventListener(ev,()=>kick(),{passive:true,capture:true}));
 addEventListener('pointermove',()=>kick(250),{passive:true,capture:true});
@@ -1061,7 +1063,8 @@ function hikes(T){if(HK&&HK.src===T)return HK.v;const by={},out=[];const dkm=(a,
 
 // ================= SCÈNE =================
 const stage=$('#stage');
-const renderer=new THREE.WebGLRenderer({antialias:true});
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.debug.checkShaderErrors=false;   // pas de vérification synchrone des shaders (bloque le GPU à chaque compilation)
+
 renderer.setPixelRatio(Math.min(devicePixelRatio,matchMedia('(pointer:coarse)').matches?1.5:2));
 stage.appendChild(renderer.domElement);
 const scene=new THREE.Scene();
@@ -1168,7 +1171,7 @@ function satPump(){while(satLoading<12&&SATQ.length){SATQ.sort((a,b)=>(a.pri-b.p
   const {z,x,y}=e,iz=Math.min(z+(z>=8?1:0),15),k=2**(iz-z),W=k>1?512:256,px=W/k,c=document.createElement('canvas');c.width=c.height=W;const g=c.getContext('2d');let left=k*k,bad=0;
   const done=()=>{if(--left)return;satLoading--;if(bad===k*k){e.st=0;e.fail=(e.fail||0)+1;if(e.fail<3)setTimeout(()=>{SATQ.push(e);satPump()},1500*e.fail);satPump();return}
     const t=new THREE.CanvasTexture(c);t.anisotropy=renderer.capabilities.getMaxAnisotropy();e.tex=t;e.st=2;kick(400);satTrim();e.res&&e.res();satPump()};
-  for(let j=0;j<k;j++)for(let i=0;i<k;i++){const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{g.drawImage(im,i*px,j*px,px,px);done()};im.onerror=()=>{bad++;done()};im.src=SATURL(iz,x*k+i,y*k+j)}}}
+  for(let j=0;j<k;j++)for(let i=0;i<k;i++){const im=new Image();im.crossOrigin='anonymous';im.decoding='async';im.onload=()=>{(im.decode?im.decode():Promise.resolve()).then(()=>{g.drawImage(im,i*px,j*px,px,px);done()},()=>{bad++;done()})};im.onerror=()=>{bad++;done()};im.src=SATURL(iz,x*k+i,y*k+j)}}}
 function satTrim(){if(SATC.size<=260)return;const a=[...SATC.values()].filter(e=>e.st===2&&!e.keep).sort((p,q)=>p.u-q.u);
   for(const e of a.slice(0,SATC.size-220)){e.tex.dispose();SATC.delete(e.k)}}
 const satReady=e=>e.st===2?Promise.resolve():new Promise(r=>{const o=e.res;e.res=()=>{if(o)o();r()}});
@@ -1193,9 +1196,9 @@ function updTiles(){if(!TM.man)return;TM.frame++;cam.updateMatrixWorld();pmx.mul
       if(ch.every(c=>TM.has(z+1,c[0],c[1]))){const ok=ch.map(c=>TM.bundle(z+1,c[0],c[1]).ready).every(Boolean);if(ok){ch.forEach(c=>visit(z+1,c[0],c[1]));return}}}
     want.push([z,x,y])};
   for(let x=0;x<8;x++)for(let y=0;y<8;y++)visit(3,x,y);
-  let budget=10,missing=false;const keep=new Set();
+  let budget=10,missing=false;const keep=new Set(),tb0=performance.now();
   for(const [z,x,y] of want){const k=z+'/'+x+'/'+y,b=TM.b[`${z}/${x>>4}_${y>>4}`];if(!b||!b.ready){missing=true;continue}let m=TM.mesh[k];
-    if(!m){if(budget-->0)m=TM.mesh[k]=tileMesh(z,x,y,b);else{missing=true;continue}}m.userData.t=TM.frame;keep.add(m)}
+    if(!m){if(budget-->0&&performance.now()-tb0<5)m=TM.mesh[k]=tileMesh(z,x,y,b);else{missing=true;continue}}m.userData.t=TM.frame;keep.add(m)}
   if(!missing)for(const m of TM.grp.children.slice())if(!keep.has(m))TM.grp.remove(m);
   keep.forEach(m=>{if(m.parent!==TM.grp)TM.grp.add(m)});
   const satOn=mode==='sat';for(const m of TM.grp.children){const sm=satOn?tileSatMat(m):null;m.material=sm||TMAT}
@@ -1216,19 +1219,23 @@ const camDist=()=>cam.position.distanceTo(ctl.target);
 // étiquettes HTML
 const labelsEl=$('#labels');let labels=[];
 function clearTmp(){labels.filter(L=>L.tmp).forEach(L=>L.el.remove());labels=labels.filter(L=>!L.tmp)}
-function addLabel(pos,html,cls,onclick,o={}){kick();const d=document.createElement('div');d.className=cls;d.innerHTML=html;if(onclick)d.addEventListener('click',onclick);labelsEl.appendChild(d);const L=Object.assign({p:pos,el:d,tmp:true},o);labels.push(L);return L}
-function dropLabel(L){if(!L)return;L.el.remove();labels=labels.filter(x=>x!==L)}
+function addLabel(pos,html,cls,onclick,o={}){kick();LBLD=1;const d=document.createElement('div');d.className=cls;d.innerHTML=html;if(onclick)d.addEventListener('click',onclick);labelsEl.appendChild(d);const L=Object.assign({p:pos,el:d,tmp:true},o);labels.push(L);return L}
+function dropLabel(L){if(!L)return;LBLD=1;L.el.remove();labels=labels.filter(x=>x!==L)}
 const tv=new THREE.Vector3();
 // tailles d'étiquettes mesurées avant le chargement de la police : on les remesure ensuite
-if(document.fonts){const rm=()=>{labels.forEach(L=>{L.w=0;L.h=0});kick()};document.fonts.ready.then(rm);document.fonts.addEventListener&&document.fonts.addEventListener('loadingdone',rm)}
-function placeLabels(){const w=innerWidth,h=innerHeight-56,boxes=[];
-  {const at=document.getElementById('attr'),r=at&&at.getBoundingClientRect();if(r&&r.width>0){boxes.push([r.left-4,r.top-56-4,r.right+4,r.bottom-56+4])}}   // pas d'étiquette sous les crédits
+if(document.fonts){const rm=()=>{labels.forEach(L=>{L.w=0;L.h=0});LBLD=1;kick()};document.fonts.ready.then(rm);document.fonts.addEventListener&&document.fonts.addEventListener('loadingdone',rm)}
+// placement des étiquettes : seulement si la caméra ou les étiquettes ont changé ; lectures de taille groupées (pas d'aller-retour lecture/écriture)
+addEventListener('resize',()=>{LBLD=1;ATR=null});
+function placeLabels(){const w=innerWidth,h=innerHeight-56,boxes=[],now=performance.now();LBLD=0;LBLT=now;
+  if(!ATR||now-ATRT>1000){const at=document.getElementById('attr'),r=at&&at.getBoundingClientRect();ATR=r&&r.width>0?[r.left-4,r.top-56-4,r.right+4,r.bottom-56+4]:[];ATRT=now}   // pas d'étiquette sous les crédits
+  if(ATR.length)boxes.push(ATR);
+  for(const L of labels)if(L.dc&&!L.w&&L.shown!==false){L.w=L.el.offsetWidth;L.h=L.el.offsetHeight;if(L.mt==null)L.mt=parseFloat(getComputedStyle(L.el).marginTop)||0}
   for(const L of labels){if(L.off){L.vis=false;continue}tv.copy(L.p).applyMatrix4((L.par||world).matrixWorld);tv.project(cam);L.sx=(tv.x+1)/2*w;L.sy=(1-tv.y)/2*h;L.vis=tv.z<1&&tv.x>-1.05&&tv.x<1.05&&tv.y>-1.05&&tv.y<1.05}
   const arr=labels.slice().sort((a,b)=>(b.pri||0)-(a.pri||0));
   for(const L of arr){let show=L.vis;
     if(show&&L.dc){const W=L.w||(L.w=L.el.offsetWidth)||90,H=L.h||(L.h=L.el.offsetHeight)||20,mt=L.mt!=null?L.mt:(L.mt=parseFloat(getComputedStyle(L.el).marginTop)||0),r=[L.sx-W/2-2,L.sy-H-2+mt,L.sx+W/2+2,L.sy+2+mt];/* mt : décalage CSS des pastilles */if(boxes.some(b=>r[0]<b[2]&&r[2]>b[0]&&r[1]<b[3]&&r[3]>b[1]))show=false;else boxes.push(r)}
     if(show!==L.shown){L.el.style.display=show?'':'none';L.shown=show}
-    if(show){L.el.style.left=L.sx.toFixed(1)+'px';L.el.style.top=L.sy.toFixed(1)+'px'}}}
+    if(show&&(Math.abs(L.sx-(L.px||-1e9))>.25||Math.abs(L.sy-(L.py||-1e9))>.25)){L.px=L.sx;L.py=L.sy;L.el.style.left=L.sx.toFixed(1)+'px';L.el.style.top=L.sy.toFixed(1)+'px'}}}
 
 // caméra
 let tw=null,home=null;
@@ -1334,8 +1341,8 @@ function makePins(){if(pinsMade)return;pinsMade=true;
   for(const m of M){const [x,z]=W2(m.lat,m.lon),ice=m.c.g>0;m._pin=addLabel(new THREE.Vector3(x,0,z),`<b>${esc(m.n)}</b><small>${fmt(m.alt||m.dem)} m</small>`,'lb pin'+(ice?' ice':''),()=>{location.hash='m-'+m.id},{tmp:false,dc:true,pri:(m.alt||m.dem)/100,base:(m.alt||m.dem)/100,ll:1})}
   for(const [n,la,lo,r] of CITIES){const [x,z]=W2(la,lo);addLabel(new THREE.Vector3(x,0,z),esc(n),'lb city'+(n==='Québec'?' qc':''),null,{tmp:false,dc:true,pri:r*6+(n==='Québec'?40:0),ll:1})}}
 let pinT=0;
-function updPins(){for(const L of labels)if(L.ll){L.p.y=groundY(L.p.x,L.p.z)}}
-function setPins(list){const ids=new Set((list||[]).map(m=>m.id));for(const m of M){const L=m._pin;if(!L)continue;const inC=ids.has(m.id);L.pri=L.base+(inC?100:0);L.el.classList.toggle('dim',!!list&&!inC);L.el.classList.toggle('done',!!CK.p[m.id]);L.off=cur===m}}
+function updPins(){LBLD=1;for(const L of labels)if(L.ll){L.p.y=groundY(L.p.x,L.p.z)}}
+function setPins(list){LBLD=1;const ids=new Set((list||[]).map(m=>m.id));for(const m of M){const L=m._pin;if(!L)continue;const inC=ids.has(m.id);L.pri=L.base+(inC?100:0);L.el.classList.toggle('dim',!!list&&!inC);L.w=0;L.el.classList.toggle('done',!!CK.p[m.id]);L.off=cur===m}}
 function panelOffset(d){return innerWidth>760&&!$('#panel').classList.contains('hid')?d*0.22:0}
 // mobile : la feuille du bas cache ~la moitié de l'écran → caméra plus plongeante, contenu remonté dans la partie visible
 const mobView=(x,z,d,tilt)=>document.body.classList.contains('mob')&&cam.aspect<1?viewAt(x,z+d*0.15,d,Math.min(tilt,0.6)):viewAt(x,z,d,tilt);
@@ -1399,16 +1406,15 @@ function satBlend(D,own){return new Promise(res=>{const z=13,n=2**z,cs=Math.cos(
   const [xa,za]=W2(D.lat+dl,D.lon-dl/cs),[xb,zb]=W2(D.lat-dl,D.lon+dl/cs);const X0=(xa/E+OX)*n,Y0=(za/E+OY)*n,X1=(xb/E+OX)*n,Y1=(zb/E+OY)*n;
   const W=1024,sx=W/(X1-X0),sy=W/(Y1-Y0),c=document.createElement('canvas');c.width=c.height=W;const g=c.getContext('2d',{willReadFrequently:true});let left=0,ok=0,tot=0;
   const fin=()=>{if(--left)return;if(ok<tot)return res(null);
-    if(own){try{const c2=document.createElement('canvas');c2.width=c2.height=W;const g2=c2.getContext('2d',{willReadFrequently:true});g2.drawImage(own,0,0,W,W);
-      const A=g2.getImageData(0,0,W,W),B=g.getImageData(0,0,W,W),a=A.data,b=B.data,mA=[0,0,0],mB=[0,0,0],vA=[0,0,0],vB=[0,0,0],L=W*W;
-      for(let q=0;q<a.length;q+=4)for(let ch=0;ch<3;ch++){mA[ch]+=a[q+ch];mB[ch]+=b[q+ch];vA[ch]+=a[q+ch]*a[q+ch];vB[ch]+=b[q+ch]*b[q+ch]}
-      const gain=[0,0,0];for(let ch=0;ch<3;ch++){mA[ch]/=L;mB[ch]/=L;const sA=Math.sqrt(Math.max(1,vA[ch]/L-mA[ch]*mA[ch])),sB=Math.sqrt(Math.max(1,vB[ch]/L-mB[ch]*mB[ch]));gain[ch]=Math.min(2,Math.max(.5,sB/sA))}
-      for(let y=0;y<W;y++)for(let x=0;x<W;x++){const e=Math.min(x,y,W-1-x,W-1-y)/W,t=Math.min(1,Math.max(0,(e-.02)/.16)),w=t*t*(3-2*t),q=(y*W+x)*4;
-        for(let ch=0;ch<3;ch++){const v=(a[q+ch]-mA[ch])*gain[ch]+mB[ch];b[q+ch]=b[q+ch]*(1-w)+v*w}}
-      g.putImageData(B,0,0)}catch(e){}}
-    const t=new THREE.CanvasTexture(c);t.anisotropy=renderer.capabilities.getMaxAnisotropy();res(t)};
+    const done=()=>{const t=new THREE.CanvasTexture(c);t.anisotropy=renderer.capabilities.getMaxAnisotropy();res(t)};
+    if(!own)return done();
+    let A,B;try{const c2=document.createElement('canvas');c2.width=c2.height=W;const g2=c2.getContext('2d',{willReadFrequently:true});g2.drawImage(own,0,0,W,W);
+      A=g2.getImageData(0,0,W,W);B=g.getImageData(0,0,W,W)}catch(e){return done()}
+    const put=b=>{try{g.putImageData(new ImageData(b,W,W),0,0)}catch(e){}done()};
+    if(WORK){const a=A.data,b=B.data;WORK('blend',{a,b,W},[a.buffer,b.buffer]).then(put,done);return}
+    put(blendCalc(A.data,B.data,W))};
   for(let ty=Math.floor(Y0);ty<=Math.floor(Y1);ty++)for(let tx=Math.floor(X0);tx<=Math.floor(X1);tx++){left++;tot++;const im=new Image();im.crossOrigin='anonymous';
-    im.onload=()=>{g.drawImage(im,(tx-X0)*sx,(ty-Y0)*sy,sx+.6,sy+.6);ok++;fin()};im.onerror=fin;im.src=SATURL(z,tx,ty)}})}
+    im.decoding='async';im.onload=()=>{(im.decode?im.decode():Promise.resolve()).then(()=>{g.drawImage(im,(tx-X0)*sx,(ty-Y0)*sy,sx+.6,sy+.6);ok++;fin()},fin)};im.onerror=fin;im.src=SATURL(z,tx,ty)}})}
 let satFor=null;
 let blendP=null;
 function blendCur(){const m=cur,D=curD;if(mode!=='sat'||!m||!D||satFor===m.id)return blendP;satFor=m.id;const own=satTex;
@@ -1660,6 +1666,9 @@ function markDone(){document.querySelectorAll('#tl .rt').forEach(b=>{const k=+b.
 let trailOpen=-1,listScroll=0;
 function din(km,up,dn){const th=km/4,tv=up/300+dn/500;return Math.max(th,tv)+Math.min(th,tv)/2}
 const TT=(km,up,dn)=>din(km,up,dn)*pace;
+// longues listes : les 40 premières lignes tout de suite, le reste par morceaux sans figer la page
+function fillRows(tb,arr,fn){const tok=tb._tok=(tb._tok||0)+1,F=40;tb.innerHTML=arr.slice(0,F).map(fn).join('');let i=F;
+  const step=()=>{if(tb._tok!==tok||i>=arr.length)return;tb.insertAdjacentHTML('beforeend',arr.slice(i,i+90).map(fn).join(''));i+=90;setTimeout(step,16)};if(i<arr.length)setTimeout(step,16)}
 // pastille de difficulté : couleur + 1 à 4 barres (lisible sans distinguer les couleurs)
 function difPill(dl,dc,short){const n=dl.startsWith('Très')?4:dl.startsWith('Difficile')?3:dl.startsWith('Modérée')?2:1;return `<span class="diff" style="background:${dc}"><i class="dbar" aria-hidden="true">${[1,2,3,4].map(i=>`<b${i<=n?' class="on"':''}></b>`).join('')}</i>${short?dl.replace(' (passages raides)','*'):dl}</span>`}
 function diff(t){const e=t.km+t.up/100;let d=e<8?['Facile','#5f6672']:e<15?['Modérée',PAL.t]:e<22?['Difficile',PAL.d]:['Très difficile',PAL.dd];if(t.ms>=45&&e<15)d=['Difficile (passages raides)',PAL.d];return d}
@@ -1831,17 +1840,36 @@ sunUI();if(REAL)applySun();
 // ombres portées sur le relief détaillé du sommet (calcul sur la grille d'altitude)
 let shT=null,curShTex=null;
 function shadowsSoon(){clearTimeout(shT);shT=setTimeout(computeShadows,120)}
-function computeShadows(){if(!terrainMesh||!curD)return;const D=curD,N=D.n,h=D.h,cell=D.half*2000/(N-1),u=terrainMesh.material.uniforms;
-  const sx=SUN.x,sz=SUN.z,hz=Math.hypot(sx,sz)||1e-6,tn=SUN.y/hz,dx=sx/hz,dz=sz/hz,out=new Uint8Array(N*N);
-  if(REAL&&SUNEL<=0){out.fill(255)}else{
+// calculs lourds (ombres du relief, fondu satellite) : dans un Web Worker pour ne pas figer la page ; repli sur le fil principal sinon
+function shadowCalc(h,N,cell,tn,dx,dz){const out=new Uint8Array(N*N);
   const H=(x,z)=>{const j=Math.max(0,Math.min(N-1.001,x)),i=Math.max(0,Math.min(N-1.001,z)),j0=j|0,i0=i|0,fj=j-j0,fi=i-i0;return h[i0*N+j0]*(1-fj)*(1-fi)+h[i0*N+j0+1]*fj*(1-fi)+h[(i0+1)*N+j0]*(1-fj)*fi+h[(i0+1)*N+j0+1]*fj*fi};
   const sh=new Float32Array(N*N);
   for(let i=0;i<N;i++)for(let j=0;j<N;j++){const h0=h[i*N+j]+2;let x=j,z=i,s=0;
     for(let k=1;k<N*1.5;k++){x+=dx;z+=dz;if(x<0||z<0||x>N-1||z>N-1)break;if(H(x,z)>h0+k*cell*tn){s=1;break}}sh[i*N+j]=s}
   for(let i=0;i<N;i++)for(let j=0;j<N;j++){let a=0,c=0;for(let di=-1;di<=1;di++)for(let dj=-1;dj<=1;dj++){const ii=i+di,jj=j+dj;if(ii>=0&&jj>=0&&ii<N&&jj<N){a+=sh[ii*N+jj];c++}}
-    out[(N-1-i)*N+j]=Math.round(a/c*255)}}
-  const t=new THREE.DataTexture(out,N,N,THREE.LuminanceFormat);t.magFilter=t.minFilter=THREE.LinearFilter;t.needsUpdate=true;
-  if(curShTex)curShTex.dispose();curShTex=t;u.shd.value=t;u.useShd.value=1}
+    out[(N-1-i)*N+j]=Math.round(a/c*255)}
+  return out}
+function blendCalc(a,b,W){const mA=[0,0,0],mB=[0,0,0],vA=[0,0,0],vB=[0,0,0],L=W*W;
+  for(let q=0;q<a.length;q+=4)for(let ch=0;ch<3;ch++){mA[ch]+=a[q+ch];mB[ch]+=b[q+ch];vA[ch]+=a[q+ch]*a[q+ch];vB[ch]+=b[q+ch]*b[q+ch]}
+  const gain=[0,0,0];for(let ch=0;ch<3;ch++){mA[ch]/=L;mB[ch]/=L;const sA=Math.sqrt(Math.max(1,vA[ch]/L-mA[ch]*mA[ch])),sB=Math.sqrt(Math.max(1,vB[ch]/L-mB[ch]*mB[ch]));gain[ch]=Math.min(2,Math.max(.5,sB/sA))}
+  for(let y=0;y<W;y++)for(let x=0;x<W;x++){const e=Math.min(x,y,W-1-x,W-1-y)/W,t=Math.min(1,Math.max(0,(e-.02)/.16)),w=t*t*(3-2*t),q=(y*W+x)*4;
+    for(let ch=0;ch<3;ch++){const v=(a[q+ch]-mA[ch])*gain[ch]+mB[ch];b[q+ch]=b[q+ch]*(1-w)+v*w}}
+  return b}
+const WORK=(()=>{try{if(!window.Worker||!window.Blob)return null;
+  const src=shadowCalc.toString()+'\n'+blendCalc.toString()+'\nonmessage=e=>{const d=e.data;try{const r=d.k==="shadow"?shadowCalc(d.h,d.N,d.cell,d.tn,d.dx,d.dz):blendCalc(d.a,d.b,d.W);postMessage({id:d.id,r},[r.buffer])}catch(x){postMessage({id:d.id,err:String(x)})}}';
+  const w=new Worker(window.URL.createObjectURL(new Blob([src],{type:'text/javascript'})));const P=new Map();let n=0;
+  w.onmessage=e=>{const f=P.get(e.data.id);P.delete(e.data.id);if(f)e.data.err?f[1](new Error(e.data.err)):f[0](e.data.r)};
+  w.onerror=()=>{for(const f of P.values())f[1](new Error('worker'));P.clear()};
+  return (k,d,tr)=>new Promise((res,rej)=>{const id=++n;P.set(id,[res,rej]);d.id=id;d.k=k;w.postMessage(d,tr)})}catch(e){return null}})();
+let shJob=0;
+function computeShadows(){if(!terrainMesh||!curD)return;const D=curD,N=D.n,h=D.h,cell=D.half*2000/(N-1);
+  const sx=SUN.x,sz=SUN.z,hz=Math.hypot(sx,sz)||1e-6,tn=SUN.y/hz,dx=sx/hz,dz=sz/hz,job=++shJob;
+  const apply=out=>{if(job!==shJob||curD!==D||!terrainMesh)return;const u=terrainMesh.material.uniforms;
+    const t=new THREE.DataTexture(out,N,N,THREE.LuminanceFormat);t.magFilter=t.minFilter=THREE.LinearFilter;t.needsUpdate=true;
+    if(curShTex)curShTex.dispose();curShTex=t;u.shd.value=t;u.useShd.value=1;kick()};
+  if(REAL&&SUNEL<=0){const out=new Uint8Array(N*N);out.fill(255);apply(out);return}
+  if(WORK){const hc=Float32Array.from(h);WORK('shadow',{h:hc,N,cell,tn,dx,dz},[hc.buffer]).then(apply,()=>apply(shadowCalc(h,N,cell,tn,dx,dz)));return}
+  apply(shadowCalc(h,N,cell,tn,dx,dz))}
 
 // ================= COULEUR DES SENTIERS SELON LA PENTE =================
 let SLOPE=LS.get('slope',false);
@@ -1861,7 +1889,7 @@ const WINK={nordic:[PAL.ink,'Ski de fond'],skitour:[PAL.d,'Ski de montagne (hors
 function buildX(){poiL.forEach(dropLabel);poiL=[];if(winG&&mg)mg.remove(winG);winG=null;if(!XD||!mg)return;
   for(const [k,x,z,n] of XD.p||[]){const K=POIK[k];if(!K)continue;const X=x*S,Z=z*S;const L=addLabel(new THREE.Vector3(X,curY(X,Z)+8,Z),`<b>${K[0]}</b>${n?`<small>${esc(n)}</small>`:''}`,'lb poi poi-'+k,null,{par:mg,dc:true,pri:k==='parking'?2:3});L.el.title=K[1]+(n?' : '+n:'');poiL.push(L)}
   winG=new THREE.Group();for(const w of XD.w||[]){const K=WINK[w.k];if(!K)continue;for(const f of w.s){const p=drape(f,curY,2.6);if(p.length>1)winG.add(tube(p,K[0],1.3))}}mg.add(winG);applyX()}
-function applyX(){$('#lPoi').setAttribute('aria-pressed',SHOWPOI);$('#lWin').setAttribute('aria-pressed',SHOWWIN);for(const L of poiL)L.off=!SHOWPOI;if(winG)winG.visible=SHOWWIN;
+function applyX(){$('#lPoi').setAttribute('aria-pressed',SHOWPOI);$('#lWin').setAttribute('aria-pressed',SHOWWIN);LBLD=1;for(const L of poiL)L.off=!SHOWPOI;if(winG)winG.visible=SHOWWIN;
   for(const o of items)if(o.kind==='t')o.obj.visible=!SHOWWIN||o.d.c!=='road'}
 $('#lPoi').onclick=()=>{SHOWPOI=!SHOWPOI;LS.set('poi',SHOWPOI);applyX()};
 $('#lWin').onclick=()=>{SHOWWIN=!SHOWWIN;LS.set('win',SHOWWIN);applyX();if(cur&&trailOpen<0&&!PL.on){const st=$('#pb').scrollTop;renderPanelMountain(cur,null,curR);$('#pb').scrollTop=st}};
@@ -2112,7 +2140,7 @@ async function showClimbs(){await mapReady();makePins();const S=await climbData(
   $('#ph').innerHTML=`<button class="back" data-go="">← Toute la carte</button><h1 class="t">Carte de l'escalade</h1><p class="sub">${fmt(N)} voies dont ${fmt(NI)} de glace et de mixte, dans ${S.length} sites (Québec et sommets voisins). Données OpenBeta (base ouverte et collaborative) : certaines falaises y manquent encore.</p><div class="acts"><button data-go="voies">☰ Tableau de toutes les voies, avec filtres</button><button data-go="glace">❄ État de la glace</button></div>
    <div class="seg" role="group" aria-label="Type d'escalade" id="cseg">${[['','Tout'],...CTO.split('').map(c=>[c,CT[c][0]])].map(([k,n])=>`<button data-cf="${k}" aria-pressed="${climbF===k}"${k?` title="${esc(CT[k][2])}"`:''}>${n}</button>`).join('')}</div>${ctypesHelp()}
    <div class="tools"><input id="cq" type="search" placeholder="Site, secteur ou voie" aria-label="Chercher" value="${esc(climbQ)}" style="flex:1"></div>`;
-  const draw=()=>{let h='',g='';const L=S.filter(climbMatch);for(const s of S)if(s.L)s.L.off=!climbMatch(s);
+  const draw=()=>{let h='',g='';const L=S.filter(climbMatch);LBLD=1;for(const s of S)if(s.L)s.L.off=!climbMatch(s);
     for(const s of L){if(s.g!==g){g=s.g;h+=`<h2 class="s">${esc(g)}</h2>`}h+=`<button class="row" data-go="esc-${s.i}"><span class="n">${esc(s.n)}</span><span class="a">${s.nr}</span><span class="m">${CTO.split('').filter(c=>s.st.t[c]).map(c=>`<span class="ctg${climbF===c?' on':''}">${s.st.t[c]} ${s.st.t[c]>1?CT[c][1]:CT[c][0].toLowerCase()}</span>`).join('')}${s.st.y?` <span class="lvl">${esc(s.st.y.a)}${s.st.y.a!==s.st.y.b?' → '+esc(s.st.y.b):''}</span>`:''}${s.st.l.length?` <span class="lvl">≤ ${Math.max(...s.st.l)} m</span>`:''}</span></button>`}
     $('#pb').innerHTML=(h||'<p class="sub">Aucun site ne correspond.</p>')+`<p class="note">Source : OpenBeta (openbeta.io), licence CC BY-SA. Les positions sont celles des secteurs. Vérifiez l'accès (terrain privé, fermetures saisonnières, Fédération québécoise de la montagne et de l'escalade) avant de grimper.</p>`};
   draw();$('#cq').oninput=e=>{climbQ=norm(e.target.value.trim());draw()};
@@ -2377,7 +2405,7 @@ function liveCenter(fly0){const P=LIVE.pos;if(!P)return;const [x,z]=W2(P.lat,P.l
   const t=new THREE.Vector3(x,ctl.target.y,z),dv=t.clone().sub(ctl.target);dv.y=0;if(dv.length()<1e-6)return;dv.multiplyScalar(0.35);ctl.target.add(dv);cam.position.add(dv)}
 function liveFix(pos){const c=pos.coords;LIVE.pos={lat:c.latitude,lon:c.longitude,acc:c.accuracy||50,alt:c.altitude,t:Date.now()};
   const [x,z]=W2(LIVE.pos.lat,LIVE.pos.lon);
-  if(!LIVE.L)LIVE.L=addLabel(new THREE.Vector3(x,0,z),'<i></i>','lb live',null,{tmp:false,pri:900,ll:1});else{LIVE.L.p.x=x;LIVE.L.p.z=z;LIVE.L.p.y=groundY(x,z)}
+  if(!LIVE.L)LIVE.L=addLabel(new THREE.Vector3(x,0,z),'<i></i>','lb live',null,{tmp:false,pri:900,ll:1});else{LBLD=1;LIVE.L.p.x=x;LIVE.L.p.z=z;LIVE.L.p.y=groundY(x,z)}
   LIVE.L.el.classList.toggle('old',false);
   if(LIVE.follow)liveCenter(LIVE.first);LIVE.first=false;liveHud()}
 setInterval(()=>{if(LIVE.on&&LIVE.L&&LIVE.pos)LIVE.L.el.classList.toggle('old',Date.now()-LIVE.pos.t>60000);if(LIVE.on&&LIVE.follow&&LIVE.pos&&!tw)liveCenter(false)},1000);
@@ -2816,7 +2844,7 @@ PG.voies=async()=>{
     if(dv&&!ME){$('#vc').innerHTML='Activez « Près de moi » pour filtrer selon la distance. <button class="lk" data-go="pres">Me localiser ›</button>';tb.tBodies[0].innerHTML='';return}
     const L=rows.filter(v=>(!q||(v._q||(v._q=norm(v.n+' '+v.c+' '+v.s.n))).includes(q))&&(!t||v.t.includes(t))&&(!nv||(nv==='b'?v.y>=100:v.y>=n0&&v.y<n1))&&(!hv||(v.l>=h0&&v.l<h1))&&(!rg||v.s.g===rg)&&(!dv||dist(v)<=dv)&&(!f||(f==='done'?CK.v[v.u]:!CK.v[v.u])));
     $('#vc').textContent=`${fmt(L.length)} voie${L.length>1?'s':''}${L.length>400?' (400 premières affichées : précisez les filtres)':''}`;
-    tb.tBodies[0].innerHTML=L.slice(0,400).map(v=>`<tr class="cl" data-go="esc-${v.s.i}"><td><b>${esc(v.n)}</b></td><td class="num">${esc(v.g||'–')}</td><td>${esc(rTypeTxt(v.t?{t:v.t}:{})||'–')}</td><td class="num">${v.l?v.l+' m':'–'}</td><td>${esc(v.c)}${v.c!==v.s.n?` <small class="sub">· ${esc(v.s.n)}</small>`:''}</td><td>${esc(v.s.g)}</td>${ME?`<td class="num">${fmt(Math.round(dist(v)))} km</td>`:''}<td>${ckBtn('v',v.u,'','','','1')}</td></tr>`).join('')};
+    fillRows(tb.tBodies[0],L.slice(0,400),v=>`<tr class="cl" data-go="esc-${v.s.i}"><td><b>${esc(v.n)}</b></td><td class="num">${esc(v.g||'–')}</td><td>${esc(rTypeTxt(v.t?{t:v.t}:{})||'–')}</td><td class="num">${v.l?v.l+' m':'–'}</td><td>${esc(v.c)}${v.c!==v.s.n?` <small class="sub">· ${esc(v.s.n)}</small>`:''}</td><td>${esc(v.s.g)}</td>${ME?`<td class="num">${fmt(Math.round(dist(v)))} km</td>`:''}<td>${ckBtn('v',v.u,'','','','1')}</td></tr>`)};
   tableSort(tb,rows,cols,[ME?'d':'y',ME?1:-1],draw);['vq','vt','vn','vh','vr','vd','vf'].forEach(i=>$('#'+i).oninput=draw);
   addEventListener('ckchange',()=>{if(location.hash==='#voies'&&$('#vf').value)draw()})};
 PG.rando=async()=>{
@@ -2841,7 +2869,7 @@ PG.rando=async()=>{
     $('#rkv').textContent=km>=30?'tout':km+' km';$('#ruv').textContent=fmt(up)+' m';$('#rhv').textContent=fmt(hi)+' m';
     const L=rows.filter(t=>{const key=t.id+'/'+t.i;return (!q||norm(t.n+' '+t.m.n).includes(q))&&(!r||r.f(t.m))&&(km>=30||t.km<=km)&&t.up>=up&&t.hi>=hi&&(!d||diff(t)[0].startsWith(d)&&!(d==='Difficile'&&diff(t)[0].startsWith('Très')))&&(!f||(f==='todo'?CK.tw[key]:f==='done'?CK.t[key]:!CK.t[key]))&&(()=>{const h=TT(t.km,t.up,t.dn)+TT(t.km,t.dn,t.up);return h>=t0&&h<t1})()&&tminOf(t.m)<=rmax});
     $('#rc').textContent=`${fmt(L.length)} résultat${L.length>1?'s':''}${L.length>400?' (400 premiers affichés)':''}`;
-    tb.tBodies[0].innerHTML=L.slice(0,400).map(t=>{const [dl,dc]=diff(t);return `<tr class="cl" data-go="m-${t.id}/t-${t.i}"><td><b>${esc(t.n)}</b></td><td>${esc(t.m.n)}</td><td class="num">${t.km.toLocaleString('fr-CA')} km</td><td class="num">+${fmt(t.up)} m</td><td class="num">${fmt(t.hi)} m</td><td class="num">${hm(TT(t.km,t.up,t.dn)+TT(t.km,t.dn,t.up))}</td><td>${difPill(dl,dc,true)}</td><td>${ckBtn('t',t.id+'/'+t.i,'','','','1')}</td></tr>`}).join('')};
+    fillRows(tb.tBodies[0],L.slice(0,400),t=>{const [dl,dc]=diff(t);return `<tr class="cl" data-go="m-${t.id}/t-${t.i}"><td><b>${esc(t.n)}</b></td><td>${esc(t.m.n)}</td><td class="num">${t.km.toLocaleString('fr-CA')} km</td><td class="num">+${fmt(t.up)} m</td><td class="num">${fmt(t.hi)} m</td><td class="num">${hm(TT(t.km,t.up,t.dn)+TT(t.km,t.dn,t.up))}</td><td>${difPill(dl,dc,true)}</td><td>${ckBtn('t',t.id+'/'+t.i,'','','','1')}</td></tr>`})};
   tableSort(tb,rows,cols,['up',-1],draw);['rq','rr','rk','ru','rh','rd','rf','rt','rq2'].forEach(i=>$('#'+i).oninput=draw);bindPace(draw);
   addEventListener('ckchange',()=>{if(location.hash==='#rando'&&$('#rf').value)draw()});
 };
@@ -3035,7 +3063,7 @@ function loop(now){requestAnimationFrame(loop);if(REC)return;if(!(document.body.
   const busy=tw||fo||CINE||TM.loading>0||TM.q.length>0||satLoading>0;
   if(!busy&&now>HOT){if(!(LIVE.on&&now-liveT>250))return;liveT=now}
   frameTick();mobOffset();updTiles();
-  if(!HFX.on&&++pinT%10===0)updPins();if(pinT%45===0&&TRK.children.length)trackHeights();renderer.render(scene,cam);if(HFX.on){fxRegionsPlace();return}placeLabels();
+  if(!HFX.on&&++pinT%10===0)updPins();if(pinT%45===0&&TRK.children.length)trackHeights();renderer.render(scene,cam);if(HFX.on){fxRegionsPlace();return}if(moved||LBLD||now-LBLT>250)placeLabels();
   const rot=`rotate(${(-heading()*180/Math.PI).toFixed(1)} 22 22)`;needle.setAttribute('transform',rot);fneedle.setAttribute('transform',rot);zneedle.setAttribute('transform',rot)}
 I18N.ready.then(()=>{startI18n();setMob();trackLines();renderHome();renderCarnetHome();{let done=false;const go=()=>{if(done||location.hash!=='#accueil')return;done=true;renderTops().catch(()=>{$('#tops').innerHTML=''})};go();addEventListener('hashchange',go)}{const [x,z]=W2(46,-71);cam.position.set(x,2500,z+2500);ctl.target.set(x,0,z)}route();requestAnimationFrame(loop);});
 }
