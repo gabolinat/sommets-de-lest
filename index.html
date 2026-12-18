@@ -1536,23 +1536,28 @@ async function showMountain(m,keepCam,homeFx){const off=()=>homeFx?!HFX.on:locat
   if(!D.h.buffer)D.h=dec(D.h);
   if(off())return;
   await featherPatch(D);if(off())return;
+  const sm=mkSampler(D),size=sm.size*S,EX=EX0,Y=(x,z)=>sm.at(x,z)*S*EX;
+  let best=-1e9,sx=0,sz=0;for(let a=0;a<40;a++)for(let r=0;r<=10;r++){const x=Math.cos(a)*r*4,z=Math.sin(a)*r*4,h=sm.at(x,z);if(h>best){best=h;sx=x;sz=z}}
+  const top=m.id==='montmorency'?new THREE.Vector3(0,Y(0,0),0):new THREE.Vector3(sx,Y(sx,sz),sz);
+  // tubes des sentiers et des falaises préparés par tranches de ≈ 8 ms pendant que la vue actuelle reste affichée (sinon l'image se fige)
+  let tb=performance.now();const pace=async()=>{if(performance.now()-tb<8)return;await new Promise(r=>setTimeout(r,0));tb=performance.now()};
+  const TB=[],CB=[];
+  for(const t of R.t){const col=t.c==='road'?COL.road:COL.h,ms=[];let all=[];
+    for(const f of t.s){const p=drape(f,Y,2);if(p.length>1){ms.push(tube(p,col,1.5,true));all=all.concat(p)}await pace();if(off())return}TB.push({ms,all})}
+  for(const [n,g,b,d,len] of (m.cl||[])){const [x0,z0]=bxz(b,d);const pts=fallLine(sm,Y,top.x+x0,top.z+z0,30,len);CB.push({pts,tu:tube(pts,COL.cl,2.6)});await pace();if(off())return}
   leaveMountain();cur=m;curR=R;curD=D;setPins(curCat?M.filter(curCat.f):null);
   mg=new THREE.Group();world.add(mg);
   const c0=Math.cos(D.lat*D2R),[X0,Z0]=W2(D.lat,D.lon),hw=D.half/c0;KX=1/(1000*S*c0);mg.position.set(X0,0,Z0);mg.scale.set(KX,KX/EX0,KX);
   satTex=tex;setSat(true);
-  const sm=mkSampler(D),size=sm.size*S,EX=EX0;
   const pm=terrain(D.h,D.n,D.n,size,size,S*EX,m.id==='montmorency'?20:50,1);mg.add(pm);setMode(mode);
   HOLE.set(X0-hw*0.996,Z0-hw*0.996,X0+hw*0.996,Z0+hw*0.996);
   PATCH={inside:(x,z)=>Math.abs(x-X0)<hw&&Math.abs(z-Z0)<hw,m:(x,z)=>sm.at((x-X0)/KX,(z-Z0)/KX)};
-  const Y=(x,z)=>sm.at(x,z)*S*EX;curY=Y;curSM=sm;
-  let best=-1e9,sx=0,sz=0;for(let a=0;a<40;a++)for(let r=0;r<=10;r++){const x=Math.cos(a)*r*4,z=Math.sin(a)*r*4,h=sm.at(x,z);if(h>best){best=h;sx=x;sz=z}}
-  const top=m.id==='montmorency'?new THREE.Vector3(0,Y(0,0),0):new THREE.Vector3(sx,Y(sx,sz),sz);
+  curY=Y;curSM=sm;
   curTop=top;const tri=new THREE.Mesh(new THREE.ConeGeometry(5,12,3),new THREE.MeshBasicMaterial({color:0x13242e}));tri.position.copy(top).y+=6;mg.add(tri);
   mlab(top.clone().setY(top.y+16),`<b>${esc(m.n)}</b><small>${fmt(m.alt||Math.round(best))} m</small>`,'lb',null,{pri:1000});
   const ctxPts=[];for(const f of R.x){const p=drape(f,Y,1.2);for(let i=0;i+1<p.length;i++)ctxPts.push(p[i],p[i+1])}
   if(ctxPts.length)mg.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(ctxPts),new THREE.LineBasicMaterial({color:COL.ctx,transparent:true,opacity:.8})));
-  R.t.forEach((t,ti)=>{const col=t.c==='road'?COL.road:COL.h;const grp=new THREE.Group();let all=[];
-    for(const f of t.s){const p=drape(f,Y,2);if(p.length>1){grp.add(tube(p,col,1.5,true));all=all.concat(p)}}
+  R.t.forEach((t,ti)=>{const col=t.c==='road'?COL.road:COL.h;const grp=new THREE.Group();const {ms,all}=TB[ti];for(const o of ms)grp.add(o);
     // tronçon principal (le plus long), orienté du bas vers le haut, comme le profil
     let mainF=null,bl=-1;for(const f of t.s){let L=0;for(let i=0;i+3<f.length;i+=2)L+=Math.hypot(f[i+2]-f[i],f[i+3]-f[i+1]);if(L>bl){bl=L;mainF=f}}
     let main=mainF?drape(mainF,Y,2):[];if(main.length>1&&main[0].y>main[main.length-1].y)main.reverse();
@@ -1562,9 +1567,9 @@ async function showMountain(m,keepCam,homeFx){const off=()=>homeFx?!HFX.on:locat
     const b=new THREE.Mesh(new THREE.SphereGeometry(4,12,10),new THREE.MeshBasicMaterial({color:col}));b.position.set(x,y+18,z);grp.add(b);mg.add(grp);
     const it={kind:'c',d:c,obj:grp,col,pts:[b.position.clone()]};items.push(it);
     it.L=mlab(new THREE.Vector3(x,y+24,z),`<b>${esc(short(c.n))}</b><small>${c.r.length}</small>`,'lb'+(c.k==='g'?' ice':''),()=>pick(items.indexOf(it),true),{pri:100+c.r.length})}
-  for(const [n,g,b,d,len] of (m.cl||[])){const [x0,z0]=bxz(b,d);const pts=fallLine(sm,Y,top.x+x0,top.z+z0,30,len);const grp=new THREE.Group();grp.add(tube(pts,COL.cl,2.6));
+  (m.cl||[]).forEach(([n,g,b,d,len],ci)=>{const {pts,tu}=CB[ci];const grp=new THREE.Group();grp.add(tu);
     const cap=new THREE.Mesh(new THREE.SphereGeometry(3.2,10,8),new THREE.MeshBasicMaterial({color:COL.cl}));cap.position.copy(pts[0]);grp.add(cap);mg.add(grp);
-    items.push({kind:'cl',d:{n,g,len},obj:grp,col:COL.cl,pts})}
+    items.push({kind:'cl',d:{n,g,len},obj:grp,col:COL.cl,pts})});
   // vue de départ : à ≈ 9 km, face au versant le plus intéressant
   const ice=items.find(i=>i.kind==='cl'||(i.kind==='c'&&i.d.k==='g'));
   const vb=ice?Math.atan2(ice.pts[0].x-top.x,-(ice.pts[0].z-top.z)):150*D2R;
@@ -3164,7 +3169,14 @@ function loop(now){requestAnimationFrame(loop);if(REC)return;if(!(document.body.
   frameTick();mobOffset();updTiles();
   if(!HFX.on&&++pinT%10===0)updPins();if(pinT%45===0&&TRK.children.length)trackHeights();renderer.render(scene,cam);if(HFX.on){fxRegionsPlace();return}if(moved||LBLD||now-LBLT>250)placeLabels();
   const rot=`rotate(${(-heading()*180/Math.PI).toFixed(1)} 22 22)`;needle.setAttribute('transform',rot);fneedle.setAttribute('transform',rot);zneedle.setAttribute('transform',rot)}
-I18N.ready.then(()=>{startI18n();setMob();trackLines();renderHome();renderCarnetHome();{let done=false;const go=()=>{if(done||location.hash!=='#accueil')return;done=true;renderTops().catch(()=>{$('#tops').innerHTML=''})};go();addEventListener('hashchange',go)}{const [x,z]=W2(46,-71);cam.position.set(x,2500,z+2500);ctl.target.set(x,0,z)}route();requestAnimationFrame(loop);window.__ok=1;{const bf=document.getElementById('bootfail');if(bf)bf.remove()}});
+// préchauffage des shaders : les programmes du relief (tuiles et sommet), des sentiers et des lignes sont compilés un à un dans les moments libres,
+// pendant que l'accueil est affiché ; sinon leur compilation fige l'image où la 3D apparaît (≈ 270 ms sur certaines cartes graphiques)
+const WARM=[];   // matériaux gardés en vie : leur programme reste ainsi dans le cache de three.js
+function warmShaders(){const mk=[()=>TMAT,()=>terrainMat(50,0),()=>new THREE.MeshBasicMaterial(),()=>new THREE.LineBasicMaterial()];if(SLOPE)mk.push(()=>new THREE.MeshBasicMaterial({vertexColors:true}));   // sentiers colorés selon la pente
+  const idle=window.requestIdleCallback?f=>requestIdleCallback(f,{timeout:4000}):f=>setTimeout(f,300);
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(9),3));
+  const step=()=>{const f=mk.shift();try{const sc=new THREE.Scene(),o=new THREE.Mesh(g,f());WARM.push(o.material);sc.add(o);renderer.compile(sc,cam)}catch(e){}if(mk.length)idle(step)};idle(step)}
+I18N.ready.then(()=>{startI18n();setMob();trackLines();renderHome();renderCarnetHome();{let done=false;const go=()=>{if(done||location.hash!=='#accueil')return;done=true;renderTops().catch(()=>{$('#tops').innerHTML=''})};go();addEventListener('hashchange',go)}{const [x,z]=W2(46,-71);cam.position.set(x,2500,z+2500);ctl.target.set(x,0,z)}route();requestAnimationFrame(loop);warmShaders();window.__ok=1;{const bf=document.getElementById('bootfail');if(bf)bf.remove()}});
 }
 </script>
 </body>
