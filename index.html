@@ -1226,7 +1226,7 @@ function placeLabels(){const w=innerWidth,h=innerHeight-56,boxes=[];
   for(const L of labels){if(L.off){L.vis=false;continue}tv.copy(L.p).applyMatrix4((L.par||world).matrixWorld);tv.project(cam);L.sx=(tv.x+1)/2*w;L.sy=(1-tv.y)/2*h;L.vis=tv.z<1&&tv.x>-1.05&&tv.x<1.05&&tv.y>-1.05&&tv.y<1.05}
   const arr=labels.slice().sort((a,b)=>(b.pri||0)-(a.pri||0));
   for(const L of arr){let show=L.vis;
-    if(show&&L.dc){const W=L.w||(L.w=L.el.offsetWidth)||90,H=L.h||(L.h=L.el.offsetHeight)||20,r=[L.sx-W/2-2,L.sy-H-2,L.sx+W/2+2,L.sy+2];if(boxes.some(b=>r[0]<b[2]&&r[2]>b[0]&&r[1]<b[3]&&r[3]>b[1]))show=false;else boxes.push(r)}
+    if(show&&L.dc){const W=L.w||(L.w=L.el.offsetWidth)||90,H=L.h||(L.h=L.el.offsetHeight)||20,mt=L.mt!=null?L.mt:(L.mt=parseFloat(getComputedStyle(L.el).marginTop)||0),r=[L.sx-W/2-2,L.sy-H-2+mt,L.sx+W/2+2,L.sy+2+mt];   // mt : décalage CSS (pastilles)if(boxes.some(b=>r[0]<b[2]&&r[2]>b[0]&&r[1]<b[3]&&r[3]>b[1]))show=false;else boxes.push(r)}
     if(show!==L.shown){L.el.style.display=show?'':'none';L.shown=show}
     if(show){L.el.style.left=L.sx.toFixed(1)+'px';L.el.style.top=L.sy.toFixed(1)+'px'}}}
 
