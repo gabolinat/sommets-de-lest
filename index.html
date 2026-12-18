@@ -2875,8 +2875,8 @@ function fxRegions(){if(HFX.regs)return HFX.regs;const box=$('#fxregions');const
     b.addEventListener('pointerenter',()=>on(true));b.addEventListener('pointerleave',()=>on(false));b.addEventListener('focus',()=>on(true));b.addEventListener('blur',()=>on(false));
     path.addEventListener('pointerenter',()=>on(true));path.addEventListener('pointerleave',()=>on(false));
     const go=()=>{HFX.toMap=true;location.hash='cat-'+c.k};b.onclick=go;path.addEventListener('click',go)}
-  const core=out.filter(o=>o.k!=='baffin'),cp=core.flatMap(o=>o.rings?o.rings.flat():o.pts),xs=cp.map(v=>v.x),zs=cp.map(v=>v.z),cx=(Math.min(...xs)+Math.max(...xs))/2,cz=(Math.min(...zs)+Math.max(...zs))/2,span=Math.max(Math.max(...xs)-Math.min(...xs),(Math.max(...zs)-Math.min(...zs))*cam.aspect);
-  HFX.ov=viewAt(cx,cz,span*(core.some(o=>o.rings)?1.0:1.15)/Math.max(.6,cam.aspect*0.75),0.22,0);
+  const core=out.filter(o=>o.k!=='baffin'),cp=core.flatMap(o=>o.pts),xs=cp.map(v=>v.x),zs=cp.map(v=>v.z),cx=(Math.min(...xs)+Math.max(...xs))/2,cz=(Math.min(...zs)+Math.max(...zs))/2,span=Math.max(Math.max(...xs)-Math.min(...xs),(Math.max(...zs)-Math.min(...zs))*cam.aspect);
+  HFX.ov=viewAt(cx,cz,span*1.15/Math.max(.6,cam.aspect*0.75),0.22,0);
   out.sort((a,b)=>b.area-a.area);out.forEach(o=>svg.appendChild(o.path));   // petites régions par-dessus
   return HFX.regs=out}
 const fxv=new THREE.Vector3();
