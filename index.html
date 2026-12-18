@@ -1281,7 +1281,7 @@ function updPins(){for(const L of labels)if(L.ll){L.p.y=groundY(L.p.x,L.p.z)}}
 function setPins(list){const ids=new Set((list||[]).map(m=>m.id));for(const m of M){const L=m._pin;if(!L)continue;const inC=ids.has(m.id);L.pri=L.base+(inC?100:0);L.el.classList.toggle('dim',!!list&&!inC);L.el.classList.toggle('done',!!CK.p[m.id]);L.off=cur===m}}
 function panelOffset(d){return innerWidth>760&&!$('#panel').classList.contains('hid')?d*0.22:0}
 // mobile : la feuille du bas cache ~la moitié de l'écran → caméra plus plongeante, contenu remonté dans la partie visible
-const mobView=(x,z,d,tilt)=>document.body.classList.contains('mob')&&cam.aspect<1?viewAt(x,z+d*0.26,d,Math.min(tilt,0.6)):viewAt(x,z,d,tilt);
+const mobView=(x,z,d,tilt)=>document.body.classList.contains('mob')&&cam.aspect<1?viewAt(x,z+d*0.15,d,Math.min(tilt,0.6)):viewAt(x,z,d,tilt);
 function frameList(list,minD=60){if(!list.length)return;const P=list.map(m=>W2(m.lat,m.lon));const xs=P.map(p=>p[0]),zs=P.map(p=>p[1]);
   const cx=(Math.min(...xs)+Math.max(...xs))/2,cz=(Math.min(...zs)+Math.max(...zs))/2,span=Math.max(Math.max(...xs)-Math.min(...xs),Math.max(...zs)-Math.min(...zs));
   const d=Math.max(minD,span*1.35/Math.max(.6,cam.aspect*0.75));home=mobView(cx-panelOffset(d),cz,d,0.85);fly(home[0].clone(),home[1].clone(),1800)}
