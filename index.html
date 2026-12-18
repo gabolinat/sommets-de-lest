@@ -775,6 +775,41 @@ body.cine #zLay{opacity:0;pointer-events:none}
 /* thème sombre : les pastilles « encre » (couleur en ligne) deviennent claires pour rester visibles */
 :root[data-theme=dark] [style*="background:#0f1d2e"]{background:var(--ink)!important;color:var(--panel)!important}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) [style*="background:#0f1d2e"]{background:var(--ink)!important;color:var(--panel)!important}}
+/* ======== TÉLÉPHONE : finitions (en-tête, cibles tactiles de 44 px) ======== */
+body.mob #top{gap:6px}
+body.mob #top .logo{flex:0 1 auto;overflow:hidden}
+body.mob #gs{flex:1 1 64px;min-width:56px}
+body.mob #gs input{min-width:0;max-width:100%;padding:7px 6px;min-height:44px}
+body.mob #gs:focus-within{position:absolute;left:10px;right:10px;top:calc(env(safe-area-inset-top) + 6px);z-index:2;background:var(--panel)}
+body.mob #lang{flex:none;min-width:44px;min-height:44px;padding:0 6px;font-size:0}
+body.mob #lang::after{content:attr(lang);font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+body.mob #acct{width:44px;height:44px}
+@media(max-width:380px){body.mob #top{padding-left:8px;padding-right:8px;gap:5px}body.mob #top .logo{font-size:18px;gap:6px}body.mob #top .logo .mark{width:26px;height:18px}}
+body.mob #cX{width:44px;height:44px}
+body.mob .cskip{min-height:44px}
+body.mob .wx{width:44px;height:44px;top:6px;right:6px}
+body.mob #ctrl .lchk{min-height:44px}
+body.mob .back{min-height:44px}
+body.mob .acts button,body.mob .acts a{min-height:44px}
+body.mob .ftog{min-height:44px}
+body.mob .toc a{display:inline-flex;align-items:center;min-height:44px}
+body.mob .sub .lk{display:flex;align-items:center;min-height:44px;margin-top:0}
+body.mob.map #attr a{padding:14px 0}
+body.mob .tb .chk{position:relative}
+body.mob .tb .chk::after{content:'';position:absolute;inset:-7px}
+body.mob #fxregions .fxr::before{content:'';position:absolute;inset:-6px -4px}
+/* accessibilité : texte réservé aux lecteurs d'écran, éléments cachés hors de la tabulation, liens des tableaux */
+.vh{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+h1[tabindex="-1"]:focus,#ctrl:focus,#home:focus,#welh:focus{outline:none}
+.wsw .lglink{color:var(--acc-t)}
+body:not(.mob) #panel.hid{visibility:hidden}
+body:not(.homefx) #home>.fxdown{visibility:hidden}
+body.homefx #hfoot{visibility:hidden;transition:transform .35s cubic-bezier(.2,.8,.2,1),visibility 0s linear .35s}
+body.homefx.footopen #hfoot{visibility:visible;transition:transform .35s cubic-bezier(.2,.8,.2,1),visibility 0s}
+#zLay[aria-expanded=true]{background:var(--ink);color:var(--panel)}
+#fab button[aria-expanded=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.tb a.rowa{color:inherit;text-decoration:none}
+.tb th .ths{border:0;background:none;padding:0;margin:0;font:inherit;color:inherit;letter-spacing:inherit;text-transform:inherit;text-align:inherit;cursor:pointer}
 </style>
 </head>
 <body>
@@ -782,7 +817,7 @@ body.cine #zLay{opacity:0;pointer-events:none}
  <button class="logo" id="logo" aria-label="Sommets de l'Est, accueil"><svg class="mark" viewBox="0 0 32 22" aria-hidden="true"><path d="M1 21 12 3l5 8 3-4 11 14Z" fill="currentColor"/><path d="M20 7l3.6 4.7h-7.2Z" fill="var(--acc-v)"/></svg>Sommets de l'Est</button>
  <div id="crumbs"></div>
  <div class="sp"></div>
- <nav><button data-go="">Carte</button><button data-go="pres">Près de moi</button><button data-go="liste">Sommets</button><button data-go="rando">Randonnées</button><button data-go="voies">Escalade</button><button data-go="carnet">Mon carnet</button><button data-go="amis">Amis</button></nav>
+ <nav aria-label="Navigation principale"><button data-go="">Carte</button><button data-go="pres">Près de moi</button><button data-go="liste">Sommets</button><button data-go="rando">Randonnées</button><button data-go="voies">Escalade</button><button data-go="carnet">Mon carnet</button><button data-go="amis">Amis</button></nav>
  <div id="gs"><input id="gsi" type="search" placeholder="Chercher (sommet, sentier)…" aria-label="Chercher un sommet ou un sentier" autocomplete="off"><div id="gsr" role="listbox"></div></div>
  <button id="lang" lang="en" title="English version" aria-label="Switch to English">English</button><button id="theme" title="Thème clair / sombre" aria-label="Thème Auto : changer de thème">◐</button>
  <button id="acct" data-go="compte" aria-label="Mon compte" title="Se connecter"></button>
@@ -796,19 +831,19 @@ body.cine #zLay{opacity:0;pointer-events:none}
   <div class="hsearch" role="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><input id="hsi" type="search" placeholder="Chercher un sommet, un sentier ou une falaise" aria-label="Chercher un sommet, un sentier ou une falaise" autocomplete="off"><div id="hsr" class="sres" role="listbox"></div></div>
   <div class="qa"><button data-go="">Ouvrir la carte 3D</button><button class="o" data-go="pres">Randonnées près de moi</button><button class="o" data-go="voies">Escalade</button></div>
  </div><div class="rmregions" id="rmregions"></div><p class="fxhint">Faites défiler pour survoler la montagne ↓</p><p class="hcred">Mont Washington en 3D, rendu par le site · images Copernicus Sentinel-2, EOX · sentiers © OpenStreetMap</p></div><div class="fxcards" id="fxcards"></div><div class="fxregions" id="fxregions"></div></div></div>
- <button class="fxdown" id="fxdown" aria-label="Afficher le pied de page" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+ <button class="fxdown" id="fxdown" aria-label="Afficher le pied de page" aria-expanded="false" aria-controls="hfoot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
  <div class="foot in" id="hfoot"><button class="lglink" data-go="legal">Mentions légales, conditions d'utilisation et confidentialité</button> · <button class="lglink" data-go="contact">Nous joindre</button><br>Relief : AWS Terrain Tiles (SRTM, USGS NED, CDEM). Images satellite : Copernicus Sentinel-2 (ESA), étés 2022 à 2024. Sentiers : © contributeurs OpenStreetMap (ODbL), via Overture Maps. Voies d'escalade : OpenBeta. Limites des régions : OpenStreetMap (ODbL) et Natural Earth. Temps de route approximatifs depuis Québec.</div>
 </main>
 
-<div id="stage" role="region" aria-label="Carte en relief 3D"></div>
+<div id="stage" role="region" aria-label="Carte en relief 3D"><p class="vh">Carte 3D interactive, à la souris ou au doigt. Au clavier ou avec un lecteur d'écran, utilisez le panneau de la carte : il donne la liste des régions, des sommets et des sentiers affichés.</p></div>
 <div id="labels" role="region" aria-label="Étiquettes de la carte"></div>
-<div id="cine" aria-hidden="true"><div class="cbar t"></div><div class="cbar b"></div><div class="cvig"></div><div class="cflare"></div>
- <div class="ctitle"><div class="ceye"></div><div class="cname"></div><div class="calt"><span class="cnum">0</span><span class="cm"> m</span></div><div class="cline"></div><div class="csub"></div></div>
+<div id="cine"><div class="cbar t" aria-hidden="true"></div><div class="cbar b" aria-hidden="true"></div><div class="cvig" aria-hidden="true"></div><div class="cflare" aria-hidden="true"></div>
+ <div class="ctitle" aria-hidden="true"><div class="ceye"></div><div class="cname"></div><div class="calt"><span class="cnum">0</span><span class="cm"> m</span></div><div class="cline"></div><div class="csub"></div></div>
  <button class="cskip" type="button">Passer ›</button></div>
 <aside id="panel"><div id="grab" aria-hidden="true"></div><div id="ph"></div><div id="pb"></div></aside>
 <button id="ptog" aria-label="Masquer le panneau" title="Masquer / afficher le panneau">‹</button>
-<div id="ctrl" role="region" aria-label="Couches et réglages de la carte">
- <div class="ch"><b>Couches et réglages</b><button id="cX" aria-label="Fermer les réglages" title="Fermer">✕</button></div>
+<div id="ctrl" role="region" aria-label="Couches et réglages de la carte" tabindex="-1">
+ <div class="ch"><b role="heading" aria-level="2">Couches et réglages</b><button id="cX" aria-label="Fermer les réglages" title="Fermer">✕</button></div>
  <section class="cs"><h3>Fond de carte</h3>
   <div class="fonds" role="group" aria-label="Fond de carte"><button id="mRel" aria-pressed="true"><i class="th th-topo" aria-hidden="true"></i><span>Topo</span></button><button id="mSat" aria-pressed="false"><i class="th th-sat" aria-hidden="true"></i><span>Satellite</span></button></div></section>
  <section class="cs"><h3>Afficher sur la carte</h3>
@@ -825,14 +860,15 @@ body.cine #zLay{opacity:0;pointer-events:none}
   <input id="sun" type="range" min="0" max="359" step="1" value="315">
   <div id="sunbox" hidden><input id="sundate" type="date" aria-label="Date"><input id="suntime" type="range" min="0" max="1435" step="5" value="600" aria-label="Heure"></div></section>
  <section class="cs"><h3>Préférences</h3>
-  <button class="lchk" id="lCine" aria-pressed="true"><span class="bx" aria-hidden="true"></span>Animation en ouvrant un sommet</button></section>
+  <button class="lchk" id="lCine" aria-pressed="true"><span class="bx" aria-hidden="true"></span>Animation en ouvrant un sommet</button>
+  <button class="lchk" id="lKeys" aria-pressed="true"><span class="bx" aria-hidden="true"></span>Raccourcis clavier à une touche</button></section>
  <div id="hint">Glisser : déplacer · Molette : zoom · Clic droit : pivoter<br><span class="kbd">Touches : S satellite · R recentrer · N nord · + / − relief · Échap retour</span></div>
  <button id="comp" hidden title="Boussole : cliquer pour orienter au nord" aria-label="Orienter au nord"><svg viewBox="0 0 44 44"><g id="cneedle"><path d="M22 6 L27 22 L17 22Z" fill="var(--acc)"/><path d="M22 38 L27 22 L17 22Z" fill="currentColor" opacity=".5"/><text x="22" y="5.5" font-size="7" text-anchor="middle" font-weight="800" fill="currentColor">N</text></g></svg></button>
 </div>
 
 <div id="ann" role="status" hidden><span></span><button aria-label="Fermer l'annonce">✕</button></div>
 <div id="readout"></div>
-<div id="zoomb" role="region" aria-label="Zoom et position"><button id="zIn" aria-label="Zoomer" title="Zoomer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d='M12 5v14M5 12h14'/></svg></button><button id="zOut" aria-label="Dézoomer" title="Dézoomer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d='M5 12h14'/></svg></button><button id="zLive" aria-label="Suivre ma position en direct" title="Ma position en direct" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d='M12 2v3M12 19v3M2 12h3M19 12h3'/><circle cx='12' cy='12' r='6.5'/><circle cx='12' cy='12' r='2.2' fill='currentColor'/></svg></button><button id="zComp" class="dsk" aria-label="Orienter au nord" title="Boussole : orienter au nord"><svg viewBox="0 0 44 44" style="width:28px;height:28px;stroke:none" aria-hidden="true"><g id="zneedle"><path d="M22 6 L27 22 L17 22Z" fill="var(--acc)"/><path d="M22 38 L27 22 L17 22Z" fill="currentColor" opacity=".45"/></g></svg></button><button id="reset" class="dsk" aria-label="Recentrer la vue" title="Recentrer la vue (R)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d='M4 12a8 8 0 1 0 2.4-5.7'/><path d='M4 4v4h4'/></svg></button><button id="fs" class="dsk" aria-label="Plein écran" title="Plein écran"><svg viewBox="0 0 24 24" aria-hidden="true"><path d='M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5'/></svg></button></div><button id="zLay" aria-label="Réglages : couches et vue de la carte" title="Couches et réglages (relief, satellite, soleil, repères…)" aria-pressed="false" aria-controls="ctrl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d='m12 3 9 5-9 5-9-5Z'/><path d='m3 13 9 5 9-5'/></svg><span>Réglages</span></button><div id="live" hidden role="status" aria-live="polite"><div class="lv-main"></div><div class="lv-acts"></div><button class="lv-x" aria-label="Arrêter le suivi">✕</button></div>
+<div id="zoomb" role="region" aria-label="Zoom et position"><button id="zIn" aria-label="Zoomer" title="Zoomer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d='M12 5v14M5 12h14'/></svg></button><button id="zOut" aria-label="Dézoomer" title="Dézoomer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d='M5 12h14'/></svg></button><button id="zLive" aria-label="Suivre ma position en direct" title="Ma position en direct" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d='M12 2v3M12 19v3M2 12h3M19 12h3'/><circle cx='12' cy='12' r='6.5'/><circle cx='12' cy='12' r='2.2' fill='currentColor'/></svg></button><button id="zComp" class="dsk" aria-label="Orienter au nord" title="Boussole : orienter au nord"><svg viewBox="0 0 44 44" style="width:28px;height:28px;stroke:none" aria-hidden="true"><g id="zneedle"><path d="M22 6 L27 22 L17 22Z" fill="var(--acc)"/><path d="M22 38 L27 22 L17 22Z" fill="currentColor" opacity=".45"/></g></svg></button><button id="reset" class="dsk" aria-label="Recentrer la vue" title="Recentrer la vue (R)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d='M4 12a8 8 0 1 0 2.4-5.7'/><path d='M4 4v4h4'/></svg></button><button id="fs" class="dsk" aria-label="Plein écran" title="Plein écran"><svg viewBox="0 0 24 24" aria-hidden="true"><path d='M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5'/></svg></button></div><button id="zLay" aria-label="Réglages : couches et vue de la carte" title="Couches et réglages (relief, satellite, soleil, repères…)" aria-expanded="false" aria-controls="ctrl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d='m12 3 9 5-9 5-9-5Z'/><path d='m3 13 9 5 9-5'/></svg><span>Réglages</span></button><div id="live" hidden role="status" aria-live="polite"><div class="lv-main"></div><div class="lv-acts"></div><button class="lv-x" aria-label="Arrêter le suivi">✕</button></div>
 <div id="attr" role="region" aria-label="Sources des données de la carte">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a><span class="src"> · Overture · OpenBeta · Copernicus · <a href="https://s2maps.eu" target="_blank" rel="noopener">Sentinel-2 cloudless par EOX</a> · AWS Terrain Tiles</span> · <a href="#legal">Mentions légales</a> · <a href="#contact">Nous joindre</a></div>
 <div id="wel" role="dialog" aria-modal="true" aria-labelledby="welh" hidden><div class="box"><div class="bd">
  <button class="wx" id="welx" aria-label="Fermer">✕</button>
@@ -869,8 +905,9 @@ body.cine #zLay{opacity:0;pointer-events:none}
  <p style="font-size:14px;color:var(--mute)">Détails : conditions complètes, confidentialité, licences des données et crédits dans les <a href="#legal" id="toslink">mentions légales</a>.</p>
  </div><div class="ft"><button id="tosok">J'ai lu et j'accepte</button></div></div></div>
 <nav id="tabs" aria-label="Navigation"><button data-go="" data-tab="carte"><svg viewBox="0 0 24 24" aria-hidden="true"><path d='M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Z'/><path d='M9 4v14M15 6v14'/></svg>Carte</button><button data-go="pres" data-tab="pres"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx='12' cy='12' r='3.2'/><circle cx='12' cy='12' r='8'/><path d='M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3'/></svg>Près</button><button data-go="rando" data-tab="rando"><svg viewBox="0 0 24 24" aria-hidden="true"><path d='m2 20 7-12 4 6 3-4 6 10Z'/></svg>Randos</button><button data-go="voies" data-tab="esc"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x='7' y='2.5' width='10' height='19' rx='5'/><path d='M12 7v6'/></svg>Escalade</button><button data-go="amis" data-tab="amis"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx='9' cy='8' r='3.5'/><path d='M2.5 20c.8-3.5 3.3-5.5 6.5-5.5s5.7 2 6.5 5.5'/><circle cx='17' cy='9' r='2.8'/><path d='M16 14.6c2.8-.3 4.8 1.4 5.5 4.4'/></svg>Amis</button><button data-go="carnet" data-tab="carnet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d='M5 3h11a3 3 0 0 1 3 3v15H8a3 3 0 0 1-3-3Z'/><path d='M5 18a3 3 0 0 1 3-3h11'/></svg>Carnet</button></nav>
-<div id="fab"><button id="fLay" aria-label="Couches et réglages" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d='m12 3 9 5-9 5-9-5Z'/><path d='m3 13 9 5 9-5'/></svg></button><button id="fComp" aria-label="Orienter au nord"><svg viewBox="0 0 44 44" style="width:30px;height:30px;stroke:none"><g id="fneedle"><path d="M22 6 L27 22 L17 22Z" fill="var(--acc)"/><path d="M22 38 L27 22 L17 22Z" fill="currentColor" opacity=".45"/></g></svg></button><button id="fLoc" aria-label="Près de moi"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx='12' cy='12' r='3.2'/><circle cx='12' cy='12' r='8'/><path d='M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3'/></svg></button><button id="fHome" aria-label="Recentrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d='M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5'/></svg></button></div>
+<div id="fab"><button id="fLay" aria-label="Couches et réglages" aria-expanded="false" aria-controls="ctrl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d='m12 3 9 5-9 5-9-5Z'/><path d='m3 13 9 5 9-5'/></svg></button><button id="fComp" aria-label="Orienter au nord"><svg viewBox="0 0 44 44" style="width:30px;height:30px;stroke:none"><g id="fneedle"><path d="M22 6 L27 22 L17 22Z" fill="var(--acc)"/><path d="M22 38 L27 22 L17 22Z" fill="currentColor" opacity=".45"/></g></svg></button><button id="fLoc" aria-label="Près de moi"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx='12' cy='12' r='3.2'/><circle cx='12' cy='12' r='8'/><path d='M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3'/></svg></button><button id="fHome" aria-label="Recentrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d='M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5'/></svg></button></div>
 <div id="load">Chargement…</div>
+<div id="a11yann" class="vh" aria-live="polite" aria-atomic="true"></div>
 
 <script src="firebase-config.js"></script>
 <script src="vendor/three/three.min.js"></script>
@@ -882,9 +919,9 @@ body.cine #zLay{opacity:0;pointer-events:none}
 <script src="vendor/three/lines/Line2.js"></script>
 <script>/* filet de sécurité : si le programme du site ne démarre pas (bibliothèque bloquée, 3D impossible…), on le dit au lieu d'afficher une page figée */
 window.__ok=0;window.__errs=[];addEventListener('error',function(e){if(e&&e.target&&e.target!==window&&e.target.src){__errs.push('non chargé : '+String(e.target.src).split('/').slice(-2).join('/'))}else if(e&&e.message){__errs.push(e.message+' (l. '+e.lineno+')')}},true);
-addEventListener('load',function(){setTimeout(function(){if(window.__ok||document.getElementById('bootfail'))return;var en=false;try{en=JSON.parse(localStorage.getItem('lang')||'""')==='en'}catch(e){}
+addEventListener('load',function(){setTimeout(function(){if(window.__ok||document.getElementById('bootfail'))return;var en=false;try{var lv=JSON.parse(localStorage.getItem('lang')||'""');en=lv==='en'||(lv!=='fr'&&!/^fr/i.test(navigator.language||'fr'))}catch(e){}
 var d=document.createElement('div');d.id='bootfail';d.setAttribute('role','alert');d.innerHTML=en?'<p><b>The site could not start.</b> Part of the program did not load (slow or blocked connection), or this browser cannot display 3D.</p><button type="button">Reload</button><small>If it keeps happening, try another browser or turn off content blockers for this site.</small>':'<p><b>Le site n\u2019a pas pu démarrer.</b> Une partie du programme ne s\u2019est pas chargée (connexion lente ou bloquée), ou ce navigateur ne peut pas afficher la 3D.</p><button type="button">Recharger</button><small>Si ça recommence, essayez un autre navigateur ou désactivez les bloqueurs de contenu pour ce site.</small>';
-d.querySelector('button').onclick=function(){location.reload()};if(window.__errs.length){var x=document.createElement('code');x.textContent=window.__errs.slice(0,3).join(' · ')+' · 3D : '+(typeof THREE);d.appendChild(x)}document.body.appendChild(d)},10000)});</script>
+d.querySelector('button').onclick=function(){location.reload()};if(window.__errs.length){var x=document.createElement('code');x.textContent=window.__errs.slice(0,3).join(' · ')+' · 3D : '+(typeof THREE);d.appendChild(x)}document.body.appendChild(d);try{var a=document.activeElement;if(!a||a===document.body)d.querySelector('button').focus({preventScroll:true})}catch(e){}},10000)});</script>
 <script>
 {
 // ===== THÈME : une seule couleur d'accent, tout le reste en gris =====
@@ -1044,6 +1081,7 @@ const CATS=[
 
 // ================= OUTILS =================
 const $=s=>document.querySelector(s);
+const A11Y={tok:0,hash:null,h:null,ht:'',prev:null,title:''};   // accessibilité : page annoncée, focus d'avant une fenêtre
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=n=>Number(n).toLocaleString('fr-CA');
 const dec=b=>{const s=atob(b),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return new Int16Array(u.buffer)};
@@ -1065,7 +1103,7 @@ async function getJSON(u,label){kick(2500);
   }finally{$('#load').style.display='none'}
 }
 const hm=h=>{const H=Math.floor(h),m=Math.round((h-H)*60/5)*5;return m===60?`${H+1} h`:H?`${H} h${m?' '+String(m).padStart(2,'0'):''}`:`${m} min`};
-const setHash=h=>{try{history.replaceState(null,'','#'+h)}catch(e){}};
+const setHash=h=>{try{history.replaceState(null,'','#'+h)}catch(e){}a11yRoute()};   // sentier, retour, traceur : même annonce qu'un changement de page
 // enregistrement de fichiers : capacité « downloads » du lecteur Claude, sinon lien classique
 let DL;const dlNS=()=>DL||(DL=(window.claude&&window.claude.use)?window.claude.use('downloads').catch(()=>null):Promise.resolve(null));
 function crc32(u){let c,t=crc32.t;if(!t){t=crc32.t=[];for(let n=0;n<256;n++){c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}}c=-1;for(let i=0;i<u.length;i++)c=t[(c^u[i])&255]^(c>>>8);return (c^-1)>>>0}
@@ -1081,14 +1119,16 @@ const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.par
 // ================= LANGUE : français / English =================
 const LANG=(()=>{const v=LS.get('lang',null);if(v==='fr'||v==='en')return v;return /^fr/i.test(navigator.language||'fr')?'fr':'en'})();
 document.documentElement.lang=LANG==='en'?'en':'fr';
-const I18N={ui:{},names:{},ready:null,on:false};
+const I18N={ui:{},names:{},re:[],ready:null,on:false};
 const NUMRE=/[+−-]?\d+(?:[\u00a0\u202f ]\d{3})*(?:[.,]\d+)?/g;
 const TYPEW={sportive:'sport',sportives:'sport',trad:'trad',moulinette:'top rope',bloc:'boulder',blocs:'boulders',glace:'ice',mixte:'mixed',alpine:'alpine',alpines:'alpine',artificielle:'aid',artificielles:'aid',rocher:'rock'};
 const LVLW={'débutant':'beginner','intermédiaire':'intermediate','avancé':'advanced','expert':'expert'};
 const PREF=[[/^Camping : /,'Campground: '],[/^Stationnement : /,'Parking: '],[/^Chute : /,'Waterfall: '],[/^Belvédère : /,'Lookout: '],[/^Refuge : /,'Hut: '],[/^Abri : /,'Shelter: ']];
+const enNum=x=>x.replace(/,(\d+)$/,'.$1').replace(/(\d)[\u00a0\u202f ](?=\d{3})/g,'$1,');   // 4,2 → 4.2 · 1 234 → 1,234
 function trCore(s){const D=I18N.ui;if(!s)return null;if(D[s]!=null)return D[s];if(I18N.names[s])return I18N.names[s];
-  const nums=s.match(NUMRE);if(nums){const k=s.replace(NUMRE,'#');if(D[k]!=null){let i=0;return D[k].replace(/#/g,()=>nums[i++]??'')}}
+  const nums=s.match(NUMRE);if(nums){const k=s.replace(NUMRE,'#');if(D[k]!=null){let i=0;return D[k].replace(/#/g,()=>enNum(nums[i++]??''))}}
   let m;
+  for(const [re,rep] of I18N.re)if(m=s.match(re))return rep.replace(/\$(\d)/g,(x,i)=>T(m[i]||''));   // motifs « re » de en.json : les morceaux variables sont traduits à leur tour
   for(const [re,rep] of PREF)if(re.test(s))return s.replace(re,rep);
   if(m=s.match(/^Boucle par (.+) et (.+)$/))return `Loop via ${m[1]} and ${m[2]}`;
   if(s==='Boucle sans nom')return 'Unnamed loop';
@@ -1102,9 +1142,10 @@ function trCore(s){const D=I18N.ui;if(!s)return null;if(D[s]!=null)return D[s];i
 function T(s){if(!I18N.on||s==null)return s;const str=String(s),mm=str.match(/^([\s·:]*)([\s\S]*?)([\s·:]*)$/);let lead=mm[1],trail=mm[3],core=mm[2];if(!core)return str;
   {const t0=str.trim(),f=trCore(t0);if(f!=null)return str.match(/^\s*/)[0]+f+str.match(/\s*$/)[0]}
   let r=trCore(core);
-  if(r==null&&core.includes(' · ')){let hit=false;r=core.split(' · ').map(p=>{const x=trCore(p.trim());if(x!=null){hit=true;return x}return p}).join(' · ');if(!hit)r=null}
-  if(r==null&&/ : /.test(core)){const i=core.indexOf(' : '),a=trCore(core.slice(0,i).trim()),b=trCore(core.slice(i+3).trim());if(a!=null||b!=null)r=(a??core.slice(0,i))+': '+(b??core.slice(i+3))}
-  return r==null?str:lead+r+trail}
+  const col=c=>{if(!/ : /.test(c))return null;const i=c.indexOf(' : '),a=trCore(c.slice(0,i).trim()),b=trCore(c.slice(i+3).trim());return a!=null||b!=null?(a??c.slice(0,i))+': '+(b??c.slice(i+3)):null};
+  if(r==null&&core.includes(' · ')){let hit=false;r=core.split(' · ').map(p=>{const x=trCore(p.trim())??col(p);if(x!=null){hit=true;return x}return p}).join(' · ');if(!hit)r=null}
+  if(r==null)r=col(core);
+  return r==null?str:lead+r+trail.replace(/^ +:/,':')}
 const TRD=new WeakMap();
 function trText(n){const v=n.nodeValue;if(TRD.get(n)===v)return;const p=n.parentElement;if(!p||p.closest('script,style,textarea,[data-notr]'))return;const r=T(v);if(r!==v){n.nodeValue=r}TRD.set(n,n.nodeValue)}
 function trEl(el){for(const a of ['title','aria-label','placeholder','alt']){const v=el.getAttribute&&el.getAttribute(a);if(v){const k='_t'+a;if(el[k]===v)continue;const r=T(v);if(r!==v)el.setAttribute(a,r);el[k]=el.getAttribute(a)}}}
@@ -1116,7 +1157,7 @@ function applyDataEN(J){const d=J.data||{};
   if(d.ct)for(const [k,v] of Object.entries(d.ct))CT[k]=v;
   if(d.ice)for(const [k,v] of Object.entries(d.ice))ICECLS[k][0]=v;
   for(const m of M)if(m.t){const r=T(m.t);if(r!==m.t)m.t=r}}
-I18N.ready=LANG==='en'?fetch('i18n/en.json').then(r=>r.json()).then(J=>{I18N.ui=J.ui||{};I18N.on=true;I18N.J=J}).catch(()=>{}):Promise.resolve();
+I18N.ready=LANG==='en'?fetch('i18n/en.json').then(r=>r.json()).then(J=>{I18N.ui=J.ui||{};I18N.re=(J.re||[]).map(([a,b])=>[new RegExp('^'+a+'$'),b]);I18N.on=true;I18N.J=J}).catch(()=>{}):Promise.resolve();
 function startI18n(){if(!I18N.on)return;applyDataEN(I18N.J);document.title=T(document.title);
   trTree(document.body);new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')trText(m.target);else if(m.type==='attributes')trEl(m.target);else m.addedNodes.forEach(trTree)}}).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['title','aria-label','placeholder','alt']});
   const A=window.alert.bind(window),C=window.confirm.bind(window),P=window.prompt.bind(window);window.alert=m=>A(T(m));window.confirm=m=>C(T(m));window.prompt=(m,d)=>P(T(m),d)}
@@ -1403,9 +1444,9 @@ function heading(){return Math.atan2(ctl.target.x-cam.position.x,-(ctl.target.z-
 function faceNorth(){const d=cam.position.clone().sub(ctl.target),hz=Math.hypot(d.x,d.z);fly(ctl.target.clone().add(new THREE.Vector3(0,d.y,hz)),ctl.target.clone(),700)}
 $('#comp').onclick=faceNorth;
 function nudgeRelief(d){exF=Math.max(.3,Math.min(4,Math.round((exF+d)*10)/10));$('#ex').value=exF;$('#exv').textContent='×'+exF.toFixed(1);LS.set('exF',exF);if(rebuild)rebuild()}
-addEventListener('keydown',e=>{if(e.target.closest('input,select,textarea')||e.metaKey||e.ctrlKey||e.altKey)return;const map=document.body.classList.contains('map');
+addEventListener('keydown',e=>{if(e.defaultPrevented||a11yModal()||e.target.closest('input,select,textarea')||e.metaKey||e.ctrlKey||e.altKey)return;const map=document.body.classList.contains('map');
   if(e.key==='Escape'){if(fo){stopFly();return}if(map&&PL.on){closePlanner();return}if(map&&trailOpen>=0){$('#tback').click();return}if(map&&location.hash.startsWith('#m-')&&curCat){location.hash='cat-'+curCat.k;return}location.hash='';return}
-  if(!map)return;const k=e.key.toLowerCase();
+  if(!map||!keysOn)return;const k=e.key.toLowerCase();
   if(k==='s'){if(!$('#mSat').disabled)setMode(mode==='sat'?'rel':'sat')}else if(k==='r')$('#reset').click();else if(k==='n')faceNorth();else if(e.key==='+'||e.key==='=')nudgeRelief(.2);else if(e.key==='-')nudgeRelief(-.2);else return;e.preventDefault()});
 function setMode(m){kick();mode=m;$('#mRel').setAttribute('aria-pressed',m==='rel');$('#mSat').setAttribute('aria-pressed',m==='sat');
   if(terrainMesh){const u=terrainMesh.material.uniforms;u.sat.value=(m==='sat'&&satTex)?1:0;u.tex.value=satTex}if(m==='sat')blendCur()}
@@ -1461,7 +1502,7 @@ async function showExplore(){await mapReady();makePins();leaveMountain();curCat=
   else fly(home[0].clone(),home[1].clone(),1400);
   const reg=CATS.filter(c=>c.g==='r'),alt=CATS.filter(c=>c.g==='a');
   const btn=c=>{const n=M.filter(c.f).length;return `<button class="row" data-go="cat-${c.k}"><span class="n">${esc(c.n)}</span><span class="a">${n}</span><span class="m">${esc(c.d)}</span></button>`};
-  $('#ph').innerHTML=`<h1 class="t">Explorer la carte</h1><p class="sub">Glisser pour vous déplacer, molette ou pincement pour zoomer, clic droit (ou deux doigts) pour pivoter. Cliquez sur un sommet pour l'ouvrir.</p>`;
+  $('#ph').innerHTML=`<h1 class="t">Explorer la carte</h1><p class="sub">${matchMedia('(max-width:760px)').matches?"Glissez un doigt pour vous déplacer, pincez pour zoomer, tournez avec deux doigts pour pivoter. Touchez un sommet pour l'ouvrir.":"Glisser pour vous déplacer, molette ou pincement pour zoomer, clic droit (ou deux doigts) pour pivoter. Cliquez sur un sommet pour l'ouvrir."}</p>`;
   $('#pb').innerHTML=`<button class="row" data-go="pres"><span class="n">◎ Randonnées près de moi</span><span class="a">›</span><span class="m">Les sentiers les plus proches de votre position, en direct.</span></button><h2 class="s">Par région</h2>${reg.map(btn).join('')}<h2 class="s">Par altitude et activité</h2>${alt.map(btn).join('')}
     <h2 class="s">Escalade</h2><button class="row" data-go="esc"><span class="n">Escalade au Québec : roche, glace et bloc</span><span class="a">3 553</span><span class="m">Toutes les voies d'OpenBeta, de Charlevoix (Gros-Bras, Hautes-Gorges) à l'Abitibi, dont 284 voies de glace et de mixte.</span></button>
     <h2 class="s">Défis</h2>${defisHtml(true)}
@@ -1536,23 +1577,28 @@ async function showMountain(m,keepCam,homeFx){const off=()=>homeFx?!HFX.on:locat
   if(!D.h.buffer)D.h=dec(D.h);
   if(off())return;
   await featherPatch(D);if(off())return;
+  const sm=mkSampler(D),size=sm.size*S,EX=EX0,Y=(x,z)=>sm.at(x,z)*S*EX;
+  let best=-1e9,sx=0,sz=0;for(let a=0;a<40;a++)for(let r=0;r<=10;r++){const x=Math.cos(a)*r*4,z=Math.sin(a)*r*4,h=sm.at(x,z);if(h>best){best=h;sx=x;sz=z}}
+  const top=m.id==='montmorency'?new THREE.Vector3(0,Y(0,0),0):new THREE.Vector3(sx,Y(sx,sz),sz);
+  // tubes des sentiers et des falaises préparés par tranches de ≈ 8 ms pendant que la vue actuelle reste affichée (sinon l'image se fige)
+  let tb=performance.now();const pace=async()=>{if(performance.now()-tb<8)return;await new Promise(r=>setTimeout(r,0));tb=performance.now()};
+  const TB=[],CB=[];
+  for(const t of R.t){const col=t.c==='road'?COL.road:COL.h,ms=[];let all=[];
+    for(const f of t.s){const p=drape(f,Y,2);if(p.length>1){ms.push(tube(p,col,1.5,true));all=all.concat(p)}await pace();if(off())return}TB.push({ms,all})}
+  for(const [n,g,b,d,len] of (m.cl||[])){const [x0,z0]=bxz(b,d);const pts=fallLine(sm,Y,top.x+x0,top.z+z0,30,len);CB.push({pts,tu:tube(pts,COL.cl,2.6)});await pace();if(off())return}
   leaveMountain();cur=m;curR=R;curD=D;setPins(curCat?M.filter(curCat.f):null);
   mg=new THREE.Group();world.add(mg);
   const c0=Math.cos(D.lat*D2R),[X0,Z0]=W2(D.lat,D.lon),hw=D.half/c0;KX=1/(1000*S*c0);mg.position.set(X0,0,Z0);mg.scale.set(KX,KX/EX0,KX);
   satTex=tex;setSat(true);
-  const sm=mkSampler(D),size=sm.size*S,EX=EX0;
   const pm=terrain(D.h,D.n,D.n,size,size,S*EX,m.id==='montmorency'?20:50,1);mg.add(pm);setMode(mode);
   HOLE.set(X0-hw*0.996,Z0-hw*0.996,X0+hw*0.996,Z0+hw*0.996);
   PATCH={inside:(x,z)=>Math.abs(x-X0)<hw&&Math.abs(z-Z0)<hw,m:(x,z)=>sm.at((x-X0)/KX,(z-Z0)/KX)};
-  const Y=(x,z)=>sm.at(x,z)*S*EX;curY=Y;curSM=sm;
-  let best=-1e9,sx=0,sz=0;for(let a=0;a<40;a++)for(let r=0;r<=10;r++){const x=Math.cos(a)*r*4,z=Math.sin(a)*r*4,h=sm.at(x,z);if(h>best){best=h;sx=x;sz=z}}
-  const top=m.id==='montmorency'?new THREE.Vector3(0,Y(0,0),0):new THREE.Vector3(sx,Y(sx,sz),sz);
+  curY=Y;curSM=sm;
   curTop=top;const tri=new THREE.Mesh(new THREE.ConeGeometry(5,12,3),new THREE.MeshBasicMaterial({color:0x13242e}));tri.position.copy(top).y+=6;mg.add(tri);
   mlab(top.clone().setY(top.y+16),`<b>${esc(m.n)}</b><small>${fmt(m.alt||Math.round(best))} m</small>`,'lb',null,{pri:1000});
   const ctxPts=[];for(const f of R.x){const p=drape(f,Y,1.2);for(let i=0;i+1<p.length;i++)ctxPts.push(p[i],p[i+1])}
   if(ctxPts.length)mg.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(ctxPts),new THREE.LineBasicMaterial({color:COL.ctx,transparent:true,opacity:.8})));
-  R.t.forEach((t,ti)=>{const col=t.c==='road'?COL.road:COL.h;const grp=new THREE.Group();let all=[];
-    for(const f of t.s){const p=drape(f,Y,2);if(p.length>1){grp.add(tube(p,col,1.5,true));all=all.concat(p)}}
+  R.t.forEach((t,ti)=>{const col=t.c==='road'?COL.road:COL.h;const grp=new THREE.Group();const {ms,all}=TB[ti];for(const o of ms)grp.add(o);
     // tronçon principal (le plus long), orienté du bas vers le haut, comme le profil
     let mainF=null,bl=-1;for(const f of t.s){let L=0;for(let i=0;i+3<f.length;i+=2)L+=Math.hypot(f[i+2]-f[i],f[i+3]-f[i+1]);if(L>bl){bl=L;mainF=f}}
     let main=mainF?drape(mainF,Y,2):[];if(main.length>1&&main[0].y>main[main.length-1].y)main.reverse();
@@ -1562,9 +1608,9 @@ async function showMountain(m,keepCam,homeFx){const off=()=>homeFx?!HFX.on:locat
     const b=new THREE.Mesh(new THREE.SphereGeometry(4,12,10),new THREE.MeshBasicMaterial({color:col}));b.position.set(x,y+18,z);grp.add(b);mg.add(grp);
     const it={kind:'c',d:c,obj:grp,col,pts:[b.position.clone()]};items.push(it);
     it.L=mlab(new THREE.Vector3(x,y+24,z),`<b>${esc(short(c.n))}</b><small>${c.r.length}</small>`,'lb'+(c.k==='g'?' ice':''),()=>pick(items.indexOf(it),true),{pri:100+c.r.length})}
-  for(const [n,g,b,d,len] of (m.cl||[])){const [x0,z0]=bxz(b,d);const pts=fallLine(sm,Y,top.x+x0,top.z+z0,30,len);const grp=new THREE.Group();grp.add(tube(pts,COL.cl,2.6));
+  (m.cl||[]).forEach(([n,g,b,d,len],ci)=>{const {pts,tu}=CB[ci];const grp=new THREE.Group();grp.add(tu);
     const cap=new THREE.Mesh(new THREE.SphereGeometry(3.2,10,8),new THREE.MeshBasicMaterial({color:COL.cl}));cap.position.copy(pts[0]);grp.add(cap);mg.add(grp);
-    items.push({kind:'cl',d:{n,g,len},obj:grp,col:COL.cl,pts})}
+    items.push({kind:'cl',d:{n,g,len},obj:grp,col:COL.cl,pts})});
   // vue de départ : à ≈ 9 km, face au versant le plus intéressant
   const ice=items.find(i=>i.kind==='cl'||(i.kind==='c'&&i.d.k==='g'));
   const vb=ice?Math.atan2(ice.pts[0].x-top.x,-(ice.pts[0].z-top.z)):150*D2R;
@@ -1592,7 +1638,7 @@ function focusOn(k){const p=items[k].pts.map(toW);const bb=new THREE.Box3().setF
   const off=cam.position.clone().sub(ctl.target).setLength(Math.max(220*KX,Math.min(1000*KX,sz*1.3)));fly(ctr.clone().add(off),ctr,900)}
 function pick(k,focus){sel=k;hl(k);if(k<0||!focus)return;focusOn(k);
   const it=items[k];if(it.kind==='t'){openTrail(k,true);return}
-  const b=document.querySelector(`[data-k="${k}"]`);if(b){const d=b.closest('details');if(d)d.open=true;b.scrollIntoView({block:'nearest',behavior:'smooth'})}}
+  const b=document.querySelector(`[data-k="${k}"]`);if(b){const d=b.closest('details');if(d)d.open=true;b.scrollIntoView({block:'nearest',behavior:a11ySm()})}}
 
 // --- outils sur le tronçon principal ---
 let curD=null,curY=null,curSM=null,mark=null,fo=null;
@@ -1639,7 +1685,7 @@ const pgGlace=async()=>{page(`<h1>État de la glace (estimation)</h1>${ICEWARN}<
   page(`<h1>État de la glace (estimation)</h1>${ICEWARN}
    <p class="sub">${rows.length} sites de glace et de mixte. En ce moment : ${cnt('good')} « probables », ${cnt('maybe')} « possibles », ${cnt('thin')} « en formation », ${cnt('none')} « pas de glace probable »${cnt('off')?`, ${cnt('off')} hors saison`:''}. Mis à jour toutes les 3 heures environ.</p>
    <div style="overflow-x:auto"><table class="tb"><thead><tr><th>Site</th><th>Région</th><th>Estimation</th><th class="num">Indice de gel</th><th>14 jours</th><th>À noter</th></tr></thead><tbody>
-   ${rows.map(({s,e})=>{const [lab,col]=ICECLS[e.cls];return `<tr class="cl" data-go="esc-${s.i}"><td><b>${esc(s.n)}</b><br><small class="sub">${(s.k.g||0)+(s.k.x||0)} voies de glace ou de mixte</small></td><td>${esc(s.g)}</td><td><span class="iceb" style="background:${col}">${esc(lab)}</span></td><td class="num">${e.I}</td><td>${iceSpark(e)}</td><td>${e.thaw?'Redoux récent':''}${e.warmNext?(e.thaw?' · ':'')+'Redoux prévu':''}</td></tr>`}).join('')}
+   ${rows.map(({s,e})=>{const [lab,col]=ICECLS[e.cls];return `<tr class="cl" data-go="esc-${s.i}"><td><b><a class="rowa" href="./#esc-${s.i}">${esc(s.n)}</a></b><br><small class="sub">${(s.k.g||0)+(s.k.x||0)} voies de glace ou de mixte</small></td><td>${esc(s.g)}</td><td><span class="iceb" style="background:${col}">${esc(lab)}</span></td><td class="num">${e.I}</td><td>${iceSpark(e)}</td><td>${e.thaw?'Redoux récent':''}${e.warmNext?(e.thaw?' · ':'')+'Redoux prévu':''}</td></tr>`}).join('')}
    </tbody></table></div><p class="note">Températures : <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a> (CC BY 4.0), modèle météo au point du site. Indice de gel : somme des degrés sous 0 °C des trois dernières semaines, réduite par les journées de redoux. Méthode maison, non validée.</p>`)};
 
 // ================= VIDÉO DE LA CINÉMATIQUE (téléchargement) =================
@@ -1752,6 +1798,8 @@ $('#cine').addEventListener('pointerdown',e=>{e.preventDefault();cineEnd()});
 addEventListener('keydown',e=>{if(CINE&&(e.key==='Escape'||e.key===' '||e.key==='Enter')){e.preventDefault();cineEnd()}},true);
 addEventListener('hashchange',()=>{if(CINE&&!location.hash.startsWith('#m-'))cineEnd(true)});
 $('#lCine').setAttribute('aria-pressed',cineOn);$('#lCine').onclick=()=>{cineOn=!cineOn;LS.set('cine',cineOn);$('#lCine').setAttribute('aria-pressed',cineOn);if(!cineOn)cineEnd()};
+let keysOn=LS.get('keys',true)!==false;   // raccourcis à une touche (S, R, N, +, −, /) : désactivables (WCAG 2.1.4)
+$('#lKeys').setAttribute('aria-pressed',keysOn);$('#lKeys').onclick=()=>{keysOn=!keysOn;LS.set('keys',keysOn);$('#lKeys').setAttribute('aria-pressed',keysOn)};
 function stopFly(){if(!fo)return;fo=null;const b=$('#fly');if(b)b.textContent='▶ Survol 3D';ctl.enabled=true}
 function startFly(k){const it=items[k];if(!it.main||it.main.length<2)return;it.cum=it.cum||cumul(it.main);const L=it.cum[it.cum.length-1];
   fo={k,s:performance.now(),dur:Math.max(9000,Math.min(45000,L/45*1000))};tw=null;ctl.enabled=false;const b=$('#fly');if(b)b.textContent='■ Arrêter le survol'}
@@ -1763,7 +1811,7 @@ renderer.domElement.addEventListener('pointerdown',()=>stopFly());
 function gpx(it,ar){const t=it.d,c=Math.cos(curD.lat*D2R);let pts=it.main||[];if(pts.length<2)return;if(ar)pts=pts.concat(pts.slice(0,-1).reverse());
   let o='';for(const v of pts){const la=curD.lat-v.z/S/111320,lo=curD.lon+v.x/S/(111320*c),e=Math.round(curSM.at(v.x,v.z));o+=`<trkpt lat="${la.toFixed(6)}" lon="${lo.toFixed(6)}"><ele>${e}</ele></trkpt>\n`}
   const nm=`${t.n} – ${ar?'aller-retour':'montée'}`;
-  const x=`<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Sommets de l'Est" xmlns="http://www.topografix.com/GPX/1/1"><metadata><name>${esc(nm)}</name><desc>${esc(cur.n)} · tracé © contributeurs OpenStreetMap (ODbL), altitudes du modèle de terrain</desc></metadata><trk><name>${esc(nm)}</name><type>hiking</type><trkseg>\n${o}</trkseg></trk></gpx>`;
+  const x=`<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Sommets de l'Est" xmlns="http://www.topografix.com/GPX/1/1"><metadata><name>${esc(nm)}</name><desc>${esc(cur.n)} · ${esc(T('tracé © contributeurs OpenStreetMap (ODbL), altitudes du modèle de terrain'))}</desc></metadata><trk><name>${esc(nm)}</name><type>hiking</type><trkseg>\n${o}</trkseg></trk></gpx>`;
   saveFile(norm(t.n).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,50)+(ar?'-aller-retour':'-montee')+'.gpx',x,true)}
 function markDone(){document.querySelectorAll('#tl .rt').forEach(b=>{const k=+b.dataset.k,ok=b.querySelector('.ok');if(ok)ok.textContent=CK.t[cur.id+'/'+k]?'✓ ':CK.tw[cur.id+'/'+k]?'★ ':''})}
 
@@ -1835,7 +1883,7 @@ function openTrail(k,fresh){
    <p class="note">Distance mesurée sur le tracé OpenStreetMap, dans la zone autour du sommet (un long sentier peut continuer au-delà). Dénivelé et pentes calculés sur un modèle de terrain de ≈ 60 m, lissé : les vrais chiffres GPS peuvent être un peu plus élevés. Temps selon la norme DIN 33466 (4 km/h, 300 m/h en montée, 500 m/h en descente) ajustée à votre rythme, sans les pauses. Calories : estimation grossière. Le fichier GPX reprend le tracé OpenStreetMap simplifié, avec les altitudes du modèle.</p>`;
   $('#tback').onclick=()=>{stopFly();setMark(null);trailOpen=-1;sel=-1;hl(-1);setHash('m-'+cur.id);renderPanelMountain(cur,null,curR);$('#pb').scrollTop=listScroll};
   $('#fly').onclick=()=>{if(fo)stopFly();else startFly(k)};
-  $('#gpx').onclick=()=>{const g=$('#garmin');g.open=true;g.scrollIntoView({behavior:'smooth',block:'start'})};
+  $('#gpx').onclick=()=>{const g=$('#garmin');g.open=true;g.scrollIntoView({behavior:a11ySm(),block:'start'})};
   $('#trep').onclick=()=>report(`Sentier « ${t.n} » (${m.n})`);{const rb=$('#revs');if(rb){if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();loadReviews(m,k,t)}},{rootMargin:'300px'});io.observe(rb)}else loadReviews(m,k,t)}}fillKeyInfo(m,k,t);$('#oplan').onclick=()=>planOuting(m,k,t);$('#g1').onclick=()=>gpx(it,false);$('#g2').onclick=()=>gpx(it,true);
   bindPace(()=>openTrail(k,false));bindTrip(()=>{const st=$('#pb').scrollTop;openTrail(k,false);$('#pb').scrollTop=st});
   drawProfile(t);$('#pb').scrollTop=0;
@@ -1883,7 +1931,7 @@ function renderPanelMountain(m,dem,R){
   if(trs.length)h+=`<div id="loops"><h2 class="s">Boucles suggérées</h2><p class="sub">Calcul en cours…</p></div>`;
   if(trs.length)h+=`<h2 class="s">Randonnées · ${trs.length}</h2><div class="tools"><input id="q" type="search" placeholder="Chercher un sentier" aria-label="Chercher un sentier"><select id="sort" aria-label="Trier"><option value="up">Dénivelé</option><option value="km">Distance</option><option value="t">Durée</option><option value="hi">Altitude</option><option value="n">Nom</option></select></div>
    <div class="tools"><label class="sub" style="flex:1">Temps selon mon rythme</label>${paceSel()}</div>
-   <div id="tl">${trs.map(it=>{const t=it.d,[dl,dc]=diff(t);return `<button class="rt" data-k="${idx(it)}" data-n="${esc(norm(t.n))}"><i style="background:${it.col}"></i><span class="t"><span class="ok"></span>${esc(t.n)}</span><span class="g"><span class="tag" style="background:${dc}" title="${dl}"></span>${t.km.toLocaleString('fr-CA')} km · +${fmt(t.up)} m · ${fmt(t.hi)} m max · ${hm(TT(t.km,t.up,t.dn))}</span></button>`}).join('')}</div>`;
+   <div id="tl">${trs.map(it=>{const t=it.d,[dl,dc]=diff(t);return `<button class="rt" data-k="${idx(it)}" data-n="${esc(norm(t.n))}"><i style="background:${it.col}"></i><span class="t"><span class="ok"></span>${esc(t.n)}</span><span class="g"><span class="tag" style="background:${dc}" title="${dl}"></span><span class="vh">${dl} · </span>${t.km.toLocaleString('fr-CA')} km · +${fmt(t.up)} m · ${fmt(t.hi)} m max · ${hm(TT(t.km,t.up,t.dn))}</span></button>`}).join('')}</div>`;
   else h+=`<h2 class="s">Randonnées</h2><p class="sub">Aucun sentier nommé n'est cartographié ici dans OpenStreetMap.</p>`;
   if(iceC.length||cls.length)h+=`<div id="miceest" class="iceslot"></div>`;
   if(iceC.length)h+=`<h2 class="s">Escalade de glace · OpenBeta</h2>`+(rockC.length?'':ctypesHelp())+iceC.map(crag).join('');
@@ -2053,7 +2101,7 @@ function findLoops(){if(LOOPS[cur.id])return LOOPS[cur.id];if(!G||G.id!==cur.id)
     const upL=Dt.dist[t];if(sh/tot>0.3||tot>upL*2.4)continue;
     const r=routeOf([up,dn]);if(r.km<1.5||r.km>32)continue;if(out.some(o=>Math.abs(o.r.km-r.km)<r.km*0.04&&Math.abs(o.r.up-r.up)<40))continue;out.push({segs:[up,dn],wps:[t,S0,t],r})}
   out.sort((a,b)=>a.r.km-b.r.km);return LOOPS[cur.id]=out.slice(0,6)}
-function loopName(r){const n=r.names.slice(0,2);return n.length?'Boucle par '+n.join(' et '):'Boucle sans nom'}
+function loopName(r){const n=r.names.slice(0,2);return n.length?(I18N.on?'Loop via '+n.join(' and '):'Boucle par '+n.join(' et ')):'Boucle sans nom'}   // en anglais directement : un nom de sentier peut contenir « et »
 function renderLoops(){const box=$('#loops');if(!box||!cur)return;let L;try{L=findLoops()}catch(e){console.error(e);L=[]}
   box.innerHTML=`<h2 class="s">Boucles suggérées${L.length?' · '+L.length:''}</h2>`+(L.length?L.map((o,i)=>{const r=o.r;return `<button class="rt" data-loop="${i}"><i style="background:${PAL.ink}">${i+1}</i><span class="t">${esc(loopName(r))}</span><span class="g">${r.km.toLocaleString('fr-CA')} km · +${fmt(r.up)} m · ${hm(TT(r.km,r.up,r.dn))} · départ à ${fmt(G.el[o.wps[0]]|0)} m</span></button>`}).join('')
    +`<p class="note" style="margin-top:6px">Calculées automatiquement sur le réseau de sentiers OpenStreetMap : montée et descente par des chemins différents. Vérifiez qu'ils sont ouverts.</p>`:`<p class="sub">Aucune boucle évidente jusqu'au sommet. Essayez « Tracer un itinéraire ».</p>`);
@@ -2172,7 +2220,7 @@ const DEFIS=[
 const defDone=k=>defEntries(k).filter(e=>CK.p[e.key]).length;
 function defisHtml(compact){return DEFIS.map(d=>{const E=defEntries(d.k),n=E.filter(e=>CK.p[e.key]).length;return `<button class="row" data-go="defi-${d.k}"><span class="n">${esc(d.n)}</span><span class="a">${n} / ${E.length}</span>${compact?'':`<span class="m">${esc(d.d)}</span>`}<span class="m" style="display:block"><span class="prog" style="display:block;width:100%"><i style="width:${n/E.length*100}%"></i></span></span></button>`}).join('')}
 async function showDefi(d){await mapReady();makePins();leaveMountain();curCat=null;const E=defEntries(d.k);setPins(E.filter(e=>e.m).map(e=>e.m));
-  for(const e of E)if(!e.m){const [x,z]=W2(e.lat,e.lon);e.L=addLabel(new THREE.Vector3(x,0,z),`<b>${esc(e.n)}</b><small>${fmt(e.a)} m</small>`,'lb pin dpin'+(CK.p[e.key]?' done':''),()=>{const b=document.querySelector(`[data-dk="${CSS.escape(e.key)}"]`);if(b){b.scrollIntoView({block:'center',behavior:'smooth'});b.classList.add('on');setTimeout(()=>b.classList.remove('on'),1500)}},{dc:true,pri:50+e.a/100,ll:1})}
+  for(const e of E)if(!e.m){const [x,z]=W2(e.lat,e.lon);e.L=addLabel(new THREE.Vector3(x,0,z),`<b>${esc(e.n)}</b><small>${fmt(e.a)} m</small>`,'lb pin dpin'+(CK.p[e.key]?' done':''),()=>{const b=document.querySelector(`[data-dk="${CSS.escape(e.key)}"]`);if(b){b.scrollIntoView({block:'center',behavior:a11ySm()});b.classList.add('on');setTimeout(()=>b.classList.remove('on'),1500)}},{dc:true,pri:50+e.a/100,ll:1})}
   frameList(E,40);const n=E.filter(e=>CK.p[e.key]).length;
   $('#ph').innerHTML=`<button class="back" data-go="">← Toute la carte</button><h1 class="t">${esc(d.n)}</h1><p class="sub">${esc(d.d)}</p><div class="prog"><i style="width:${n/E.length*100}%"></i></div><p class="sub"><b>${n} / ${E.length}</b> sommets gravis</p>`;
   $('#pb').innerHTML=E.map(e=>`<div class="drow" data-dk="${esc(e.key)}">${ckBtn('p',e.key,'','','','1')}<button class="row" ${e.m?`data-go="m-${e.m.id}"`:`data-fly="${e.lat},${e.lon}"`}><span class="n">${esc(e.n)}</span><span class="a">${fmt(e.a)} m</span><span class="m">${e.m?'Fiche 3D, sentiers et GPX':'Sommet de la liste (pas encore de fiche détaillée)'}</span></button></div>`).join('')
@@ -2246,7 +2294,7 @@ async function showClimbs(){await mapReady();makePins();const S=await climbData(
   $('#cseg').querySelectorAll('button').forEach(b=>b.onclick=()=>{climbF=b.dataset.cf;$('#cseg').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));draw()})}
 async function showClimbSite(i){await mapReady();makePins();const S=await climbData(),s=S[i];if(!s){location.replace('#esc');return}leaveMountain();curCat=null;setPins([]);climbPins(S,s);
   const [x,z]=W2(s.la,s.lo),v=viewAt(x-panelOffset(9),z,9,0.85);home=v;fly(v[0],v[1],1600);
-  if(s.c.length>1)for(const c of s.c){const [cx,cz]=W2(c.la,c.lo);addLabel(new THREE.Vector3(cx,0,cz),`<b>${esc(short(c.n))}</b><small>${c.r.length}</small>`,'lb',()=>{const d=document.querySelector(`[data-cu="${c.u}"]`);if(d){d.open=true;d.scrollIntoView({block:'start',behavior:'smooth'})}},{dc:true,pri:150,ll:1})}
+  if(s.c.length>1)for(const c of s.c){const [cx,cz]=W2(c.la,c.lo);addLabel(new THREE.Vector3(cx,0,cz),`<b>${esc(short(c.n))}</b><small>${c.r.length}</small>`,'lb',()=>{const d=document.querySelector(`[data-cu="${c.u}"]`);if(d){d.open=true;d.scrollIntoView({block:'start',behavior:a11ySm()})}},{dc:true,pri:150,ll:1})}
   const near=M.map(m=>[m,Math.hypot((m.lat-s.la)*111,(m.lon-s.lo)*111*Math.cos(s.la*D2R))]).filter(a=>a[1]<9).sort((a,b)=>a[1]-b[1])[0];
   const done=s.c.reduce((a,c)=>a+c.r.filter(r=>CK.v[r[4]]).length,0);
   $('#ph').innerHTML=`<button class="back" data-go="esc">← Carte de l'escalade</button><h1 class="t">${esc(s.n)}</h1><p class="sub">${esc(s.g)} · ${s.nr} voie${s.nr>1?'s':''}${done?` · ${done} faite${done>1?'s':''}`:''}</p>${cStatsHtml(s.st,1)}${ctypesHelp()}
@@ -2286,7 +2334,7 @@ async function renderNear(frame){if(location.hash!=='#pres')return;const T=hikes
   if(location.hash!=='#pres')return;
   setPins(ms.map(o=>o.m));
   const dist=km=>`${km<10?km.toLocaleString('fr-CA',{maximumFractionDigits:1}):fmt(Math.round(km))} km · ≈ ${hm(driveH(km))} de route`;
-  $('#pb').innerHTML=(hk.length?`<h2 class="s">Randonnées les plus proches · ${hk.length}</h2>`+hk.map(({t,km,h})=>{const [dl,dc]=diff(t);return `<button class="rt" data-go="m-${t.id}/t-${t.i}"><i style="background:${COL.h}"></i><span class="t">${esc(t.n)}</span><span class="g"><span class="tag" style="background:${dc}" title="${dl}"></span>${esc(t.m.n)} · ${t.km.toLocaleString('fr-CA')} km · +${fmt(t.up)} m · ${hm(h)} aller-retour<br>${dist(km)}</span></button>`}).join('')
+  $('#pb').innerHTML=(hk.length?`<h2 class="s">Randonnées les plus proches · ${hk.length}</h2>`+hk.map(({t,km,h})=>{const [dl,dc]=diff(t);return `<button class="rt" data-go="m-${t.id}/t-${t.i}"><i style="background:${COL.h}"></i><span class="t">${esc(t.n)}</span><span class="g"><span class="tag" style="background:${dc}" title="${dl}"></span><span class="vh">${dl} · </span>${esc(t.m.n)} · ${t.km.toLocaleString('fr-CA')} km · +${fmt(t.up)} m · ${hm(h)} aller-retour<br>${dist(km)}</span></button>`}).join('')
      :`<p class="sub">Aucune randonnée du site dans un rayon de ${nearMax} km${nearDur?' pour cette durée':''}. Agrandissez le rayon.</p>`)
    +(ms.length?`<h2 class="s">Sommets autour de vous</h2>`+ms.slice(0,12).map(({m,km})=>`<button class="row" data-go="m-${m.id}"><span class="n">${esc(m.n)}</span><span class="a">${fmt(m.alt||m.dem)} m</span><span class="m">${dist(km)} · ${m.c.h} sentiers</span></button>`).join(''):'')
    +(cs.length?`<h2 class="s">Escalade à proximité</h2>`+cs.map(({s,km})=>`<button class="row" data-go="esc-${s.i}"><span class="n">${esc(s.n)}</span><span class="a">${s.nr} voies</span><span class="m">${dist(km)}</span></button>`).join(''):'')
@@ -2301,11 +2349,13 @@ meLabel();
 // ================= VERSION TÉLÉPHONE : onglets, panneau glissant, boutons ronds =================
 const MQ=matchMedia('(max-width:760px)');let MOB=MQ.matches,SHEET='half',VO=0;
 const isStandalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone;
-function setMob(){MOB=MQ.matches;document.body.classList.toggle('mob',MOB);if(!MOB){document.body.classList.remove('ctrl');document.documentElement.style.removeProperty('--sheet');cam.clearViewOffset();VO=0}else setSheet(SHEET);resize()}
+function setMob(){MOB=MQ.matches;document.body.classList.toggle('mob',MOB);$('#gsi').placeholder=MOB?'Chercher':'Chercher (sommet, sentier)…';$('#hsi').placeholder=MOB?'Sommet, sentier ou falaise':'Chercher un sommet, un sentier ou une falaise';if(!MOB){document.body.classList.remove('ctrl');document.documentElement.style.removeProperty('--sheet');cam.clearViewOffset();VO=0}else setSheet(SHEET);resize()}
 MQ.addEventListener?MQ.addEventListener('change',setMob):MQ.addListener(setMob);
 const tabH=()=>$('#tabs').offsetHeight||60,availH=()=>innerHeight-56-tabH();
 function peekPx(){const t=$('#ph .t'),p=$('#panel');if(!t||!p.offsetHeight)return 120;const r=t.getBoundingClientRect(),q=p.getBoundingClientRect();return Math.max(96,Math.round(r.bottom-q.top+14))}
-function sheetPx(st){const H=availH();return st==='peek'?Math.round(Math.min(peekPx(),H*0.45)):st==='full'?H-6:Math.round(H*0.5)}
+function sheetPx(st){const H=availH();return st==='peek'?Math.round(Math.min(peekPx(),H*0.45)):st==='full'?H-6:Math.round(Math.min(H-6,Math.max(H*0.5,halfMin())))}
+function halfMin(){const ph=$('#ph'),g=$('#grab');return (ph?ph.offsetHeight:0)+(g?g.offsetHeight:0)+88}   // à mi-hauteur, l'en-tête du panneau tient en entier et laisse voir le début du contenu
+if(window.ResizeObserver)new ResizeObserver(()=>{if(MOB&&SHEET==='half'&&!$('#panel').classList.contains('drag'))setSheet('half')}).observe($('#ph'));   // l'en-tête change de taille (contenu chargé) : on réajuste
 function setSheet(st){SHEET=st;document.body.classList.toggle('sfull',st==='full');if(!MOB)return;document.documentElement.style.setProperty('--sheet',sheetPx(st)+'px');$('#panel').dataset.sheet=st}
 // glisser la poignée (ou l'en-tête) pour monter / descendre le panneau
 {let y0=0,h0=0,moved=false,on=false,t0=0;
@@ -2316,16 +2366,16 @@ function setSheet(st){SHEET=st;document.body.classList.toggle('sfull',st==='full
    const c=['peek','half','full'].map(st=>[st,Math.abs(sheetPx(st)-h)]).sort((a,b)=>a[1]-b[1])[0][0];setSheet(c)};
  for(const el of [$('#grab'),$('#ph')]){el.addEventListener('pointerdown',start);el.addEventListener('pointermove',move);el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end)}}
 // toucher la carte : on replie le panneau et les réglages pour voir la carte
-renderer.domElement.addEventListener('pointerdown',()=>{if(!MOB)return;document.body.classList.remove('ctrl');$('#fLay').setAttribute('aria-pressed',false);if(SHEET!=='peek')setSheet('peek')});
-$('#fLay').onclick=()=>{const o=!document.body.classList.contains('ctrl');document.body.classList.toggle('ctrl',o);$('#fLay').setAttribute('aria-pressed',o)};
-$('#fComp').onclick=faceNorth;$('#cX').onclick=()=>{if(document.body.classList.contains('mob')){document.body.classList.remove('ctrl');$('#fLay').setAttribute('aria-pressed',false)}else if(document.body.classList.contains('ctrlopen'))$('#zLay').click()};$('#zComp').onclick=faceNorth;
-{const zl=$('#zLay'),setL=o=>{document.body.classList.toggle('ctrlopen',o);zl.setAttribute('aria-pressed',o);LS.set('ctrlOpen',o)};setL(LS.get('ctrlOpen',false)===true);zl.onclick=()=>setL(!document.body.classList.contains('ctrlopen'))}$('#fLoc').onclick=()=>{location.hash='pres'};$('#fHome').onclick=()=>$('#reset').click();
+renderer.domElement.addEventListener('pointerdown',()=>{if(!MOB)return;document.body.classList.remove('ctrl');$('#fLay').setAttribute('aria-expanded',false);if(SHEET!=='peek')setSheet('peek')});
+$('#fLay').onclick=()=>{const o=!document.body.classList.contains('ctrl');document.body.classList.toggle('ctrl',o);$('#fLay').setAttribute('aria-expanded',o);if(o)ctrlFocus()};
+$('#fComp').onclick=faceNorth;$('#cX').onclick=()=>{if(document.body.classList.contains('mob')){document.body.classList.remove('ctrl');$('#fLay').setAttribute('aria-expanded',false);$('#fLay').focus()}else if(document.body.classList.contains('ctrlopen')){$('#zLay').click();$('#zLay').focus()}};$('#zComp').onclick=faceNorth;
+{const zl=$('#zLay'),setL=o=>{document.body.classList.toggle('ctrlopen',o);zl.setAttribute('aria-expanded',o);LS.set('ctrlOpen',o)};setL(LS.get('ctrlOpen',false)===true);zl.onclick=()=>{const o=!document.body.classList.contains('ctrlopen');setL(o);if(o)ctrlFocus()}}$('#fLoc').onclick=()=>{location.hash='pres'};$('#fHome').onclick=()=>$('#reset').click();
 // décalage de la vue : le centre de la carte reste au milieu de la partie visible (au-dessus du panneau)
 function mobOffset(){if(!MOB||!document.body.classList.contains('map')){if(VO){VO=0;cam.clearViewOffset()}return}
   const cover=($('#panel').offsetHeight||0)+tabH(),tgt=Math.min(cover,availH()*0.7)/2;VO+=(tgt-VO)*0.25;if(Math.abs(tgt-VO)<0.5)VO=tgt;
   const w=innerWidth,h=innerHeight-56;cam.setViewOffset(w,h,0,Math.round(VO),w,h)}
 function mobRoute(h){const tab=h==='pres'?'pres':h==='rando'?'rando':h==='carnet'?'carnet':(h==='amis'||h.startsWith('ami-'))?'amis':(h==='esc'||h==='voies'||h==='glace'||h.startsWith('esc-'))?'esc':(h==='accueil'||h==='liste')?'':'carte';
-  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));document.body.classList.remove('ctrl');$('#fLay').setAttribute('aria-pressed',false);
+  document.querySelectorAll('#tabs button').forEach(b=>{b.classList.toggle('on',b.dataset.tab===tab);if(b.dataset.tab===tab)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});document.querySelectorAll('#top nav button').forEach(b=>{if(b.dataset.go===h)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});document.body.classList.remove('ctrl');$('#fLay').setAttribute('aria-expanded',false);
   if(MOB)setTimeout(()=>setSheet(h===''||h.endsWith('/plan')?'peek':'half'),60)}
 
 
@@ -2399,7 +2449,7 @@ PG.legal=()=>{page(`<div class="legal"><h1>Mentions légales</h1><p class="sub">
  <p>Droit applicable : lois du Québec et lois fédérales du Canada qui s'y appliquent.</p>
  <div class="qa"><button class="o" id="lgreset">Revoir la fenêtre des conditions</button></div></div>`);
   $('#lgreset').onclick=()=>{LS.set('tos',null);showTos()};
-  document.querySelectorAll('.legal .toc a').forEach(a=>a.onclick=e=>{e.preventDefault();const t=document.getElementById(a.getAttribute('href').slice(1));if(t)t.scrollIntoView({behavior:'smooth'})})};
+  document.querySelectorAll('.legal .toc a').forEach(a=>a.onclick=e=>{e.preventDefault();const t=document.getElementById(a.getAttribute('href').slice(1));if(t){t.scrollIntoView({behavior:a11ySm()});if(!t.hasAttribute('tabindex'))t.setAttribute('tabindex','-1');t.focus({preventScroll:true})}})};
 function showTos(){$('#tos').hidden=false;setTimeout(()=>$('#tosok').focus(),50)}
 $('#tosok').onclick=()=>{LS.set('tos',TOSV);$('#tos').hidden=true;maybeWelcome()};
 $('#toslink').onclick=()=>{$('#tos').hidden=true};
@@ -2409,8 +2459,8 @@ function page(html){document.body.classList.add('pg');document.body.classList.re
   {const b=document.getElementById('tosre');if(b)b.onclick=()=>{LS.set('tos',null);showTos()}}{const b=document.getElementById('privgo');if(b)b.onclick=()=>{location.hash='legal';setTimeout(()=>{const t=document.getElementById('l-priv');if(t)t.scrollIntoView()},250)}}$('#page').scrollTop=0;
   document.querySelectorAll('#pin .filters').forEach(f=>{const b=document.createElement('button');b.className='ftog';b.textContent='Filtres ▾';b.onclick=()=>{const o=f.classList.toggle('open');b.textContent=o?'Masquer les filtres ▴':'Filtres ▾'};f.before(b)})}
 function tableSort(tb,rows,cols,init,draw){let k=init[0],dir=init[1];const go=()=>{rows.sort((a,b)=>{const x=cols[k](a),y=cols[k](b);return (typeof x==='string'?x.localeCompare(y,'fr'):x-y)*dir});draw(rows);
-  tb.querySelectorAll('th[data-s]').forEach(th=>th.textContent=th.dataset.l+(th.dataset.s===k?(dir>0?' ▲':' ▼'):''))};
-  tb.querySelectorAll('th[data-s]').forEach(th=>{th.dataset.l=th.textContent;th.onclick=()=>{if(k===th.dataset.s)dir=-dir;else{k=th.dataset.s;dir=typeof cols[k](rows[0])==='string'?1:-1}go()}});go()}
+  tb.querySelectorAll('th[data-s]').forEach(th=>{const on=th.dataset.s===k,b=th.querySelector('.ths');b.textContent=th.dataset.l;if(on){const a=document.createElement('span');a.setAttribute('aria-hidden','true');a.textContent=dir>0?' ▲':' ▼';b.appendChild(a);th.setAttribute('aria-sort',dir>0?'ascending':'descending')}else th.removeAttribute('aria-sort')})};
+  tb.querySelectorAll('th[data-s]').forEach(th=>{th.dataset.l=th.textContent;const b=document.createElement('button');b.type='button';b.className='ths';th.textContent='';th.appendChild(b);th.onclick=()=>{if(k===th.dataset.s)dir=-dir;else{k=th.dataset.s;dir=typeof cols[k](rows[0])==='string'?1:-1}go()}});go()}
 // ================= COMPTES ET ADMINISTRATION (Firebase) =================
 // La configuration se trouve dans firebase-config.js. Sans configuration, le site marche sans comptes.
 const FB={cfg:window.FIREBASE_CONFIG||null,ready:null,ok:false,user:null,admin:false,blocked:false,prof:null,sync:'',pushT:null,adopting:false};
@@ -2719,7 +2769,7 @@ async function planOuting(m,k,t){const ok=await fbLoad();if(!ok||!FB.user){if(co
    <textarea id="on" rows="2" maxlength="400" placeholder="Point de rencontre, covoiturage, équipement…"></textarea>
    <div><span class="sub">Inviter</span>${F.length?`<div class="flist">${F.map(f=>`<label><input type="checkbox" value="${esc(f.id)}" checked> ${esc(f.name||'Ami')}</label>`).join('')}</div>`:'<p class="sub">Vous n\'avez pas encore d\'amis sur le site. <button class="lglink" data-go="amis">Ajouter des amis</button></p>'}</div>
    <p class="aerr" id="oe"></p><div class="acts"><button id="os" style="background:var(--acc);color:#fff;border-color:var(--acc)">Envoyer les invitations</button><button id="oc">Annuler</button></div></div>`;
-  box.scrollIntoView({block:'nearest',behavior:'smooth'});
+  box.scrollIntoView({block:'nearest',behavior:a11ySm()});
   $('#oc').onclick=()=>{box.innerHTML=''};
   $('#os').onclick=async()=>{const inv=[...box.querySelectorAll('.flist input:checked')].map(i=>i.value);const date=$('#od').value;if(!date){$('#oe').textContent='Choisissez une date.';return}
     const names={[FB.user.uid]:myName()};for(const f of F)if(inv.includes(f.id))names[f.id]=f.name||'Ami';
@@ -2918,7 +2968,7 @@ PG.liste=()=>{
   const cols={n:m=>m.n,a:m=>m.alt||m.dem,r:regOf,d:tmin,h:m=>m.c.h,g:m=>m.c.g,c:m=>m.c.r};
   const tb=$('#tbl');let rows=M.slice();
   const draw=()=>{const q=norm($('#lq').value),r=$('#lr').value,am=+$('#la').value;$('#lav').textContent=fmt(am)+' m';
-    tb.tBodies[0].innerHTML=rows.filter(m=>(!q||norm(m.n+' '+m.st).includes(q))&&(!r||regOf(m)===r)&&(m.alt||m.dem)>=am).map(m=>`<tr class="cl" data-go="m-${m.id}"><td><b>${esc(m.n)}</b> <small class="sub">${esc(m.st)}</small></td><td class="num">${fmt(m.alt||m.dem)} m</td><td>${regOf(m)}</td><td>${esc(m.t)}</td><td class="num">${m.c.h||'–'}</td><td class="num">${m.c.g||'–'}</td><td class="num">${m.c.r||'–'}</td><td>${ckBtn('p',m.id,'','')}</td><td>${ckBtn('w',m.id,'','')}</td></tr>`).join('')};
+    tb.tBodies[0].innerHTML=rows.filter(m=>(!q||norm(m.n+' '+m.st).includes(q))&&(!r||regOf(m)===r)&&(m.alt||m.dem)>=am).map(m=>`<tr class="cl" data-go="m-${m.id}"><td><b><a class="rowa" href="./#m-${m.id}">${esc(m.n)}</a></b> <small class="sub">${esc(m.st)}</small></td><td class="num">${fmt(m.alt||m.dem)} m</td><td>${regOf(m)}</td><td>${esc(m.t)}</td><td class="num">${m.c.h||'–'}</td><td class="num">${m.c.g||'–'}</td><td class="num">${m.c.r||'–'}</td><td>${ckBtn('p',m.id,'','')}</td><td>${ckBtn('w',m.id,'','')}</td></tr>`).join('')};
   tableSort(tb,rows,cols,['a',-1],draw);['lq','lr','la'].forEach(i=>$('#'+i).oninput=draw);
 };
 PG.voies=async()=>{
@@ -2943,7 +2993,7 @@ PG.voies=async()=>{
     if(dv&&!ME){$('#vc').innerHTML='Activez « Près de moi » pour filtrer selon la distance. <button class="lk" data-go="pres">Me localiser ›</button>';tb.tBodies[0].innerHTML='';return}
     const L=rows.filter(v=>(!q||(v._q||(v._q=norm(v.n+' '+v.c+' '+v.s.n))).includes(q))&&(!t||v.t.includes(t))&&(!nv||(nv==='b'?v.y>=100:v.y>=n0&&v.y<n1))&&(!hv||(v.l>=h0&&v.l<h1))&&(!rg||v.s.g===rg)&&(!dv||dist(v)<=dv)&&(!f||(f==='done'?CK.v[v.u]:!CK.v[v.u])));
     $('#vc').textContent=`${fmt(L.length)} voie${L.length>1?'s':''}${L.length>400?' (400 premières affichées : précisez les filtres)':''}`;
-    fillRows(tb.tBodies[0],L.slice(0,400),v=>`<tr class="cl" data-go="esc-${v.s.i}"><td><b>${esc(v.n)}</b></td><td class="num">${esc(v.g||'–')}</td><td>${esc(rTypeTxt(v.t?{t:v.t}:{})||'–')}</td><td class="num">${v.l?v.l+' m':'–'}</td><td>${esc(v.c)}${v.c!==v.s.n?` <small class="sub">· ${esc(v.s.n)}</small>`:''}</td><td>${esc(v.s.g)}</td>${ME?`<td class="num">${fmt(Math.round(dist(v)))} km</td>`:''}<td>${ckBtn('v',v.u,'','','','1')}</td></tr>`)};
+    fillRows(tb.tBodies[0],L.slice(0,400),v=>`<tr class="cl" data-go="esc-${v.s.i}"><td><b><a class="rowa" href="./#esc-${v.s.i}">${esc(v.n)}</a></b></td><td class="num">${esc(v.g||'–')}</td><td>${esc(rTypeTxt(v.t?{t:v.t}:{})||'–')}</td><td class="num">${v.l?v.l+' m':'–'}</td><td>${esc(v.c)}${v.c!==v.s.n?` <small class="sub">· ${esc(v.s.n)}</small>`:''}</td><td>${esc(v.s.g)}</td>${ME?`<td class="num">${fmt(Math.round(dist(v)))} km</td>`:''}<td>${ckBtn('v',v.u,'','','','1')}</td></tr>`)};
   tableSort(tb,rows,cols,[ME?'d':'y',ME?1:-1],draw);['vq','vt','vn','vh','vr','vd','vf'].forEach(i=>$('#'+i).oninput=draw);
   addEventListener('ckchange',()=>{if(location.hash==='#voies'&&$('#vf').value)draw()})};
 PG.rando=async()=>{
@@ -2968,7 +3018,7 @@ PG.rando=async()=>{
     $('#rkv').textContent=km>=30?'tout':km+' km';$('#ruv').textContent=fmt(up)+' m';$('#rhv').textContent=fmt(hi)+' m';
     const L=rows.filter(t=>{const key=t.id+'/'+t.i;return (!q||norm(t.n+' '+t.m.n).includes(q))&&(!r||r.f(t.m))&&(km>=30||t.km<=km)&&t.up>=up&&t.hi>=hi&&(!d||diff(t)[0].startsWith(d)&&!(d==='Difficile'&&diff(t)[0].startsWith('Très')))&&(!f||(f==='todo'?CK.tw[key]:f==='done'?CK.t[key]:!CK.t[key]))&&(()=>{const h=TT(t.km,t.up,t.dn)+TT(t.km,t.dn,t.up);return h>=t0&&h<t1})()&&tminOf(t.m)<=rmax});
     $('#rc').textContent=`${fmt(L.length)} résultat${L.length>1?'s':''}${L.length>400?' (400 premiers affichés)':''}`;
-    fillRows(tb.tBodies[0],L.slice(0,400),t=>{const [dl,dc]=diff(t);return `<tr class="cl" data-go="m-${t.id}/t-${t.i}"><td><b>${esc(t.n)}</b></td><td>${esc(t.m.n)}</td><td class="num">${t.km.toLocaleString('fr-CA')} km</td><td class="num">+${fmt(t.up)} m</td><td class="num">${fmt(t.hi)} m</td><td class="num">${hm(TT(t.km,t.up,t.dn)+TT(t.km,t.dn,t.up))}</td><td>${difPill(dl,dc,true)}</td><td>${ckBtn('t',t.id+'/'+t.i,'','','','1')}</td></tr>`})};
+    fillRows(tb.tBodies[0],L.slice(0,400),t=>{const [dl,dc]=diff(t);return `<tr class="cl" data-go="m-${t.id}/t-${t.i}"><td><b><a class="rowa" href="./#m-${t.id}/t-${t.i}">${esc(t.n)}</a></b></td><td>${esc(t.m.n)}</td><td class="num">${t.km.toLocaleString('fr-CA')} km</td><td class="num">+${fmt(t.up)} m</td><td class="num">${fmt(t.hi)} m</td><td class="num">${hm(TT(t.km,t.up,t.dn)+TT(t.km,t.dn,t.up))}</td><td>${difPill(dl,dc,true)}</td><td>${ckBtn('t',t.id+'/'+t.i,'','','','1')}</td></tr>`})};
   tableSort(tb,rows,cols,['up',-1],draw);['rq','rr','rk','ru','rh','rd','rf','rt','rq2'].forEach(i=>$('#'+i).oninput=draw);bindPace(draw);
   addEventListener('ckchange',()=>{if(location.hash==='#rando'&&$('#rf').value)draw()});
 };
@@ -3021,19 +3071,23 @@ async function renderTops(){if(!$('#tops'))return;const T=hikes(await trailsIdx(
 {const r=$('#rnd');if(r)r.onclick=()=>{const L=M.filter(m=>m.c.h>0);location.hash='m-'+L[Math.floor(Math.random()*L.length)].id};}
 
 // ================= RECHERCHE GLOBALE =================
-function attachSearch(inp,box,big){let res=[],on=0;
- const show=()=>{const q=norm(inp.value.trim());if(!q){box.style.display='none';return}
+function attachSearch(inp,box,big){let res=[],on=0,annT=0;
+ inp.setAttribute('role','combobox');inp.setAttribute('aria-autocomplete','list');inp.setAttribute('aria-expanded','false');inp.setAttribute('aria-controls',box.id);   // liste de suggestions accessible au lecteur d'écran
+ const hide=()=>{box.style.display='none';inp.setAttribute('aria-expanded','false');inp.removeAttribute('aria-activedescendant')};
+ const act=()=>{const o=box.querySelector('[data-i].on');if(o)inp.setAttribute('aria-activedescendant',o.id);else inp.removeAttribute('aria-activedescendant')};
+ const show=()=>{const q=norm(inp.value.trim());if(!q){hide();return}
   const P=M.filter(m=>norm(m.n+' '+m.st).includes(q)).slice(0,big?5:6).map(m=>({go:'m-'+m.id,n:m.n,s:`Sommet · ${fmt(m.alt||m.dem)} m · ${m.st}`}));
   const Tr=hikes(TRS||[]).filter(t=>norm(t.n).includes(q)).sort((a,b)=>b.up-a.up).slice(0,big?7:10).map(t=>({go:`m-${t.id}/t-${t.i}`,n:t.n,s:`Randonnée · ${t.m.n} · ${t.km.toLocaleString('fr-CA')} km · +${fmt(t.up)} m`}));
   const Cs=big&&CLB?CLB.filter(c=>norm(c.n+' '+c.g).includes(q)).slice(0,4).map(c=>({go:'esc-'+c.i,n:c.n,s:`Escalade · ${c.g} · ${c.nr} voie${c.nr>1?'s':''}`})):[];
-  res=P.concat(Tr,Cs);on=0;box.innerHTML=res.length?res.map((r,i)=>`<button role="option" data-i="${i}"${i===on?' class="on"':''}><b>${esc(r.n)}</b><small>${esc(r.s)}</small></button>`).join(''):'<p class="sub" style="padding:8px 12px;margin:0">Aucun résultat</p>';box.style.display='block'};
- const go=i=>{if(!res[i])return;location.hash=res[i].go;inp.value='';box.style.display='none';inp.blur()};
+  res=P.concat(Tr,Cs);on=0;box.innerHTML=res.length?res.map((r,i)=>`<button role="option" tabindex="-1" id="${box.id}-o${i}" aria-selected="${i===on}" data-i="${i}"${i===on?' class="on"':''}><b>${esc(r.n)}</b><small>${esc(r.s)}</small></button>`).join(''):'<p class="sub" role="option" aria-disabled="true" aria-selected="false" style="padding:8px 12px;margin:0">Aucun résultat</p>';box.style.display='block';inp.setAttribute('aria-expanded','true');act();
+  clearTimeout(annT);const n=res.length;annT=setTimeout(()=>{if(document.activeElement===inp&&box.style.display!=='none')a11yAnnounce(n?n+(n>1?' résultats':' résultat'):'Aucun résultat')},700)};
+ const go=i=>{if(!res[i])return;location.hash=res[i].go;inp.value='';hide();inp.blur()};
  inp.addEventListener('focus',()=>{Promise.all([trailsIdx(),big?climbData().catch(()=>0):0]).then(show)});inp.addEventListener('input',show);
- inp.addEventListener('keydown',e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp'){on=Math.max(0,Math.min(res.length-1,on+(e.key==='ArrowDown'?1:-1)));box.querySelectorAll('button').forEach((b,i)=>b.classList.toggle('on',i===on));e.preventDefault()}else if(e.key==='Enter')go(on);else if(e.key==='Escape'){box.style.display='none';inp.blur()}});
+ inp.addEventListener('keydown',e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp'){on=Math.max(0,Math.min(res.length-1,on+(e.key==='ArrowDown'?1:-1)));box.querySelectorAll('button').forEach((b,i)=>{b.classList.toggle('on',i===on);b.setAttribute('aria-selected',i===on)});act();e.preventDefault()}else if(e.key==='Enter')go(on);else if(e.key==='Escape'){if(box.style.display==='none')inp.blur();else hide()}});
  box.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-i]');if(b){e.preventDefault();go(+b.dataset.i)}});
- inp.addEventListener('blur',()=>setTimeout(()=>box.style.display='none',150))}
+ inp.addEventListener('blur',()=>setTimeout(hide,150))}
 attachSearch($('#gsi'),$('#gsr'),false);attachSearch($('#hsi'),$('#hsr'),true);
-addEventListener('keydown',e=>{if(e.key==='/'&&!e.target.closest('input,select,textarea')){e.preventDefault();(location.hash==='#accueil'?$('#hsi'):$('#gsi')).focus()}});
+addEventListener('keydown',e=>{if(e.key==='/'&&keysOn&&!e.defaultPrevented&&!a11yModal()&&!e.target.closest('input,select,textarea')){e.preventDefault();(location.hash==='#accueil'?$('#hsi'):$('#gsi')).focus()}});
 
 // ================= ACCUEIL : survol 3D en séquences, piloté par le défilement =================
 // Chaque séquence = une étape du défilement avec son encadré d'information. Pour en ajouter une : un objet de plus dans FXSEQ.
@@ -3047,7 +3101,7 @@ const FXSEQ=[
  {k:'fin',t:m=>'Prêt à partir ?',x:m=>'Ouvrez la montagne pour choisir votre sentier, ou continuez à défiler pour voir toutes les régions.',go:1},
  {k:'regions',t:m=>'Toutes les régions',x:m=>'Survolez une région pour la voir, cliquez pour l\'ouvrir. Glissez et zoomez pour explorer la carte.',zoom:1,back:1}];
 const HFX={on:false,ready:false,loading:false,prevMode:null,p:0,c:0,pr:null,z:0,regs:null,ov:null};
-function fxCards(){const m=M.find(x=>x.id==='washington'),el=$('#fxcards');if(!el||!m||el.dataset.done)return;el.dataset.done=1;setTimeout(()=>{const b=$('#fxback');if(b)b.onclick=()=>{document.body.classList.remove('fxlock');fxFoot(false);$('#home').scrollTo({top:0,behavior:'smooth'})}},0);
+function fxCards(){const m=M.find(x=>x.id==='washington'),el=$('#fxcards');if(!el||!m||el.dataset.done)return;el.dataset.done=1;setTimeout(()=>{const b=$('#fxback');if(b)b.onclick=()=>{document.body.classList.remove('fxlock');fxFoot(false);$('#home').scrollTo({top:0,behavior:a11ySm()});a11yHomeTop()}},0);
   el.innerHTML=FXSEQ.map((q,i)=>q.t?`<article class="fxc${q.zoom?' top':''}" data-i="${i}"><h2>${esc(q.t(m))}</h2><p>${esc(q.x(m))}</p>${q.back?`<div class="qa"><button class="o" id="fxback">↑ Revoir l'animation</button></div>`:''}${q.go?`<div class="qa"><button data-go="m-washington">Ouvrir le ${esc(m.n.replace(/^Mont /,'mont '))} en 3D</button><button class="o" data-go="">Ouvrir la carte</button></div>`:''}</article>`:'').join('')}
 function fxRegions(){if(HFX.regs)return HFX.regs;const box=$('#fxregions');const out=[];
   const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('class','fxzones');svg.setAttribute('aria-hidden','true');box.appendChild(svg);
@@ -3107,8 +3161,10 @@ function homeFxUpd(){const sc=$('#scrolly'),H=$('#home');if(!sc)return;const vh=
   const lock=p>0.997,was=!!HFX.lk;HFX.lk=lock;document.body.classList.toggle('fxlock',lock);if(!lock)fxFoot(false);
   if(lock!==was){ctl.enabled=lock;if(lock)HFX.wq=performance.now();if(!lock){if(HFX.user)HFX.from={p:cam.position.clone(),t:ctl.target.clone(),s:performance.now()};HFX.user=false;document.body.classList.remove('fxzone','nearbot');if(HFX.hov){HFX.hov.path.classList.remove('on');HFX.hov.b.classList.remove('on');HFX.hov=null}}}
   kick(300)}
-function fxFoot(v){const f=$('#hfoot');if(v&&f)document.body.style.setProperty('--fh',f.offsetHeight+'px');document.body.classList.toggle('footopen',v);const b=$('#fxdown');if(b){b.setAttribute('aria-expanded',v);b.setAttribute('aria-label',v?'Masquer le pied de page':'Afficher le pied de page')}}
+function fxFoot(v){const f=$('#hfoot');if(v&&f)document.body.style.setProperty('--fh',f.offsetHeight+'px');if(!v&&f&&f.contains(document.activeElement)&&document.body.classList.contains('footopen'))setTimeout(()=>{const b=$('#fxdown');if(a11yVis(b))b.focus({preventScroll:true})},0);   // le focus ne se perd pas dans le pied de page qui se cache
+  document.body.classList.toggle('footopen',v);const b=$('#fxdown');if(b){b.setAttribute('aria-expanded',v);b.setAttribute('aria-label',v?'Masquer le pied de page':'Afficher le pied de page')}}
 $('#fxdown').onclick=()=>fxFoot(!document.body.classList.contains('footopen'));
+$('#hfoot').addEventListener('focusin',()=>{if(location.hash==='#accueil'&&!document.body.classList.contains('footopen'))fxFoot(true)});   // au clavier : le pied de page s'ouvre quand on y arrive
 addEventListener('pointermove',e=>{if(!document.body.classList.contains('fxlock'))return;document.body.classList.toggle('nearbot',e.pointerType==='mouse'&&e.clientY>innerHeight*0.8);fxHover(e.clientX,e.clientY)},{passive:true});
 // fin de l'animation : la carte est libre (glisser, zoomer) ; survol et clic des régions par géométrie
 function fxZoneAt(cx,cy){const R=HFX.regs;if(!R)return null;const svg=document.querySelector('#fxregions .fxzones');if(!svg)return null;const r=svg.getBoundingClientRect(),pt=svg.createSVGPoint();pt.x=cx-r.left;pt.y=cy-r.top;
@@ -3124,7 +3180,7 @@ addEventListener('wheel',e=>{if(!document.body.classList.contains('fxlock'))retu
   if(!(e.target.closest&&e.target.closest('.fxc,#hfoot')))e.preventDefault()},{passive:false,capture:true});
 $('#home').addEventListener('scroll',()=>{if(location.hash!=='#accueil')return;if(!HFX.on&&$('#home').scrollTop>4)homeFxStart();homeFxUpd()},{passive:true});
 // ================= ROUTAGE =================
-function route(){
+function route(){a11yRoute();
   if(location.hash!=='#accueil')homeFxStop();
   if(!route.done){route.done=1;if(!location.hash||location.hash==='#'){history.replaceState(null,'','#accueil')}}
   const h=location.hash.slice(1);tw=null;stopFly();mobRoute(h);
@@ -3164,7 +3220,65 @@ function loop(now){requestAnimationFrame(loop);if(REC)return;if(!(document.body.
   frameTick();mobOffset();updTiles();
   if(!HFX.on&&++pinT%10===0)updPins();if(pinT%45===0&&TRK.children.length)trackHeights();renderer.render(scene,cam);if(HFX.on){fxRegionsPlace();return}if(moved||LBLD||now-LBLT>250)placeLabels();
   const rot=`rotate(${(-heading()*180/Math.PI).toFixed(1)} 22 22)`;needle.setAttribute('transform',rot);fneedle.setAttribute('transform',rot);zneedle.setAttribute('transform',rot)}
-I18N.ready.then(()=>{startI18n();setMob();trackLines();renderHome();renderCarnetHome();{let done=false;const go=()=>{if(done||location.hash!=='#accueil')return;done=true;renderTops().catch(()=>{$('#tops').innerHTML=''})};go();addEventListener('hashchange',go)}{const [x,z]=W2(46,-71);cam.position.set(x,2500,z+2500);ctl.target.set(x,0,z)}route();requestAnimationFrame(loop);window.__ok=1;{const bf=document.getElementById('bootfail');if(bf)bf.remove()}});
+// préchauffage des shaders : les programmes du relief (tuiles et sommet), des sentiers et des lignes sont compilés un à un dans les moments libres,
+// pendant que l'accueil est affiché ; sinon leur compilation fige l'image où la 3D apparaît (≈ 270 ms sur certaines cartes graphiques)
+const WARM=[];   // matériaux gardés en vie : leur programme reste ainsi dans le cache de three.js
+function warmShaders(){const mk=[()=>TMAT,()=>terrainMat(50,0),()=>new THREE.MeshBasicMaterial(),()=>new THREE.LineBasicMaterial()];if(SLOPE)mk.push(()=>new THREE.MeshBasicMaterial({vertexColors:true}));   // sentiers colorés selon la pente
+  const idle=window.requestIdleCallback?f=>requestIdleCallback(f,{timeout:4000}):f=>setTimeout(f,300);
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(9),3));
+  const step=()=>{const f=mk.shift();try{const sc=new THREE.Scene(),o=new THREE.Mesh(g,f());WARM.push(o.material);sc.add(o);renderer.compile(sc,cam)}catch(e){}if(mk.length)idle(step)};idle(step)}
+// ================= ACCESSIBILITÉ (clavier, lecteur d'écran) =================
+function a11yVis(el){return !!el&&el.isConnected&&el.getClientRects().length>0&&getComputedStyle(el).visibility!=='hidden'}
+function a11ySm(){return matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}
+function a11yModal(){const v=document.querySelectorAll('.vdlg');if(v.length)return v[v.length-1];const t=document.getElementById('tos');if(t&&!t.hidden)return t;const w=document.getElementById('wel');if(w&&!w.hidden)return w;return null}
+function a11yFocusables(root){return [...root.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]):not([type=hidden]),select:not([disabled]),textarea:not([disabled]),summary,[tabindex]:not([tabindex="-1"])')].filter(a11yVis)}
+function a11yAnnounce(t){const r=document.getElementById('a11yann');if(!r)return;r.textContent='';setTimeout(()=>{r.textContent=t},60)}
+function a11yFocus(el){if(!el)return;if(!el.matches('a[href],button,input,select,textarea,summary,[tabindex]'))el.setAttribute('tabindex','-1');el.focus({preventScroll:true})}
+function ctrlFocus(){setTimeout(()=>{const c=$('#ctrl');if(a11yVis(c))c.focus({preventScroll:true})},0)}   // le panneau des réglages reçoit le focus à l'ouverture
+function a11yMainH(){const B=document.body.classList,box=location.hash==='#accueil'?$('#home'):B.contains('pg')?$('#pin'):B.contains('map')?$('#ph'):null;return box&&[...box.querySelectorAll('h1')].find(a11yVis)||null}   // titre principal visible de la page en cours
+function a11yCtrlOpen(){return document.body.classList.contains('map')&&a11yVis($('#ctrl'))&&document.body.classList.contains(document.body.classList.contains('mob')?'ctrl':'ctrlopen')}
+// changement de page : titre de l'onglet, puis focus sur le titre principal (ou annonce si l'on tape dans un champ)
+function a11yRoute(){const tok=++A11Y.tok,old=A11Y.h,oldTxt=A11Y.ht,t0=performance.now();
+  const step=()=>{if(tok!==A11Y.tok)return;const hash=location.hash,first=A11Y.hash===null,same=hash===A11Y.hash,B=document.body.classList;
+    if(hash==='#accueil'){A11Y.hash=hash;if(A11Y.title)document.title=A11Y.title;const h=$('#home h1');A11Y.h=h;A11Y.ht=h?h.textContent:'';if(first||same)return;a11yGo(a11yVis(h)?h:$('#home'),A11Y.ht);return}
+    const box=B.contains('pg')?$('#pin'):B.contains('map')?$('#ph'):null,h=box&&[...box.querySelectorAll('h1')].find(a11yVis);
+    if(!h||(h===old&&h.textContent===oldTxt)){if(performance.now()-t0<15000)setTimeout(step,150);else A11Y.hash=hash;return}
+    A11Y.hash=hash;A11Y.h=h;A11Y.ht=h.textContent;document.title=h.textContent.trim()+' · '+T("Sommets de l'Est");
+    if(!first&&!same)a11yGo(h,h.textContent)};
+  setTimeout(step,0)}
+function a11yGo(el,txt){if(a11yModal()||!el)return;const a=document.activeElement;
+  if(a&&a!==document.body&&a.matches('input,textarea,select')&&a11yVis(a)){a11yAnnounce(txt.trim());return}
+  a11yFocus(el);const tok=A11Y.tok,t0=performance.now(),w=()=>{if(tok!==A11Y.tok||performance.now()-t0>8000)return;const f=document.activeElement;   // la page se redessine quand ses données arrivent : le focus revient sur le nouveau titre
+    if(f===el&&el.isConnected){setTimeout(w,200);return}if(f&&f!==document.body&&f.isConnected)return;const h=a11yMainH();if(h&&!a11yModal()){a11yFocus(h);A11Y.h=h;A11Y.ht=h.textContent;el=h}setTimeout(w,200)};setTimeout(w,200)}
+// « Revoir l'animation » : une fois remonté, le focus revient au titre de l'accueil
+function a11yHomeTop(){const t0=performance.now(),H=$('#home');const w=()=>{if(location.hash!=='#accueil')return;if(H.scrollTop>4&&performance.now()-t0<4000){setTimeout(w,100);return}const a=document.activeElement;if(!a||a===document.body||!a11yVis(a)){const h=$('#home h1');a11yFocus(a11yVis(h)?h:H)}};setTimeout(w,100)}
+// fenêtres modales : le focus y entre, y reste (Tab), Échap ferme quand c'est permis, puis le focus revient où il était
+document.addEventListener('focusin',e=>{const md=a11yModal();if(!md){A11Y.prev=e.target;return}if(!md.contains(e.target)){const f=a11yFocusables(md);if(f.length)f[0].focus()}});
+function a11yOpened(md){setTimeout(()=>{if(a11yModal()!==md||md.contains(document.activeElement))return;let el=null;
+  if(md.id==='tos')el=$('#tosok');else if(md.id==='wel')el=document.body.classList.contains('mob')?$('#welh'):null;   // téléphone : le titre plutôt qu'un champ, pour ne pas ouvrir le clavier
+  if(!el)el=a11yFocusables(md)[0];a11yFocus(el)},120)}
+function a11yClosed(md){setTimeout(()=>{const a=document.activeElement,o=a11yModal();if(o){a11yOpened(o);return}
+  if(a&&a!==document.body&&a.isConnected&&!md.contains(a)&&a11yVis(a))return;
+  if(A11Y.prev&&a11yVis(A11Y.prev)&&!md.contains(A11Y.prev))A11Y.prev.focus({preventScroll:true});else a11yFocus(a11yMainH()||(location.hash==='#accueil'?$('#home'):null))},60)}
+new MutationObserver(ms=>{for(const m of ms){if(m.type==='attributes'){if(m.target.hidden)a11yClosed(m.target);else a11yOpened(m.target)}
+  else{m.addedNodes.forEach(n=>{if(n.classList&&n.classList.contains('vdlg'))a11yOpened(n)});m.removedNodes.forEach(n=>{if(n.classList&&n.classList.contains('vdlg'))a11yClosed(n)})}}})
+  .observe(document.body,{childList:true});
+{const mo=new MutationObserver(ms=>{for(const m of ms){if(m.target.hidden)a11yClosed(m.target);else a11yOpened(m.target)}});['#tos','#wel'].forEach(s=>mo.observe($(s),{attributes:true,attributeFilter:['hidden']}))}
+addEventListener('keydown',e=>{if(e.defaultPrevented)return;const md=a11yModal();
+  if(e.key==='Tab'&&md){const f=a11yFocusables(md);if(!f.length){e.preventDefault();return}const a=document.activeElement,i=f.indexOf(a);
+    if(!md.contains(a)){e.preventDefault();(e.shiftKey?f[f.length-1]:f[0]).focus()}else if(e.shiftKey&&i===0){e.preventDefault();f[f.length-1].focus()}else if(!e.shiftKey&&i===f.length-1){e.preventDefault();f[0].focus()}return}
+  if(e.key!=='Escape')return;
+  if(md){e.preventDefault();if(md.id==='wel')$('#welx').click();else if(md.classList.contains('vdlg')){const b=md.querySelector('[data-x],#vok,#vcan');if(b)b.click()}return}   // les conditions d'utilisation, elles, doivent être acceptées
+  const dl=document.querySelector('details.lnk[open]');if(dl){e.preventDefault();dl.open=false;dl.querySelector('summary').focus();return}
+  if(a11yCtrlOpen()&&e.target.closest&&e.target.closest('#ctrl,#zLay,#fLay')){e.preventDefault();$('#cX').click();return}
+  if(location.hash==='#accueil'&&!(e.target.closest&&e.target.closest('input,select,textarea'))){e.preventDefault();if(document.body.classList.contains('footopen')){fxFoot(false);const b=$('#fxdown');if(a11yVis(b))b.focus()}}},true);
+// menus « Liens ↗ » : ils se ferment quand le focus en sort
+document.addEventListener('focusout',e=>{const d=e.target.closest&&e.target.closest('details.lnk[open]');if(d&&e.relatedTarget&&!d.contains(e.relatedTarget))d.open=false});
+// accueil : sans élément actif (focus perdu quand l'animation masque un bouton), les touches de défilement font avancer l'animation
+addEventListener('keydown',e=>{if(e.defaultPrevented||location.hash!=='#accueil'||e.ctrlKey||e.metaKey||e.altKey||a11yModal())return;const t=e.target;if(t!==document.body&&t!==document.documentElement)return;
+  const H=$('#home'),pg=H.clientHeight*0.85,d={PageDown:pg,PageUp:-pg,' ':e.shiftKey?-pg:pg,ArrowDown:60,ArrowUp:-60,Home:-H.scrollHeight,End:H.scrollHeight}[e.key];
+  if(d==null)return;e.preventDefault();H.scrollBy(0,d)});
+I18N.ready.then(()=>{startI18n();A11Y.title=document.title;setMob();trackLines();renderHome();renderCarnetHome();{let done=false;const go=()=>{if(done||location.hash!=='#accueil')return;done=true;renderTops().catch(()=>{$('#tops').innerHTML=''})};go();addEventListener('hashchange',go)}{const [x,z]=W2(46,-71);cam.position.set(x,2500,z+2500);ctl.target.set(x,0,z)}route();requestAnimationFrame(loop);warmShaders();window.__ok=1;{const bf=document.getElementById('bootfail');if(bf)bf.remove()}});
 }
 </script>
 </body>
