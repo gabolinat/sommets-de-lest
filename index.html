@@ -701,6 +701,60 @@ body.mob #zoomb{border-radius:22px}
 .hcred{color:#e3eae6;text-shadow:0 1px 2px #000,0 0 6px rgba(0,0,0,.6);font-size:11.5px}
 .fxhint{font-size:14px;font-weight:600;text-shadow:0 1px 3px #000,0 0 8px rgba(0,0,0,.6)}
 #labels{contain:strict}
+/* ===== panneau « Couches et réglages » ===== */
+#ctrl{display:flex;flex-direction:column;gap:0;padding:0;width:320px;top:70px;right:66px;bottom:auto;max-height:calc(100vh - 86px);overflow:auto;overscroll-behavior:contain;border-radius:6px}
+#ctrl .ch{display:flex;align-items:center;justify-content:space-between;padding:10px 10px 8px 14px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--panel);z-index:1}
+#ctrl .ch b{font:700 19px/1.1 'Barlow Condensed',Barlow,sans-serif}
+#cX{width:36px;height:36px;border:0;background:none;color:var(--mute);font-size:17px;cursor:pointer;border-radius:4px}
+#cX:hover{background:var(--hov);color:var(--ink)}
+#ctrl .cs{padding:11px 14px 12px;border-bottom:1px solid var(--line)}
+#ctrl .cs:last-of-type{border-bottom:0}
+#ctrl h3{font:700 11.5px/1 Barlow,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:var(--mute);margin:0 0 9px}
+#ctrl .fonds{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#ctrl .fonds button{border:2px solid var(--line);border-radius:5px;overflow:hidden;padding:0;background:var(--panel);cursor:pointer;color:var(--ink);font:700 14px Barlow,sans-serif;display:flex;flex-direction:column}
+#ctrl .fonds .th{display:block;height:52px}
+#ctrl .fonds span{display:block;padding:5px 0 6px}
+#ctrl .fonds button[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+#ctrl .fonds button[aria-pressed=true] span{background:var(--ink);color:var(--panel)}
+#ctrl .fonds button:disabled{opacity:.45;cursor:not-allowed}
+.th-topo{background:repeating-radial-gradient(circle at 62% 72%,#f4f2ec 0 5px,#ddd4c1 5px 6px),#f4f2ec}
+.th-sat{background:radial-gradient(circle at 30% 40%,#7b9566,#425f40 45%,#2b412e 72%),#2b412e}
+#ctrl .lrow{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;padding:6px 4px;margin:0 -4px;width:calc(100% + 8px);border-radius:4px;cursor:pointer;text-align:left;color:var(--ink);font:inherit}
+#ctrl .lrow:hover{background:var(--hov)}
+#ctrl .lrow .ic{width:30px;height:30px;border-radius:4px;background:var(--hov);display:grid;place-items:center;font-size:14px;font-weight:700;flex:none}
+#ctrl .lrow:hover .ic{background:var(--panel)}
+#ctrl .lrow .tx{flex:1;line-height:1.2;min-width:0}
+#ctrl .lrow .tx b{display:block;font-size:14.5px}
+#ctrl .lrow .tx small{color:var(--mute);font-size:12.5px}
+#ctrl .sw{width:40px;height:23px;border-radius:12px;background:#c4cfca;position:relative;flex:none;transition:background .15s}
+#ctrl .sw::after{content:'';position:absolute;left:3px;top:3px;width:17px;height:17px;border-radius:50%;background:#fff;box-shadow:0 1px 2px #0003;transition:left .15s}
+#ctrl .lrow[aria-pressed=true] .sw{background:var(--ink)}
+#ctrl .lrow[aria-pressed=true] .sw::after{left:20px;background:var(--panel)}
+#ctrl .cl{display:flex;justify-content:space-between;align-items:baseline;font-size:14.5px;font-weight:700;margin:2px 0 2px}
+#ctrl .cl.sm{font-size:13px;font-weight:600;color:var(--mute);margin-top:6px}
+#ctrl .cl.sm #sunv{color:var(--ink)}
+#ctrl #exv{font-size:13px;color:var(--mute)}
+#ctrl input[type=range]{width:100%;height:26px;margin:0;accent-color:var(--ink)}
+#ctrl .ticks{position:relative;height:15px;margin:0 9px 10px;font-size:11.5px;color:var(--mute)}
+#ctrl .ticks span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+#ctrl .ticks span:first-child{transform:none;margin-left:-9px}
+#ctrl .ticks span:last-child{transform:translateX(-100%);margin-left:9px}
+#ctrl .ticks .b{color:var(--ink);font-weight:700}
+#ctrl .seg{margin:4px 0 2px}
+#ctrl .seg button{font-size:13.5px;min-height:34px;padding:6px 4px}
+#ctrl #sunbox{display:flex;flex-direction:column;gap:6px;margin-top:4px}
+#ctrl #sunbox[hidden]{display:none}
+#ctrl #sundate{border:1px solid var(--line);border-radius:3px;padding:5px 8px;font:inherit;background:var(--panel);color:var(--ink)}
+#ctrl .lchk{display:flex;align-items:center;gap:9px;border:0;background:none;padding:4px 0;cursor:pointer;color:var(--ink);font:inherit;font-size:14px;text-align:left}
+#ctrl .lchk .bx{width:18px;height:18px;border:2px solid var(--ink);border-radius:3px;display:grid;place-items:center;flex:none}
+#ctrl .lchk[aria-pressed=true] .bx{background:var(--ink)}
+#ctrl .lchk[aria-pressed=true] .bx::after{content:'';width:9px;height:5px;border:solid var(--panel);border-width:0 0 2px 2px;transform:translateY(-1px) rotate(-45deg)}
+#ctrl :focus-visible{outline:3px solid var(--acc-v);outline-offset:1px}
+body.mob.ctrl.map #ctrl{display:flex;top:auto;left:0;right:0;bottom:var(--tabh);width:auto;max-height:74vh;border-radius:14px 14px 0 0;z-index:12;box-shadow:0 -4px 24px #0003}
+body.mob #ctrl .ch{padding:12px 10px 10px 16px}
+body.mob #ctrl .cs{padding:12px 16px 14px}
+body.mob #ctrl .lrow{min-height:48px}
+body.mob #ctrl .seg button{min-height:40px}
 </style>
 </head>
 <body>
@@ -733,21 +787,32 @@ body.mob #zoomb{border-radius:22px}
  <button class="cskip" type="button">Passer ›</button></div>
 <aside id="panel"><div id="grab" aria-hidden="true"></div><div id="ph"></div><div id="pb"></div></aside>
 <button id="ptog" aria-label="Masquer le panneau" title="Masquer / afficher le panneau">‹</button>
-<div id="ctrl" role="region" aria-label="Réglages de la carte">
- <div class="crow"><div><label for="ex">Relief <span id="exv">×1</span></label>
- <input id="ex" type="range" min="0.3" max="4" step="0.1" value="1"></div>
- <button id="comp" title="Boussole : cliquer pour orienter au nord" aria-label="Orienter au nord"><svg viewBox="0 0 44 44"><g id="cneedle"><path d="M22 6 L27 22 L17 22Z" fill="var(--acc)"/><path d="M22 38 L27 22 L17 22Z" fill="currentColor" opacity=".5"/><text x="22" y="5.5" font-size="7" text-anchor="middle" font-weight="800" fill="currentColor">N</text></g></svg></button></div>
- <label for="sun"><span>Soleil <button id="sunreal" aria-pressed="false" title="Position réelle du soleil à la date et à l'heure choisies">réel</button></span><span id="sunv">nord-ouest</span></label>
- <input id="sun" type="range" min="0" max="359" step="1" value="315">
- <div id="sunbox" hidden><input id="sundate" type="date" aria-label="Date"><input id="suntime" type="range" min="0" max="1435" step="5" value="600" aria-label="Heure"></div>
- <div class="chips" role="group" aria-label="Couches"><button id="lSlope" aria-pressed="false" title="Colorer les sentiers selon la pente">Pente</button><button id="lPoi" aria-pressed="true" title="Stationnements, refuges, belvédères, chutes, campings">Repères</button><button id="lWin" aria-pressed="false" title="Pistes de ski de fond, de ski de montagne et de raquette">Hiver</button><button id="lCine" aria-pressed="true" title="Cinématique quand on ouvre une montagne">Cinéma</button></div>
- <div class="seg" role="group" aria-label="Fond de carte"><button id="mRel" aria-pressed="true">Relief</button><button id="mSat" aria-pressed="false">Satellite</button></div>
- <div class="cbtn"><button id="reset">Recentrer</button><button id="fs">Plein écran</button></div>
+<div id="ctrl" role="region" aria-label="Couches et réglages de la carte">
+ <div class="ch"><b>Couches et réglages</b><button id="cX" aria-label="Fermer les réglages" title="Fermer">✕</button></div>
+ <section class="cs"><h3>Fond de carte</h3>
+  <div class="fonds" role="group" aria-label="Fond de carte"><button id="mRel" aria-pressed="true"><i class="th th-topo" aria-hidden="true"></i><span>Topo</span></button><button id="mSat" aria-pressed="false"><i class="th th-sat" aria-hidden="true"></i><span>Satellite</span></button></div></section>
+ <section class="cs"><h3>Afficher sur la carte</h3>
+  <button class="lrow" id="lPoi" aria-pressed="true"><span class="ic" aria-hidden="true">P</span><span class="tx"><b>Repères</b><small>Stationnements, refuges, belvédères, chutes</small></span><span class="sw" aria-hidden="true"></span></button>
+  <button class="lrow" id="lSlope" aria-pressed="false"><span class="ic" aria-hidden="true">◢</span><span class="tx"><b>Pente des sentiers</b><small>Colore chaque sentier selon sa raideur</small></span><span class="sw" aria-hidden="true"></span></button>
+  <button class="lrow" id="lWin" aria-pressed="false"><span class="ic" aria-hidden="true">❄</span><span class="tx"><b>Pistes d'hiver</b><small>Ski de fond, raquette, ski de montagne</small></span><span class="sw" aria-hidden="true"></span></button></section>
+ <section class="cs"><h3>Vue 3D</h3>
+  <label class="cl" for="ex"><span>Hauteur du relief</span><span id="exv">×1</span></label>
+  <input id="ex" type="range" min="0.3" max="4" step="0.1" value="1">
+  <div class="ticks" aria-hidden="true"><span style="left:0">Plat</span><span class="b" style="left:18.9%">Réel</span><span style="left:45.9%">×2</span><span style="left:100%">×4</span></div>
+  <div class="cl"><span>Éclairage</span></div>
+  <div class="seg" role="group" aria-label="Éclairage"><button id="sunreal" aria-pressed="false" title="Position réelle du soleil à la date et à l'heure choisies">Soleil réel</button><button id="sunman" aria-pressed="true" title="Choisir vous-même d'où vient la lumière">Manuel</button></div>
+  <label class="cl sm" for="sun"><span id="sunk">Direction de la lumière</span><span id="sunv">nord-ouest</span></label>
+  <input id="sun" type="range" min="0" max="359" step="1" value="315">
+  <div id="sunbox" hidden><input id="sundate" type="date" aria-label="Date"><input id="suntime" type="range" min="0" max="1435" step="5" value="600" aria-label="Heure"></div></section>
+ <section class="cs"><h3>Préférences</h3>
+  <button class="lchk" id="lCine" aria-pressed="true"><span class="bx" aria-hidden="true"></span>Animation en ouvrant un sommet</button></section>
  <div id="hint">Glisser : déplacer · Molette : zoom · Clic droit : pivoter<br><span class="kbd">Touches : S satellite · R recentrer · N nord · + / − relief · Échap retour</span></div>
+ <button id="comp" hidden title="Boussole : cliquer pour orienter au nord" aria-label="Orienter au nord"><svg viewBox="0 0 44 44"><g id="cneedle"><path d="M22 6 L27 22 L17 22Z" fill="var(--acc)"/><path d="M22 38 L27 22 L17 22Z" fill="currentColor" opacity=".5"/><text x="22" y="5.5" font-size="7" text-anchor="middle" font-weight="800" fill="currentColor">N</text></g></svg></button>
 </div>
+
 <div id="ann" role="status" hidden><span></span><button aria-label="Fermer l'annonce">✕</button></div>
 <div id="readout"></div>
-<div id="zoomb" role="region" aria-label="Zoom et position"><button id="zIn" aria-label="Zoomer" title="Zoomer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d='M12 5v14M5 12h14'/></svg></button><button id="zOut" aria-label="Dézoomer" title="Dézoomer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d='M5 12h14'/></svg></button><button id="zLive" aria-label="Suivre ma position en direct" title="Ma position en direct" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d='M12 2v3M12 19v3M2 12h3M19 12h3'/><circle cx='12' cy='12' r='6.5'/><circle cx='12' cy='12' r='2.2' fill='currentColor'/></svg></button><button id="zComp" class="dsk" aria-label="Orienter au nord" title="Boussole : orienter au nord"><svg viewBox="0 0 44 44" style="width:28px;height:28px;stroke:none" aria-hidden="true"><g id="zneedle"><path d="M22 6 L27 22 L17 22Z" fill="var(--acc)"/><path d="M22 38 L27 22 L17 22Z" fill="currentColor" opacity=".45"/></g></svg></button><button id="zLay" class="dsk" aria-label="Couches et réglages de la carte" title="Couches et réglages (relief, satellite, soleil, repères…)" aria-pressed="false" aria-controls="ctrl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d='m12 3 9 5-9 5-9-5Z'/><path d='m3 13 9 5 9-5'/></svg></button></div><div id="live" hidden role="status" aria-live="polite"><div class="lv-main"></div><div class="lv-acts"></div><button class="lv-x" aria-label="Arrêter le suivi">✕</button></div>
+<div id="zoomb" role="region" aria-label="Zoom et position"><button id="zIn" aria-label="Zoomer" title="Zoomer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d='M12 5v14M5 12h14'/></svg></button><button id="zOut" aria-label="Dézoomer" title="Dézoomer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d='M5 12h14'/></svg></button><button id="zLive" aria-label="Suivre ma position en direct" title="Ma position en direct" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d='M12 2v3M12 19v3M2 12h3M19 12h3'/><circle cx='12' cy='12' r='6.5'/><circle cx='12' cy='12' r='2.2' fill='currentColor'/></svg></button><button id="zComp" class="dsk" aria-label="Orienter au nord" title="Boussole : orienter au nord"><svg viewBox="0 0 44 44" style="width:28px;height:28px;stroke:none" aria-hidden="true"><g id="zneedle"><path d="M22 6 L27 22 L17 22Z" fill="var(--acc)"/><path d="M22 38 L27 22 L17 22Z" fill="currentColor" opacity=".45"/></g></svg></button><button id="reset" class="dsk" aria-label="Recentrer la vue" title="Recentrer la vue (R)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d='M4 12a8 8 0 1 0 2.4-5.7'/><path d='M4 4v4h4'/></svg></button><button id="fs" class="dsk" aria-label="Plein écran" title="Plein écran"><svg viewBox="0 0 24 24" aria-hidden="true"><path d='M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5'/></svg></button><button id="zLay" class="dsk" aria-label="Couches et réglages de la carte" title="Couches et réglages (relief, satellite, soleil, repères…)" aria-pressed="false" aria-controls="ctrl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d='m12 3 9 5-9 5-9-5Z'/><path d='m3 13 9 5 9-5'/></svg></button></div><div id="live" hidden role="status" aria-live="polite"><div class="lv-main"></div><div class="lv-acts"></div><button class="lv-x" aria-label="Arrêter le suivi">✕</button></div>
 <div id="attr" role="region" aria-label="Sources des données de la carte">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a><span class="src"> · Overture · OpenBeta · Copernicus · <a href="https://s2maps.eu" target="_blank" rel="noopener">Sentinel-2 cloudless par EOX</a> · AWS Terrain Tiles</span> · <a href="#legal">Mentions légales</a> · <a href="#contact">Nous joindre</a></div>
 <div id="wel" role="dialog" aria-modal="true" aria-labelledby="welh" hidden><div class="box"><div class="bd">
  <button class="wx" id="welx" aria-label="Fermer">✕</button>
@@ -1846,8 +1911,8 @@ function applySun(){if(!REAL){setSun(+$('#sun').value);SUNEL=0.7;nightSun(false)
   const e=Math.max(0.03,el);SUN.set(Math.sin(az)*Math.cos(e),Math.sin(e),-Math.cos(az)*Math.cos(e));
   $('#sunv').textContent=`${hhmm(sunMin)} · ${el>0?Math.round(el/D2R)+'°':'nuit'}`;nightSun(el<0);shadowsSoon()}
 function nightSun(n){MATS.forEach(m=>m.uniforms.night.value=(dark()||n)?1:0)}
-function sunUI(){$('#sunreal').setAttribute('aria-pressed',REAL);$('#sunbox').hidden=!REAL;$('#sun').hidden=REAL;$('#sundate').value=TRIP.d;$('#suntime').value=sunMin}
-$('#sunreal').onclick=()=>{REAL=!REAL;LS.set('realSun',REAL);sunUI();applySun()};
+function sunUI(){$('#sunreal').setAttribute('aria-pressed',REAL);$('#sunman').setAttribute('aria-pressed',!REAL);$('#sunk').textContent=REAL?'Heure choisie':'Direction de la lumière';$('#sunbox').hidden=!REAL;$('#sun').hidden=REAL;$('#sundate').value=TRIP.d;$('#suntime').value=sunMin}
+{const setReal=v=>{if(REAL===v)return;REAL=v;LS.set('realSun',REAL);sunUI();applySun()};$('#sunreal').onclick=()=>setReal(true);$('#sunman').onclick=()=>setReal(false)}
 $('#suntime').addEventListener('input',e=>{sunMin=+e.target.value;LS.set('sunMin',sunMin);applySun()});
 $('#sundate').addEventListener('change',e=>{if(e.target.value){TRIP.d=e.target.value;LS.set('trip',TRIP);applySun()}});
 $('#sun').addEventListener('input',()=>shadowsSoon());
@@ -2228,7 +2293,7 @@ function setSheet(st){SHEET=st;document.body.classList.toggle('sfull',st==='full
 // toucher la carte : on replie le panneau et les réglages pour voir la carte
 renderer.domElement.addEventListener('pointerdown',()=>{if(!MOB)return;document.body.classList.remove('ctrl');$('#fLay').setAttribute('aria-pressed',false);if(SHEET!=='peek')setSheet('peek')});
 $('#fLay').onclick=()=>{const o=!document.body.classList.contains('ctrl');document.body.classList.toggle('ctrl',o);$('#fLay').setAttribute('aria-pressed',o)};
-$('#fComp').onclick=faceNorth;$('#zComp').onclick=faceNorth;
+$('#fComp').onclick=faceNorth;$('#cX').onclick=()=>{if(document.body.classList.contains('mob')){document.body.classList.remove('ctrl');$('#fLay').setAttribute('aria-pressed',false)}else if(document.body.classList.contains('ctrlopen'))$('#zLay').click()};$('#zComp').onclick=faceNorth;
 {const zl=$('#zLay'),setL=o=>{document.body.classList.toggle('ctrlopen',o);zl.setAttribute('aria-pressed',o);LS.set('ctrlOpen',o)};setL(LS.get('ctrlOpen',false)===true);zl.onclick=()=>setL(!document.body.classList.contains('ctrlopen'))}$('#fLoc').onclick=()=>{location.hash='pres'};$('#fHome').onclick=()=>$('#reset').click();
 // décalage de la vue : le centre de la carte reste au milieu de la partie visible (au-dessus du panneau)
 function mobOffset(){if(!MOB||!document.body.classList.contains('map')){if(VO){VO=0;cam.clearViewOffset()}return}
