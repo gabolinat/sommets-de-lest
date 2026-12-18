@@ -2929,6 +2929,7 @@ renderer.domElement.addEventListener('pointerdown',e=>{if(document.body.classLis
 renderer.domElement.addEventListener('pointerup',e=>{const d=HFX.pd;HFX.pd=null;if(!d||!document.body.classList.contains('fxlock'))return;if(Math.hypot(e.clientX-d[0],e.clientY-d[1])>6||performance.now()-d[2]>600)return;const o=fxZoneAt(e.clientX,e.clientY);if(o){HFX.toMap=true;location.hash='cat-'+o.k}});
 ctl.addEventListener('start',()=>{if(HFX.on&&document.body.classList.contains('fxlock')){HFX.user=true;HFX.c=HFX.p}});
 $('#fxregions').addEventListener('wheel',e=>{if(!document.body.classList.contains('fxlock'))return;e.preventDefault();renderer.domElement.dispatchEvent(new WheelEvent('wheel',e))},{passive:false});
+addEventListener('wheel',e=>{if(document.body.classList.contains('fxlock')&&!(e.target.closest&&e.target.closest('.fxc,#hfoot')))e.preventDefault()},{passive:false,capture:true});
 $('#home').addEventListener('scroll',()=>{if(location.hash!=='#accueil')return;if(!HFX.on&&$('#home').scrollTop>4)homeFxStart();homeFxUpd()},{passive:true});
 // ================= ROUTAGE =================
 function route(){
