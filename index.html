@@ -755,6 +755,9 @@ body.mob #ctrl .ch{padding:12px 10px 10px 16px}
 body.mob #ctrl .cs{padding:12px 16px 14px}
 body.mob #ctrl .lrow{min-height:48px}
 body.mob #ctrl .seg button{min-height:40px}
+#ctrl .seg button[aria-pressed=true],#ctrl .seg #sunreal[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--panel)}
+#ctrl .seg button[aria-pressed=false]{background:none;color:var(--ink)}
+#ctrl .seg button,#ctrl .seg #sunreal{border:0;border-radius:0;font-weight:600;padding:6px 4px}
 </style>
 </head>
 <body>
