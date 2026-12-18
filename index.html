@@ -1134,14 +1134,29 @@ new MutationObserver(setBg).observe(document.documentElement,{attributes:true,at
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',setBg);
 
 // ================= CARTE CONTINUE (tuiles) =================
+// tuile d'altitude (WebP 16×16 blocs) → hauteurs en mètres ; utilisée dans le worker (OffscreenCanvas)
+async function tileHeights(url){const r=await fetch(url);if(!r.ok)throw new Error(r.status);const bm=await createImageBitmap(await r.blob(),{colorSpaceConversion:'none',premultiplyAlpha:'none'});
+  const c=new OffscreenCanvas(bm.width,bm.height),g=c.getContext('2d',{willReadFrequently:true});g.drawImage(bm,0,0);const d=g.getImageData(0,0,bm.width,bm.height).data,h=new Int16Array(bm.width*bm.height);
+  for(let i=0,j=0;i<h.length;i++,j+=4)h[i]=d[j]*256+d[j+1]-1000;const w=bm.width;bm.close&&bm.close();return {h,w}}
+const WORK=(()=>{try{if(!window.Worker||!window.Blob)return null;
+  const src=shadowCalc.toString()+'\n'+blendCalc.toString()+'\n'+tileHeights.toString()+'\nonmessage=async e=>{const d=e.data;try{if(d.k==="tile"){const r=await tileHeights(d.url);postMessage({id:d.id,r},[r.h.buffer]);return}const r=d.k==="shadow"?shadowCalc(d.h,d.N,d.cell,d.tn,d.dx,d.dz):blendCalc(d.a,d.b,d.W);postMessage({id:d.id,r},[r.buffer])}catch(x){postMessage({id:d.id,err:String(x)})}}';
+  const w=new Worker(window.URL.createObjectURL(new Blob([src],{type:'text/javascript'})));const P=new Map();let n=0;
+  w.onmessage=e=>{const f=P.get(e.data.id);P.delete(e.data.id);if(f)e.data.err?f[1](new Error(e.data.err)):f[0](e.data.r)};
+  w.onerror=()=>{for(const f of P.values())f[1](new Error('worker'));P.clear()};
+  return (k,d,tr)=>new Promise((res,rej)=>{const id=++n;P.set(id,[res,rej]);d.id=id;d.k=k;w.postMessage(d,tr)})}catch(e){return null}})();
+const TILEW=!!WORK&&typeof OffscreenCanvas!=='undefined'&&typeof createImageBitmap!=='undefined';   // décodage des tuiles hors du fil principal ?
+
 const NN=64,TM={man:null,b:{},q:[],loading:0,mesh:{},grp:new THREE.Group(),frame:0};world.add(TM.grp);
 const TMAT=terrainMat(50,0,true);setBg();
 TM.has=(z,x,y)=>{const L=TM.man&&TM.man.levels[z];return !!L&&L.some(r=>x>=r[0]&&x<=r[1]&&y>=r[2]&&y<=r[3])};
 TM.bundle=(z,x,y)=>{const k=`${z}/${x>>4}_${y>>4}`;let b=TM.b[k];if(!b){b=TM.b[k]={k,ready:false};TM.q.push(b);TM.pump()}b.t=TM.frame;return b};
-TM.pump=()=>{while(TM.loading<6&&TM.q.length){TM.q.sort((a,b)=>a.t-b.t);const b=TM.q.pop();TM.loading++;const img=new Image();
-  img.onload=()=>{const c=document.createElement('canvas');c.width=img.width;c.height=img.height;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(img,0,0);
-    const d=g.getImageData(0,0,c.width,c.height).data,h=new Int16Array(c.width*c.height);for(let i=0,j=0;i<h.length;i++,j+=4)h[i]=d[j]*256+d[j+1]-1000;b.h=h;b.w=c.width;b.ready=true;TM.loading--;TM.pump();if(b.cb)b.cb()};
-  img.onerror=()=>{b.err=true;TM.loading--;TM.pump()};img.src='data/tiles/'+b.k+'.webp'}};
+TM.pump=()=>{while(TM.loading<6&&TM.q.length){TM.q.sort((a,b)=>a.t-b.t);const b=TM.q.pop();TM.loading++;const url='data/tiles/'+b.k+'.webp';
+  const ok=(h,w)=>{b.h=h;b.w=w;b.ready=true;TM.loading--;TM.pump();if(b.cb)b.cb();kick(300)};
+  const viaImg=()=>{const img=new Image();
+    img.onload=()=>{const c=document.createElement('canvas');c.width=img.width;c.height=img.height;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(img,0,0);
+      const d=g.getImageData(0,0,c.width,c.height).data,h=new Int16Array(c.width*c.height);for(let i=0,j=0;i<h.length;i++,j+=4)h[i]=d[j]*256+d[j+1]-1000;ok(h,c.width)};
+    img.onerror=()=>{b.err=true;TM.loading--;TM.pump()};img.src=url};
+  if(TILEW)WORK('tile',{url:new window.URL(url,location.href).href}).then(r=>ok(r.h,r.w),viaImg);else viaImg()}};
 TM.heightAt=(x,z,minL)=>{const mx=x/E+OX,my=z/E+OY;for(let L=11;L>=(minL||3);L--){const n=2**L,tx=Math.floor(mx*n),ty=Math.floor(my*n);if(!TM.has(L,tx,ty))continue;const b=TM.b[`${L}/${tx>>4}_${ty>>4}`];if(!b||!b.ready)continue;
   const u=(mx*n-tx)*(NN-1),v=(my*n-ty)*(NN-1),i=Math.min(NN-2,Math.floor(u)),j=Math.min(NN-2,Math.floor(v)),fu=u-i,fv=v-j,o=((ty&15)*NN+j)*b.w+(tx&15)*NN+i,h=b.h,w=b.w;
   return h[o]*(1-fu)*(1-fv)+h[o+1]*fu*(1-fv)+h[o+w]*(1-fu)*fv+h[o+w+1]*fu*fv}return minL?null:0};
@@ -1855,12 +1870,6 @@ function blendCalc(a,b,W){const mA=[0,0,0],mB=[0,0,0],vA=[0,0,0],vB=[0,0,0],L=W*
   for(let y=0;y<W;y++)for(let x=0;x<W;x++){const e=Math.min(x,y,W-1-x,W-1-y)/W,t=Math.min(1,Math.max(0,(e-.02)/.16)),w=t*t*(3-2*t),q=(y*W+x)*4;
     for(let ch=0;ch<3;ch++){const v=(a[q+ch]-mA[ch])*gain[ch]+mB[ch];b[q+ch]=b[q+ch]*(1-w)+v*w}}
   return b}
-const WORK=(()=>{try{if(!window.Worker||!window.Blob)return null;
-  const src=shadowCalc.toString()+'\n'+blendCalc.toString()+'\nonmessage=e=>{const d=e.data;try{const r=d.k==="shadow"?shadowCalc(d.h,d.N,d.cell,d.tn,d.dx,d.dz):blendCalc(d.a,d.b,d.W);postMessage({id:d.id,r},[r.buffer])}catch(x){postMessage({id:d.id,err:String(x)})}}';
-  const w=new Worker(window.URL.createObjectURL(new Blob([src],{type:'text/javascript'})));const P=new Map();let n=0;
-  w.onmessage=e=>{const f=P.get(e.data.id);P.delete(e.data.id);if(f)e.data.err?f[1](new Error(e.data.err)):f[0](e.data.r)};
-  w.onerror=()=>{for(const f of P.values())f[1](new Error('worker'));P.clear()};
-  return (k,d,tr)=>new Promise((res,rej)=>{const id=++n;P.set(id,[res,rej]);d.id=id;d.k=k;w.postMessage(d,tr)})}catch(e){return null}})();
 let shJob=0;
 function computeShadows(){if(!terrainMesh||!curD)return;const D=curD,N=D.n,h=D.h,cell=D.half*2000/(N-1);
   const sx=SUN.x,sz=SUN.z,hz=Math.hypot(sx,sz)||1e-6,tn=SUN.y/hz,dx=sx/hz,dz=sz/hz,job=++shJob;
