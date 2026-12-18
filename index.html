@@ -605,7 +605,10 @@ body.homefx #home>*:not(.scrolly){background:var(--panel)}body.homefx #home .hst
 .fxzones path{fill:rgba(238,243,241,.10);stroke:rgba(238,243,241,.22);stroke-width:46;stroke-linejoin:round;stroke-linecap:round;pointer-events:visiblePainted;cursor:pointer;transition:fill .2s,stroke .2s}
 .fxzones path.on{fill:rgba(232,89,12,.38);stroke:rgba(232,89,12,.55)}
 .fxr.on{background:#e8590c}.fxr.on small{color:#fff}
-body.homefx.fxlock #home{overflow:hidden}
+body.homefx.fxlock #home{pointer-events:none}
+body.homefx.fxlock #home .fxc,body.homefx.fxlock #home .fxr,body.homefx.fxlock #hfoot{pointer-events:auto}
+body.homefx.fxlock .fxzones path{pointer-events:none}
+body.homefx.fxlock.fxzone #stage canvas{cursor:pointer}
 .fxdown{position:fixed;left:50%;bottom:18px;transform:translate(-50%,10px);width:48px;height:48px;border-radius:50%;border:0;background:rgba(21,48,42,.9);color:#fff;cursor:pointer;z-index:30;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;box-shadow:0 4px 18px rgba(0,0,0,.35)}
 .fxdown svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;transition:transform .25s}
 body.homefx.fxlock.nearbot .fxdown,body.homefx.fxlock.footopen .fxdown,body.mob.homefx.fxlock .fxdown,.fxdown:focus-visible{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
@@ -1361,7 +1364,7 @@ function loadSat(m){return new Promise(res=>{new THREE.TextureLoader().load(`dat
 const toW=v=>{mg.updateMatrixWorld(true);return mg.localToWorld(v.clone())};
 function toLL(v){const w=toW(v);return LL(w.x,w.z)}
 const mlab=(pos,html,cls,onclick)=>addLabel(pos,html,cls,onclick,{par:mg});
-async function showMountain(m,keepCam,home){const off=()=>home?!HFX.on:location.hash.slice(1).split('/')[0]!=='m-'+m.id;
+async function showMountain(m,keepCam,homeFx){const off=()=>homeFx?!HFX.on:location.hash.slice(1).split('/')[0]!=='m-'+m.id;
   await mapReady();makePins();
   const [D,R,tex]=await Promise.all([getJSON(`data/m/${m.id}.json`,m.n),getJSON(`data/m/${m.id}_r.json`,m.n+' (sentiers et voies)'),loadSat(m)]);
   if(!D.h.buffer)D.h=dec(D.h);
@@ -2857,7 +2860,7 @@ const FXSEQ=[
  {k:'escalade',t:m=>'Escalade de roche et de glace',x:m=>`${m.c.g+m.c.r} voies d'escalade ici, dont le ravin Huntington, la référence de la glace alpine en Nouvelle-Angleterre.`},
  {k:'neige',t:m=>'Les premières neiges',x:m=>'Le site estime l\'état de la glace selon les températures et montre les pistes d\'hiver (ski, raquette) quand elles sont cartographiées.',snow:1},
  {k:'fin',t:m=>'Prêt à partir ?',x:m=>'Ouvrez la montagne pour choisir votre sentier, ou continuez à défiler pour voir toutes les régions.',go:1},
- {k:'regions',t:m=>'Toutes les régions',x:m=>'Survolez une région pour la voir, cliquez pour l\'ouvrir sur la carte.',zoom:1,back:1}];
+ {k:'regions',t:m=>'Toutes les régions',x:m=>'Survolez une région pour la voir, cliquez pour l\'ouvrir. Glissez et zoomez pour explorer la carte.',zoom:1,back:1}];
 const HFX={on:false,ready:false,loading:false,prevMode:null,p:0,c:0,pr:null,z:0,regs:null,ov:null};
 function fxCards(){const m=M.find(x=>x.id==='washington'),el=$('#fxcards');if(!el||!m||el.dataset.done)return;el.dataset.done=1;setTimeout(()=>{const b=$('#fxback');if(b)b.onclick=()=>{document.body.classList.remove('fxlock');fxFoot(false);$('#home').scrollTo({top:0,behavior:'smooth'})}},0);
   el.innerHTML=FXSEQ.map((q,i)=>q.t?`<article class="fxc${q.zoom?' top':''}" data-i="${i}"><h2>${esc(q.t(m))}</h2><p>${esc(q.x(m))}</p>${q.back?`<div class="qa"><button class="o" id="fxback">↑ Revoir l'animation</button></div>`:''}${q.go?`<div class="qa"><button data-go="m-washington">Ouvrir le ${esc(m.n.replace(/^Mont /,'mont '))} en 3D</button><button class="o" data-go="">Ouvrir la carte</button></div>`:''}</article>`:'').join('')}
@@ -2896,7 +2899,7 @@ function homeFxStart(){if(HFX.on||matchMedia('(prefers-reduced-motion: reduce)')
   const go=()=>{ctl.enabled=false;if(mode!=='sat')setMode('sat');HFX.c=HFX.p;fxPose(HFX.c);document.body.classList.add('fxlive')};
   if(!HFX.loading){HFX.loading=true;const m=M.find(x=>x.id==='washington');showMountain(m,true,true).then(()=>{if(!HFX.on)return;HFX.ready=true;go()}).catch(()=>{HFX.loading=false})}
   else if(HFX.ready)go()}
-function homeFxStop(){if(!HFX.on)return;HFX.on=false;const toMap=HFX.toMap;HFX.toMap=false;document.body.classList.remove('fxlock','footopen','nearbot');if(toMap){HFX.prevMode=null;document.body.classList.add('mapin');setTimeout(()=>document.body.classList.remove('mapin'),1600)}HFX.ready=false;HFX.loading=false;document.body.classList.remove('homefx','fxlive');SNOWU.value=0;ctl.enabled=true;HFX.regs=null;const fr=$('#fxregions');if(fr)fr.innerHTML='';
+function homeFxStop(){if(!HFX.on)return;HFX.on=false;HFX.user=false;HFX.lk=false;HFX.from=null;HFX.hov=null;document.body.classList.remove('fxzone');const toMap=HFX.toMap;HFX.toMap=false;document.body.classList.remove('fxlock','footopen','nearbot');if(toMap){HFX.prevMode=null;document.body.classList.add('mapin');setTimeout(()=>document.body.classList.remove('mapin'),1600)}HFX.ready=false;HFX.loading=false;document.body.classList.remove('homefx','fxlive');SNOWU.value=0;ctl.enabled=true;HFX.regs=null;const fr=$('#fxregions');if(fr)fr.innerHTML='';
   if(HFX.pr&&renderer.getPixelRatio()!==HFX.pr){renderer.setPixelRatio(HFX.pr);resize()}if(HFX.prevMode&&mode!==HFX.prevMode)setMode(HFX.prevMode);if(!toMap)leaveMountain()}
 const fxE=x=>x<.5?2*x*x:1-(-2*x+2)**2/2,fxC=x=>Math.max(0,Math.min(1,x));
 function fxPose(p){if(!cineArgs)return;const A=cineArgs,n=FXSEQ.length,u=p*n;   // u : position en séquences (0 → n)
@@ -2905,16 +2908,26 @@ function fxPose(p){if(!cineArgs)return;const A=cineArgs,n=FXSEQ.length,u=p*n;   
   const intro=fxE(fxC(u));const hd=A.hd-0.9+intro*0.8+u*0.55,tilt=1.0+intro*0.2,d=A.d*(1.45-intro*0.5+0.06*Math.sin(u*1.3));
   const v=viewAt(A.T.x,A.T.z,d,tilt,hd);
   if(zz>0){fxRegions();const O=HFX.ov,k=zz;v[0].lerp(O[0],k);v[1].lerp(O[1],k)}
+  if(HFX.from){const k=fxE(fxC((performance.now()-HFX.from.s)/900));v[0].lerpVectors(HFX.from.p,v[0],k);v[1].lerpVectors(HFX.from.t,v[1],k);if(k>=1)HFX.from=null}
   cam.position.copy(v[0]);ctl.target.copy(v[1]);cam.lookAt(v[1])}
-function homeFxStep(){if(!HFX.ready)return;const dlt=HFX.p-HFX.c;if(Math.abs(dlt)<2e-5)return;HFX.c+=dlt*0.085;fxPose(HFX.c);kick(200)}
+function homeFxStep(){if(!HFX.ready||HFX.user)return;const dlt=HFX.p-HFX.c;if(Math.abs(dlt)<2e-5&&!HFX.from)return;HFX.c+=dlt*0.085;fxPose(HFX.c);kick(200)}
 function homeFxUpd(){const sc=$('#scrolly'),H=$('#home');if(!sc)return;const vh=H.clientHeight,tot=sc.offsetHeight-vh,p=fxC(H.scrollTop/Math.max(1,tot));HFX.p=p;
   const n=FXSEQ.length,u=p*n;sc.style.setProperty('--fx1',fxC(u/0.6).toFixed(3));sc.classList.toggle('gone',u/0.6>=0.97);
   document.querySelectorAll('#fxcards .fxc').forEach(c=>{const i=+c.dataset.i,l=u-i,o=fxC((l-0.12)/0.18)*(i===n-1?1:fxC((0.92-l)/0.15));c.style.opacity=o.toFixed(3);c.style.transform=`translateY(${((1-o)*24).toFixed(1)}px)`;c.style.visibility=o>0.01?'visible':'hidden'});
-  const lock=p>0.997;document.body.classList.toggle('fxlock',lock);if(!lock)fxFoot(false);
+  const lock=p>0.997,was=!!HFX.lk;HFX.lk=lock;document.body.classList.toggle('fxlock',lock);if(!lock)fxFoot(false);
+  if(lock!==was){ctl.enabled=lock;if(!lock){if(HFX.user)HFX.from={p:cam.position.clone(),t:ctl.target.clone(),s:performance.now()};HFX.user=false;document.body.classList.remove('fxzone','nearbot');if(HFX.hov){HFX.hov.path.classList.remove('on');HFX.hov.b.classList.remove('on');HFX.hov=null}}}
   kick(300)}
 function fxFoot(v){const f=$('#hfoot');if(v&&f)document.body.style.setProperty('--fh',f.offsetHeight+'px');document.body.classList.toggle('footopen',v);const b=$('#fxdown');if(b){b.setAttribute('aria-expanded',v);b.setAttribute('aria-label',v?'Masquer le pied de page':'Afficher le pied de page')}}
 $('#fxdown').onclick=()=>fxFoot(!document.body.classList.contains('footopen'));
-$('#home').addEventListener('mousemove',e=>{if(document.body.classList.contains('fxlock'))document.body.classList.toggle('nearbot',e.clientY>innerHeight*0.8)},{passive:true});
+addEventListener('pointermove',e=>{if(!document.body.classList.contains('fxlock'))return;document.body.classList.toggle('nearbot',e.pointerType==='mouse'&&e.clientY>innerHeight*0.8);fxHover(e.clientX,e.clientY)},{passive:true});
+// fin de l'animation : la carte est libre (glisser, zoomer) ; survol et clic des régions par géométrie
+function fxZoneAt(cx,cy){const R=HFX.regs;if(!R)return null;const svg=document.querySelector('#fxregions .fxzones');if(!svg)return null;const r=svg.getBoundingClientRect(),pt=svg.createSVGPoint();pt.x=cx-r.left;pt.y=cy-r.top;
+  for(let i=R.length-1;i>=0;i--){const o=R[i];try{if(o.path.isPointInFill(pt))return o}catch(e){}}return null}
+function fxHover(cx,cy){const el=document.elementFromPoint(cx,cy);const over=el&&(el.closest('.fxc,.fxr,#hfoot,.fxdown,#top'));const o=over?null:fxZoneAt(cx,cy);
+  if(o===HFX.hov)return;if(HFX.hov&&!HFX.hov.b.matches(':hover,:focus')){HFX.hov.path.classList.remove('on');HFX.hov.b.classList.remove('on')}HFX.hov=o;if(o){o.path.classList.add('on');o.b.classList.add('on')}document.body.classList.toggle('fxzone',!!o)}
+renderer.domElement.addEventListener('pointerdown',e=>{if(document.body.classList.contains('fxlock'))HFX.pd=[e.clientX,e.clientY,performance.now()]});
+renderer.domElement.addEventListener('pointerup',e=>{const d=HFX.pd;HFX.pd=null;if(!d||!document.body.classList.contains('fxlock'))return;if(Math.hypot(e.clientX-d[0],e.clientY-d[1])>6||performance.now()-d[2]>600)return;const o=fxZoneAt(e.clientX,e.clientY);if(o){HFX.toMap=true;location.hash='cat-'+o.k}});
+ctl.addEventListener('start',()=>{if(HFX.on&&document.body.classList.contains('fxlock')){HFX.user=true;HFX.c=HFX.p}});
 $('#home').addEventListener('scroll',()=>{if(location.hash!=='#accueil')return;if(!HFX.on&&$('#home').scrollTop>4)homeFxStart();homeFxUpd()},{passive:true});
 // ================= ROUTAGE =================
 function route(){
