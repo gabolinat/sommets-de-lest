@@ -767,6 +767,10 @@ body.map:not(.mob) #zLay{display:inline-flex}
 #zLay:focus-visible{outline:3px solid var(--acc-v);outline-offset:2px}
 body.cine #zLay{opacity:0;pointer-events:none}
 #ctrl{top:120px;max-height:calc(100vh - 136px)}
+#bootfail{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:200;background:#15302a;color:#fff;border-radius:6px;padding:14px 16px;box-shadow:0 6px 30px #0006;font:15px/1.45 Barlow,system-ui,sans-serif;max-width:520px;margin:0 auto}
+#bootfail p{margin:0 0 10px}
+#bootfail button{background:#e8590c;color:#fff;border:0;border-radius:4px;padding:10px 18px;font:700 15px Barlow,system-ui,sans-serif;cursor:pointer;margin-right:10px}
+#bootfail small{display:block;margin-top:8px;color:#cfdcd6}
 </style>
 </head>
 <body>
@@ -865,13 +869,17 @@ body.cine #zLay{opacity:0;pointer-events:none}
 <div id="load">Chargement…</div>
 
 <script src="firebase-config.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/lines/LineSegmentsGeometry.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/lines/LineGeometry.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/lines/LineMaterial.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/lines/LineSegments2.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/lines/Line2.js"></script>
+<script src="vendor/three/three.min.js"></script>
+<script src="vendor/three/controls/OrbitControls.js"></script>
+<script src="vendor/three/lines/LineSegmentsGeometry.js"></script>
+<script src="vendor/three/lines/LineGeometry.js"></script>
+<script src="vendor/three/lines/LineMaterial.js"></script>
+<script src="vendor/three/lines/LineSegments2.js"></script>
+<script src="vendor/three/lines/Line2.js"></script>
+<script>/* filet de sécurité : si le programme du site ne démarre pas (bibliothèque bloquée, 3D impossible…), on le dit au lieu d'afficher une page figée */
+window.__ok=0;addEventListener('load',function(){setTimeout(function(){if(window.__ok||document.getElementById('bootfail'))return;var en=false;try{en=JSON.parse(localStorage.getItem('lang')||'""')==='en'}catch(e){}
+var d=document.createElement('div');d.id='bootfail';d.setAttribute('role','alert');d.innerHTML=en?'<p><b>The site could not start.</b> Part of the program did not load (slow or blocked connection), or this browser cannot display 3D.</p><button type="button">Reload</button><small>If it keeps happening, open the site in Safari or Chrome.</small>':'<p><b>Le site n\u2019a pas pu démarrer.</b> Une partie du programme ne s\u2019est pas chargée (connexion lente ou bloquée), ou ce navigateur ne peut pas afficher la 3D.</p><button type="button">Recharger</button><small>Si ça recommence, ouvrez le site dans Safari ou Chrome.</small>';
+d.querySelector('button').onclick=function(){location.reload()};document.body.appendChild(d)},10000)});</script>
 <script>
 {
 // ===== THÈME : une seule couleur d'accent, tout le reste en gris =====
@@ -2357,7 +2365,7 @@ PG.legal=()=>{page(`<div class="legal"><h1>Mentions légales</h1><p class="sub">
  <h3>Sans compte</h3>
  <ul><li><b>Données gardées dans votre navigateur seulement</b> (stockage local et IndexedDB) : votre carnet (sommets, randonnées, voies, dates, notes), vos photos, vos traces GPX importées, vos itinéraires, vos réglages et votre dernière position. Elles ne sont jamais envoyées au site. Vous pouvez les exporter ou les effacer dans « Mon carnet », ou en vidant les données du site dans votre navigateur.</li>
  <li><b>Localisation.</b> La fonction « Près de moi » demande votre permission. La position sert uniquement à trier les randonnées dans votre navigateur ; elle n'est pas transmise. Vous pouvez la refuser et choisir une ville à la place.</li>
- <li><b>Services tiers.</b> Pour s'afficher, la page télécharge des bibliothèques de code (three.js par cdnjs, Firebase par jsDelivr) ; la police est hébergée sur le site. En mode « Satellite », les images de fond de la carte générale sont chargées directement depuis les serveurs d'EOX IT Services (Autriche). Pour l'estimation de l'état de la glace, les coordonnées des sites d'escalade (jamais votre position) sont envoyées à Open-Meteo (Suisse) pour obtenir les températures. Si vous choisissez « Continuer avec Google », la connexion se fait dans une fenêtre de Google. Les vidéos de cinématique sont créées dans votre navigateur ; rien n'est envoyé au site. Aucun outil de statistiques, de publicité ou de pistage n'est utilisé, et aucun contenu tiers (vidéo, réseau social, carte externe) n'est intégré dans les pages. Ces fournisseurs reçoivent votre adresse IP, comme pour toute page Web, selon leurs propres politiques. Les liens externes (Google Maps, Windy, OpenStreetMap, OpenBeta, AllTrails, Strava, Garmin Connect) mènent à des sites qui ont leurs propres conditions.</li>
+ <li><b>Services tiers.</b> Pour s'afficher, la page utilise des bibliothèques de code hébergées sur le site (three.js pour la 3D, police) ; seule la bibliothèque des comptes (Firebase) est téléchargée depuis jsDelivr, quand vous utilisez un compte. En mode « Satellite », les images de fond de la carte générale sont chargées directement depuis les serveurs d'EOX IT Services (Autriche). Pour l'estimation de l'état de la glace, les coordonnées des sites d'escalade (jamais votre position) sont envoyées à Open-Meteo (Suisse) pour obtenir les températures. Si vous choisissez « Continuer avec Google », la connexion se fait dans une fenêtre de Google. Les vidéos de cinématique sont créées dans votre navigateur ; rien n'est envoyé au site. Aucun outil de statistiques, de publicité ou de pistage n'est utilisé, et aucun contenu tiers (vidéo, réseau social, carte externe) n'est intégré dans les pages. Ces fournisseurs reçoivent votre adresse IP, comme pour toute page Web, selon leurs propres politiques. Les liens externes (Google Maps, Windy, OpenStreetMap, OpenBeta, AllTrails, Strava, Garmin Connect) mènent à des sites qui ont leurs propres conditions.</li>
  <li><b>Hébergement.</b> Le site est hébergé par GitHub Pages (GitHub, Inc., États-Unis), qui peut conserver des journaux techniques (dont l'adresse IP) pour la sécurité du service, selon sa propre politique de confidentialité.</li>
  <li>Le site ne s'adresse pas spécifiquement aux enfants et ne recueille sciemment aucun renseignement personnel d'un enfant de moins de 14 ans sans le consentement d'un parent ou tuteur.</li></ul>
  <h3>Témoins (cookies) et stockage dans le navigateur</h3>
@@ -3151,7 +3159,7 @@ function loop(now){requestAnimationFrame(loop);if(REC)return;if(!(document.body.
   frameTick();mobOffset();updTiles();
   if(!HFX.on&&++pinT%10===0)updPins();if(pinT%45===0&&TRK.children.length)trackHeights();renderer.render(scene,cam);if(HFX.on){fxRegionsPlace();return}if(moved||LBLD||now-LBLT>250)placeLabels();
   const rot=`rotate(${(-heading()*180/Math.PI).toFixed(1)} 22 22)`;needle.setAttribute('transform',rot);fneedle.setAttribute('transform',rot);zneedle.setAttribute('transform',rot)}
-I18N.ready.then(()=>{startI18n();setMob();trackLines();renderHome();renderCarnetHome();{let done=false;const go=()=>{if(done||location.hash!=='#accueil')return;done=true;renderTops().catch(()=>{$('#tops').innerHTML=''})};go();addEventListener('hashchange',go)}{const [x,z]=W2(46,-71);cam.position.set(x,2500,z+2500);ctl.target.set(x,0,z)}route();requestAnimationFrame(loop);});
+I18N.ready.then(()=>{startI18n();setMob();trackLines();renderHome();renderCarnetHome();{let done=false;const go=()=>{if(done||location.hash!=='#accueil')return;done=true;renderTops().catch(()=>{$('#tops').innerHTML=''})};go();addEventListener('hashchange',go)}{const [x,z]=W2(46,-71);cam.position.set(x,2500,z+2500);ctl.target.set(x,0,z)}route();requestAnimationFrame(loop);window.__ok=1;{const bf=document.getElementById('bootfail');if(bf)bf.remove()}});
 }
 </script>
 </body>

@@ -7,6 +7,7 @@ Voir la page « Mentions légales » du site pour les conditions d'utilisation, 
 ## Données et licences
 - Sentiers, repères, pistes d'hiver, sommets : © contributeurs OpenStreetMap, ODbL 1.0, via Overture Maps.
 - Voies d'escalade : OpenBeta, CC BY-SA 4.0.
+- three.js r128 (`vendor/three/`) : © les auteurs de three.js, licence MIT (voir `vendor/three/LICENSE`), hébergé sur le site pour ne dépendre d'aucun serveur externe.
 - Limites des régions (`data/regions.json`) : régions administratives du Québec d'OpenStreetMap (© contributeurs OpenStreetMap, ODbL), provinces et États de Natural Earth (domaine public), simplifiées.
 - Relief : AWS Terrain Tiles (SRTM, USGS 3DEP, CDEM, ETOPO1).
 - Images satellite : contient des données Copernicus Sentinel-2 modifiées (ESA).
