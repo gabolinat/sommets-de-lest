@@ -772,6 +772,9 @@ body.cine #zLay{opacity:0;pointer-events:none}
 #bootfail button{background:#c2185b;color:#fff;border:0;border-radius:4px;padding:10px 18px;font:700 15px Barlow,system-ui,sans-serif;cursor:pointer;margin-right:10px}
 #bootfail small{display:block;margin-top:8px;color:#cdd8e4}
 #bootfail code{display:block;margin-top:8px;font:12px/1.35 ui-monospace,monospace;color:#ffc2dc;word-break:break-word}
+/* thème sombre : les pastilles « encre » (couleur en ligne) deviennent claires pour rester visibles */
+:root[data-theme=dark] [style*="background:#0f1d2e"]{background:var(--ink)!important;color:var(--panel)!important}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) [style*="background:#0f1d2e"]{background:var(--ink)!important;color:var(--panel)!important}}
 </style>
 </head>
 <body>
