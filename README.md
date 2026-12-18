@@ -7,6 +7,7 @@ Voir la page « Mentions légales » du site pour les conditions d'utilisation, 
 ## Données et licences
 - Sentiers, repères, pistes d'hiver, sommets : © contributeurs OpenStreetMap, ODbL 1.0, via Overture Maps.
 - Voies d'escalade : OpenBeta, CC BY-SA 4.0.
+- Limites des régions (`data/regions.json`) : régions administratives du Québec d'OpenStreetMap (© contributeurs OpenStreetMap, ODbL), provinces et États de Natural Earth (domaine public), simplifiées.
 - Relief : AWS Terrain Tiles (SRTM, USGS 3DEP, CDEM, ETOPO1).
 - Images satellite : contient des données Copernicus Sentinel-2 modifiées (ESA).
 - Fond satellite de la carte générale : Sentinel-2 cloudless – https://s2maps.eu par EOX IT Services GmbH (contient des données Copernicus Sentinel modifiées 2016), CC BY 4.0, chargé directement par le navigateur.
