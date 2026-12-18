@@ -601,6 +601,33 @@ body.homefx #home>*:not(.scrolly){background:var(--panel)}body.homefx #home .hst
 .fxr b{display:block;font:700 18px/1.05 'Barlow Condensed',Barlow,sans-serif}.fxr small{font-size:12px;color:#c9d6d0}
 .fxr:hover,.fxr:focus-visible{background:#e8590c}.fxr:hover small{color:#fff}
 @media(max-width:760px){.fxr{padding:4px 8px}.fxr b{font-size:15px}}
+.fxzones{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.fxzones path{fill:rgba(238,243,241,.10);stroke:rgba(238,243,241,.22);stroke-width:46;stroke-linejoin:round;stroke-linecap:round;pointer-events:visiblePainted;cursor:pointer;transition:fill .2s,stroke .2s}
+.fxzones path.on{fill:rgba(232,89,12,.38);stroke:rgba(232,89,12,.55)}
+.fxr.on{background:#e8590c}.fxr.on small{color:#fff}
+body.homefx.fxlock #home{overflow:hidden}
+.fxdown{position:fixed;left:50%;bottom:18px;transform:translate(-50%,10px);width:48px;height:48px;border-radius:50%;border:0;background:rgba(21,48,42,.9);color:#fff;cursor:pointer;z-index:30;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;box-shadow:0 4px 18px rgba(0,0,0,.35)}
+.fxdown svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;transition:transform .25s}
+body.homefx.fxlock.nearbot .fxdown,body.homefx.fxlock.footopen .fxdown,body.mob.homefx.fxlock .fxdown,.fxdown:focus-visible{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
+body.footopen .fxdown{bottom:calc(var(--fh,140px) + 18px)}body.footopen .fxdown svg{transform:rotate(180deg)}
+body.mob .fxdown{bottom:calc(var(--tabh) + 14px)}
+#home #hfoot{background:var(--panel)}
+body.homefx #hfoot{position:fixed;left:0;right:0;bottom:0;max-width:none;margin:0;padding:16px 24px 22px;z-index:29;box-shadow:0 -6px 24px rgba(0,0,0,.25);transform:translateY(105%);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+body.mob.homefx #hfoot{bottom:var(--tabh)}
+body.homefx.footopen #hfoot{transform:none}
+.rmregions{display:none}
+@media(prefers-reduced-motion:reduce){.rmregions{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}.rmregions h2{width:100%;font:700 22px 'Barlow Condensed',Barlow,sans-serif;margin:0;color:#fff}.rmregions button{border:1px solid #eef3f1;background:none;color:#eef3f1;border-radius:3px;padding:8px 12px;cursor:pointer;font-weight:600}.scrolly{height:auto}.scrolly .stick{position:relative;height:auto;min-height:calc(100vh - 56px)}.fxhint{display:none}}
+@keyframes mapinL{from{opacity:0;transform:translateX(-28px)}to{opacity:1;transform:none}}
+@keyframes mapinU{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+@keyframes mapinF{from{opacity:0}to{opacity:1}}
+body.mapin #panel,body.mapin #ptog{animation:mapinL .7s .35s cubic-bezier(.2,.8,.2,1) both}
+body.mapin #ctrl{animation:mapinU .7s .6s cubic-bezier(.2,.8,.2,1) both}
+body.mapin #zoomb,body.mapin #attr,body.mapin #labels{animation:mapinF .8s .8s both}
+body.mob.mapin #panel{animation-name:mapinU}
+@media(prefers-reduced-motion:reduce){body.mapin #panel,body.mapin #ptog,body.mapin #ctrl,body.mapin #zoomb,body.mapin #attr,body.mapin #labels{animation:none}}
+.scrolly.gone .hero .in,.scrolly.gone .fxhint{visibility:hidden}
+body.homefx #home>.fxdown{background:rgba(21,48,42,.92);color:#fff;padding:0;display:grid;place-items:center}
+body.homefx #home>.fxdown:hover{background:var(--acc,#e0601c)}
 </style>
 </head>
 <body>
@@ -621,18 +648,9 @@ body.homefx #home>*:not(.scrolly){background:var(--panel)}body.homefx #home .hst
   <p class="lead">Les montagnes du Québec et de l'Est en 3D, réunies au même endroit : chaque sentier avec son profil, son dénivelé et son temps de marche, chaque voie d'escalade, l'état de la glace et les règles des parcs. Gratuit, sans compte obligatoire.</p>
   <div class="hsearch" role="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><input id="hsi" type="search" placeholder="Chercher un sommet, un sentier ou une falaise" aria-label="Chercher un sommet, un sentier ou une falaise" autocomplete="off"><div id="hsr" class="sres" role="listbox"></div></div>
   <div class="qa"><button data-go="">Ouvrir la carte 3D</button><button class="o" data-go="pres">Randonnées près de moi</button><button class="o" data-go="rando">Trouver une randonnée</button><button class="o" data-go="voies">Escalade</button><button class="o" id="rnd">Sommet au hasard</button></div>
- </div><p class="fxhint">Faites défiler pour survoler la montagne ↓</p><p class="hcred">Mont Washington en 3D, rendu par le site · images Copernicus Sentinel-2, EOX · sentiers © OpenStreetMap</p></div><div class="fxcards" id="fxcards"></div><div class="fxregions" id="fxregions"></div></div></div>
- <div class="hstats"><div class="in"><div class="stats" id="hstats"></div></div></div>
- <section class="why"><div class="in"><h2>À quoi sert le site</h2><div class="whyg">
-  <div><h3>Voir la montagne avant d'y aller</h3><p>Le relief en 3D, en image satellite ou en courbes de niveau, avec les vrais sentiers d'OpenStreetMap posés dessus.</p></div>
-  <div><h3>Choisir avec de vraies données</h3><p>Distance, dénivelé, pente, temps selon votre rythme, voies d'escalade par type et niveau, état de la glace estimé.</p></div>
-  <div><h3>Partir préparé</h3><p>Fichier GPX pour votre montre, mode hors ligne, position en direct sur le sentier et liens vers le site officiel du parc.</p></div>
- </div></div></section>
- <section id="hcar" hidden><div class="in"><h2>Mon carnet</h2><div id="hcarb"></div></div></section>
- <section><div class="in"><h2>Par région</h2><div class="cards" id="cRegion"></div></div></section>
- <section><div class="in"><h2>Par altitude</h2><div class="cards" id="cAlt"></div></div></section>
- <section><div class="in"><h2>Palmarès des randonnées</h2><div class="tops" id="tops"><p class="sub">Chargement…</p></div></div></section>
- <div class="foot in"><button class="lglink" data-go="legal">Mentions légales, conditions d'utilisation et confidentialité</button> · <button class="lglink" data-go="contact">Nous joindre</button><br>Relief : AWS Terrain Tiles (SRTM, USGS NED, CDEM). Images satellite : Copernicus Sentinel-2 (ESA), étés 2022 à 2024. Sentiers : © contributeurs OpenStreetMap (ODbL), via Overture Maps. Voies d'escalade : OpenBeta. Temps de route approximatifs depuis Québec.</div>
+ </div><div class="rmregions" id="rmregions"></div><p class="fxhint">Faites défiler pour survoler la montagne ↓</p><p class="hcred">Mont Washington en 3D, rendu par le site · images Copernicus Sentinel-2, EOX · sentiers © OpenStreetMap</p></div><div class="fxcards" id="fxcards"></div><div class="fxregions" id="fxregions"></div></div></div>
+ <button class="fxdown" id="fxdown" aria-label="Afficher le pied de page" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+ <div class="foot in" id="hfoot"><button class="lglink" data-go="legal">Mentions légales, conditions d'utilisation et confidentialité</button> · <button class="lglink" data-go="contact">Nous joindre</button><br>Relief : AWS Terrain Tiles (SRTM, USGS NED, CDEM). Images satellite : Copernicus Sentinel-2 (ESA), étés 2022 à 2024. Sentiers : © contributeurs OpenStreetMap (ODbL), via Overture Maps. Voies d'escalade : OpenBeta. Temps de route approximatifs depuis Québec.</div>
 </main>
 
 <div id="stage" role="region" aria-label="Carte en relief 3D"></div>
@@ -1215,7 +1233,8 @@ function ridgePath(pts,W,H,lo0,lo1,hmax,spread,base){const n=Math.ceil(W/3),ys=n
   let d=`M0 ${H}`;for(let i=0;i<=n;i++)d+=`L${(i*3).toFixed(0)} ${(H-base-ys[i]).toFixed(1)}`;return d+`L${W} ${H}Z`}
 function ridgeSvg(ms){const pts=ms.map(m=>({lon:m.lon,h:m.alt||m.dem||0}));if(!pts.length)return '';let lo0=Math.min(...pts.map(p=>p.lon)),lo1=Math.max(...pts.map(p=>p.lon));if(lo1-lo0<0.6){const c=(lo0+lo1)/2;lo0=c-0.3;lo1=c+0.3}const pad=(lo1-lo0)*0.06;
   return `<svg class="ridge" viewBox="0 0 300 40" preserveAspectRatio="none" aria-hidden="true"><path d="${ridgePath(pts,300,40,lo0-pad,lo1+pad,2200,7,1)}"/></svg>`}
-function renderHome(){
+function renderHome(){{const rr=$('#rmregions');if(rr)rr.innerHTML='<h2>Choisir une région</h2>'+CATS.filter(c=>c.g==='r').map(c=>`<button data-go="cat-${c.k}">${esc(c.n)}</button>`).join('')}
+  if(!$('#hstats'))return;
   const big=M.filter(m=>(m.alt||0)>=1500);
   const tot=M.reduce((s,m)=>s+m.c.h,0),cl=M.reduce((s,m)=>s+m.c.g+m.c.r,0);
   $('#hstats').innerHTML=[[M.length,'sommets et sites'],[big.length,'sommets de plus de 1 500 m'],[fmt(tot),'sentiers cartographiés'],[fmt(cl),"voies d'escalade"]].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('');
@@ -2779,10 +2798,10 @@ PG.carnet=async()=>{
 addEventListener('ckchange',()=>{if(location.hash==='#carnet')PG.carnet()});
 
 // ================= ACCUEIL (suite) =================
-function renderCarnetHome(){const n=Object.keys(CK.p).length+Object.keys(CK.t).length+Object.keys(CK.w).length+Object.keys(CK.tw).length;$('#hcar').hidden=!n;if(!n)return;
+function renderCarnetHome(){if(!$('#hcar'))return;const n=Object.keys(CK.p).length+Object.keys(CK.t).length+Object.keys(CK.w).length+Object.keys(CK.tw).length;$('#hcar').hidden=!n;if(!n)return;
   const big=M.filter(m=>(m.alt||0)>=1500),gb=big.filter(m=>CK.p[m.id]).length;
   $('#hcarb').innerHTML=`<p>${Object.keys(CK.p).length} sommets gravis · ${Object.keys(CK.t).length} randonnées faites · ${Object.keys(CK.w).length+Object.keys(CK.tw).length} projets. Défi des 1 500 m : <b>${gb} / ${big.length}</b></p><div class="prog" style="max-width:560px"><i style="width:${gb/big.length*100}%"></i></div><div class="qa" style="margin-top:12px"><button class="o" data-go="carnet">Ouvrir mon carnet</button></div>`}
-async function renderTops(){const T=hikes(await trailsIdx()).filter(t=>t.km>=1);
+async function renderTops(){if(!$('#tops'))return;const T=hikes(await trailsIdx()).filter(t=>t.km>=1);
   const box=(h,arr,sub)=>`<div><h2>${h}</h2><ol>${arr.slice(0,8).map(t=>`<li><button data-go="m-${t.id}/t-${t.i}">${esc(t.n)}</button><small>${esc(t.m.n)} · ${sub(t)}</small></li>`).join('')}</ol></div>`;
   const s=t=>`${t.km.toLocaleString('fr-CA')} km · +${fmt(t.up)} m`;
   $('#tops').innerHTML=box('Plus gros dénivelés',T.slice().sort((a,b)=>b.up-a.up),s)+box('Accès le plus court à plus de 1 500 m',T.filter(t=>t.hi>=1500&&t.up>=300).sort((a,b)=>din(a.km,a.up,a.dn)-din(b.km,b.up,b.dn)),t=>`${s(t)} · ${hm(TT(t.km,t.up,t.dn))} montée`)
@@ -2814,18 +2833,33 @@ const FXSEQ=[
  {k:'escalade',t:m=>'Escalade de roche et de glace',x:m=>`${m.c.g+m.c.r} voies d'escalade ici, dont le ravin Huntington, la référence de la glace alpine en Nouvelle-Angleterre.`},
  {k:'neige',t:m=>'Les premières neiges',x:m=>'Le site estime l\'état de la glace selon les températures et montre les pistes d\'hiver (ski, raquette) quand elles sont cartographiées.',snow:1},
  {k:'fin',t:m=>'Prêt à partir ?',x:m=>'Ouvrez la montagne pour choisir votre sentier, ou continuez à défiler pour voir toutes les régions.',go:1},
- {k:'regions',t:m=>'Toutes les régions',x:m=>'Cliquez sur une région pour voir ses sommets et ses sentiers.',zoom:1}];
+ {k:'regions',t:m=>'Toutes les régions',x:m=>'Survolez une région pour la voir, cliquez pour l\'ouvrir sur la carte.',zoom:1,back:1}];
 const HFX={on:false,ready:false,loading:false,prevMode:null,p:0,c:0,pr:null,z:0,regs:null,ov:null};
-function fxCards(){const m=M.find(x=>x.id==='washington'),el=$('#fxcards');if(!el||!m||el.dataset.done)return;el.dataset.done=1;
-  el.innerHTML=FXSEQ.map((q,i)=>q.t?`<article class="fxc${q.zoom?' top':''}" data-i="${i}"><h2>${esc(q.t(m))}</h2><p>${esc(q.x(m))}</p>${q.go?`<div class="qa"><button data-go="m-washington">Ouvrir le ${esc(m.n.replace(/^Mont /,'mont '))} en 3D</button><button class="o" data-go="">Ouvrir la carte</button></div>`:''}</article>`:'').join('')}
+function fxCards(){const m=M.find(x=>x.id==='washington'),el=$('#fxcards');if(!el||!m||el.dataset.done)return;el.dataset.done=1;setTimeout(()=>{const b=$('#fxback');if(b)b.onclick=()=>{document.body.classList.remove('fxlock');fxFoot(false);$('#home').scrollTo({top:0,behavior:'smooth'})}},0);
+  el.innerHTML=FXSEQ.map((q,i)=>q.t?`<article class="fxc${q.zoom?' top':''}" data-i="${i}"><h2>${esc(q.t(m))}</h2><p>${esc(q.x(m))}</p>${q.back?`<div class="qa"><button class="o" id="fxback">↑ Revoir l'animation</button></div>`:''}${q.go?`<div class="qa"><button data-go="m-washington">Ouvrir le ${esc(m.n.replace(/^Mont /,'mont '))} en 3D</button><button class="o" data-go="">Ouvrir la carte</button></div>`:''}</article>`:'').join('')}
 function fxRegions(){if(HFX.regs)return HFX.regs;const box=$('#fxregions');const out=[];
-  for(const c of CATS.filter(c=>c.g==='r'&&c.k!=='quebec')){const ms=M.filter(c.f);if(!ms.length)continue;const la=ms.reduce((a,m)=>a+m.lat,0)/ms.length,lo=ms.reduce((a,m)=>a+m.lon,0)/ms.length,[x,z]=W2(la,lo);
-    const b=document.createElement('button');b.className='fxr';b.dataset.go='cat-'+c.k;b.innerHTML=`<b>${esc(c.n)}</b><small>${ms.length} sommet${ms.length>1?'s':''}</small>`;box.appendChild(b);out.push({b,p:new THREE.Vector3(x,0,z)})}
-  const core=out.filter(o=>!/cat-(baffin|sud|nord)$/.test(o.b.dataset.go)),xs=core.map(o=>o.p.x),zs=core.map(o=>o.p.z),cx=(Math.min(...xs)+Math.max(...xs))/2,cz=(Math.min(...zs)+Math.max(...zs))/2,span=Math.max(Math.max(...xs)-Math.min(...xs),(Math.max(...zs)-Math.min(...zs))*cam.aspect);
-  HFX.ov=viewAt(cx,cz,span*1.7/Math.max(.6,cam.aspect*0.75),0.32,0);return HFX.regs=out}
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('class','fxzones');svg.setAttribute('aria-hidden','true');box.appendChild(svg);
+  const cats=CATS.filter(c=>c.g==='r'&&c.k!=='quebec');
+  for(const c of cats){const ms=M.filter(c.f);if(!ms.length)continue;const la=ms.reduce((a,m)=>a+m.lat,0)/ms.length,lo=ms.reduce((a,m)=>a+m.lon,0)/ms.length,[x,z]=W2(la,lo);
+    const pts=ms.map(m=>{const [px,pz]=W2(m.lat,m.lon);return new THREE.Vector3(px,0,pz)});
+    const path=document.createElementNS('http://www.w3.org/2000/svg','path');svg.appendChild(path);
+    const b=document.createElement('button');b.className='fxr';b.dataset.k=c.k;b.innerHTML=`<b>${esc(c.n)}</b><small>${ms.length} sommet${ms.length>1?'s':''}</small>`;box.appendChild(b);
+    const o={b,path,k:c.k,p:new THREE.Vector3(x,0,z),pts};out.push(o);
+    const on=v=>{path.classList.toggle('on',v);b.classList.toggle('on',v)};
+    b.addEventListener('pointerenter',()=>on(true));b.addEventListener('pointerleave',()=>on(false));b.addEventListener('focus',()=>on(true));b.addEventListener('blur',()=>on(false));
+    path.addEventListener('pointerenter',()=>on(true));path.addEventListener('pointerleave',()=>on(false));
+    const go=()=>{HFX.toMap=true;location.hash='cat-'+c.k};b.onclick=go;path.addEventListener('click',go)}
+  const core=out.filter(o=>o.k!=='baffin'),xs=core.flatMap(o=>o.pts.map(v=>v.x)),zs=core.flatMap(o=>o.pts.map(v=>v.z)),cx=(Math.min(...xs)+Math.max(...xs))/2,cz=(Math.min(...zs)+Math.max(...zs))/2,span=Math.max(Math.max(...xs)-Math.min(...xs),(Math.max(...zs)-Math.min(...zs))*cam.aspect);
+  HFX.ov=viewAt(cx,cz,span*1.15/Math.max(.6,cam.aspect*0.75),0.22,0);
+  out.sort((a,b)=>b.pts.length-a.pts.length);out.forEach(o=>svg.appendChild(o.path));   // petites régions par-dessus
+  return HFX.regs=out}
 const fxv=new THREE.Vector3();
+function fxHull(P){if(P.length<3)return P;P=P.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);const lo=[],up=[];
+  for(const p of P){while(lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],p)<=0)lo.pop();lo.push(p)}for(const p of P.slice().reverse()){while(up.length>=2&&cr(up[up.length-2],up[up.length-1],p)<=0)up.pop();up.push(p)}return lo.slice(0,-1).concat(up.slice(0,-1))}
 function fxRegionsPlace(){const R=HFX.regs;if(!R)return;const box=$('#fxregions'),z=HFX.z,w=box.clientWidth,h=box.clientHeight;box.style.opacity=fxC((z-0.55)/0.35).toFixed(3);box.style.visibility=z>0.55?'visible':'hidden';if(z<=0.55)return;
-  const P=[];for(const o of R){fxv.copy(o.p).applyMatrix4(world.matrixWorld).project(cam);const bw=o.w||(o.w=o.b.offsetWidth),bh=o.h||(o.h=o.b.offsetHeight);
+  const P=[];for(const o of R){const sp=o.pts.map(v=>{fxv.copy(v).applyMatrix4(world.matrixWorld).project(cam);return [(fxv.x+1)/2*w,(1-fxv.y)/2*h]});
+    const hl=fxHull(sp);o.path.setAttribute('d',hl.length===1?`M${hl[0][0]} ${hl[0][1]}h0.1`:'M'+hl.map(q=>q[0].toFixed(0)+' '+q[1].toFixed(0)).join('L')+(hl.length>2?'Z':''));
+    fxv.copy(o.p).applyMatrix4(world.matrixWorld).project(cam);const bw=o.w||(o.w=o.b.offsetWidth),bh=o.h||(o.h=o.b.offsetHeight);
     let x=(fxv.x+1)/2*w-bw/2,y=(1-fxv.y)/2*h-bh/2;if(fxv.z>1)y=h;x=Math.max(8,Math.min(w-bw-8,x));y=Math.max(8,Math.min(h-bh-8,y));P.push({o,x,y,bw,bh})}
   P.sort((a,b)=>a.y-b.y);for(let i=0;i<P.length;i++)for(let j=0;j<i;j++){const a=P[j],b=P[i];if(b.x<a.x+a.bw+6&&a.x<b.x+b.bw+6&&b.y<a.y+a.bh+4)b.y=a.y+a.bh+4}
   for(const q of P)q.o.b.style.transform=`translate(${q.x.toFixed(0)}px,${Math.min(h-q.bh-8,q.y).toFixed(0)}px)`}
@@ -2834,8 +2868,8 @@ function homeFxStart(){if(HFX.on||matchMedia('(prefers-reduced-motion: reduce)')
   const go=()=>{ctl.enabled=false;if(mode!=='sat')setMode('sat');HFX.c=HFX.p;fxPose(HFX.c);document.body.classList.add('fxlive')};
   if(!HFX.loading){HFX.loading=true;const m=M.find(x=>x.id==='washington');showMountain(m,true,true).then(()=>{if(!HFX.on)return;HFX.ready=true;go()}).catch(()=>{HFX.loading=false})}
   else if(HFX.ready)go()}
-function homeFxStop(){if(!HFX.on)return;HFX.on=false;HFX.ready=false;HFX.loading=false;document.body.classList.remove('homefx','fxlive');SNOWU.value=0;ctl.enabled=true;
-  if(HFX.pr&&renderer.getPixelRatio()!==HFX.pr){renderer.setPixelRatio(HFX.pr);resize()}if(HFX.prevMode&&mode!==HFX.prevMode)setMode(HFX.prevMode);leaveMountain()}
+function homeFxStop(){if(!HFX.on)return;HFX.on=false;const toMap=HFX.toMap;HFX.toMap=false;document.body.classList.remove('fxlock','footopen','nearbot');if(toMap){HFX.prevMode=null;document.body.classList.add('mapin');setTimeout(()=>document.body.classList.remove('mapin'),1600)}HFX.ready=false;HFX.loading=false;document.body.classList.remove('homefx','fxlive');SNOWU.value=0;ctl.enabled=true;HFX.regs=null;const fr=$('#fxregions');if(fr)fr.innerHTML='';
+  if(HFX.pr&&renderer.getPixelRatio()!==HFX.pr){renderer.setPixelRatio(HFX.pr);resize()}if(HFX.prevMode&&mode!==HFX.prevMode)setMode(HFX.prevMode);if(!toMap)leaveMountain()}
 const fxE=x=>x<.5?2*x*x:1-(-2*x+2)**2/2,fxC=x=>Math.max(0,Math.min(1,x));
 function fxPose(p){if(!cineArgs)return;const A=cineArgs,n=FXSEQ.length,u=p*n;   // u : position en séquences (0 → n)
   const zi=FXSEQ.findIndex(q=>q.zoom),zz=zi<0?0:fxE(fxC((u-zi)/0.75));HFX.z=zz;
@@ -2846,9 +2880,13 @@ function fxPose(p){if(!cineArgs)return;const A=cineArgs,n=FXSEQ.length,u=p*n;   
   cam.position.copy(v[0]);ctl.target.copy(v[1]);cam.lookAt(v[1])}
 function homeFxStep(){if(!HFX.ready)return;const dlt=HFX.p-HFX.c;if(Math.abs(dlt)<2e-5)return;HFX.c+=dlt*0.085;fxPose(HFX.c);kick(200)}
 function homeFxUpd(){const sc=$('#scrolly'),H=$('#home');if(!sc)return;const vh=H.clientHeight,tot=sc.offsetHeight-vh,p=fxC(H.scrollTop/Math.max(1,tot));HFX.p=p;
-  const n=FXSEQ.length,u=p*n;sc.style.setProperty('--fx1',fxC(u/0.6).toFixed(3));
+  const n=FXSEQ.length,u=p*n;sc.style.setProperty('--fx1',fxC(u/0.6).toFixed(3));sc.classList.toggle('gone',u/0.6>=0.97);
   document.querySelectorAll('#fxcards .fxc').forEach(c=>{const i=+c.dataset.i,l=u-i,o=fxC((l-0.12)/0.18)*(i===n-1?1:fxC((0.92-l)/0.15));c.style.opacity=o.toFixed(3);c.style.transform=`translateY(${((1-o)*24).toFixed(1)}px)`;c.style.visibility=o>0.01?'visible':'hidden'});
+  const lock=p>0.997;document.body.classList.toggle('fxlock',lock);if(!lock)fxFoot(false);
   kick(300)}
+function fxFoot(v){const f=$('#hfoot');if(v&&f)document.body.style.setProperty('--fh',f.offsetHeight+'px');document.body.classList.toggle('footopen',v);const b=$('#fxdown');if(b){b.setAttribute('aria-expanded',v);b.setAttribute('aria-label',v?'Masquer le pied de page':'Afficher le pied de page')}}
+$('#fxdown').onclick=()=>fxFoot(!document.body.classList.contains('footopen'));
+$('#home').addEventListener('mousemove',e=>{if(document.body.classList.contains('fxlock'))document.body.classList.toggle('nearbot',e.clientY>innerHeight*0.8)},{passive:true});
 $('#home').addEventListener('scroll',()=>{if(location.hash!=='#accueil')return;if(!HFX.on&&$('#home').scrollTop>4)homeFxStart();homeFxUpd()},{passive:true});
 // ================= ROUTAGE =================
 function route(){
