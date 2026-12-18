@@ -771,6 +771,7 @@ body.cine #zLay{opacity:0;pointer-events:none}
 #bootfail p{margin:0 0 10px}
 #bootfail button{background:#e8590c;color:#fff;border:0;border-radius:4px;padding:10px 18px;font:700 15px Barlow,system-ui,sans-serif;cursor:pointer;margin-right:10px}
 #bootfail small{display:block;margin-top:8px;color:#cfdcd6}
+#bootfail code{display:block;margin-top:8px;font:12px/1.35 ui-monospace,monospace;color:#ffd1b8;word-break:break-word}
 </style>
 </head>
 <body>
@@ -877,9 +878,10 @@ body.cine #zLay{opacity:0;pointer-events:none}
 <script src="vendor/three/lines/LineSegments2.js"></script>
 <script src="vendor/three/lines/Line2.js"></script>
 <script>/* filet de sécurité : si le programme du site ne démarre pas (bibliothèque bloquée, 3D impossible…), on le dit au lieu d'afficher une page figée */
-window.__ok=0;addEventListener('load',function(){setTimeout(function(){if(window.__ok||document.getElementById('bootfail'))return;var en=false;try{en=JSON.parse(localStorage.getItem('lang')||'""')==='en'}catch(e){}
-var d=document.createElement('div');d.id='bootfail';d.setAttribute('role','alert');d.innerHTML=en?'<p><b>The site could not start.</b> Part of the program did not load (slow or blocked connection), or this browser cannot display 3D.</p><button type="button">Reload</button><small>If it keeps happening, open the site in Safari or Chrome.</small>':'<p><b>Le site n\u2019a pas pu démarrer.</b> Une partie du programme ne s\u2019est pas chargée (connexion lente ou bloquée), ou ce navigateur ne peut pas afficher la 3D.</p><button type="button">Recharger</button><small>Si ça recommence, ouvrez le site dans Safari ou Chrome.</small>';
-d.querySelector('button').onclick=function(){location.reload()};document.body.appendChild(d)},10000)});</script>
+window.__ok=0;window.__errs=[];addEventListener('error',function(e){if(e&&e.target&&e.target!==window&&e.target.src){__errs.push('non chargé : '+String(e.target.src).split('/').slice(-2).join('/'))}else if(e&&e.message){__errs.push(e.message+' (l. '+e.lineno+')')}},true);
+addEventListener('load',function(){setTimeout(function(){if(window.__ok||document.getElementById('bootfail'))return;var en=false;try{en=JSON.parse(localStorage.getItem('lang')||'""')==='en'}catch(e){}
+var d=document.createElement('div');d.id='bootfail';d.setAttribute('role','alert');d.innerHTML=en?'<p><b>The site could not start.</b> Part of the program did not load (slow or blocked connection), or this browser cannot display 3D.</p><button type="button">Reload</button><small>If it keeps happening, try another browser or turn off content blockers for this site.</small>':'<p><b>Le site n\u2019a pas pu démarrer.</b> Une partie du programme ne s\u2019est pas chargée (connexion lente ou bloquée), ou ce navigateur ne peut pas afficher la 3D.</p><button type="button">Recharger</button><small>Si ça recommence, essayez un autre navigateur ou désactivez les bloqueurs de contenu pour ce site.</small>';
+d.querySelector('button').onclick=function(){location.reload()};if(window.__errs.length){var x=document.createElement('code');x.textContent=window.__errs.slice(0,3).join(' · ')+' · 3D : '+(typeof THREE);d.appendChild(x)}document.body.appendChild(d)},10000)});</script>
 <script>
 {
 // ===== THÈME : une seule couleur d'accent, tout le reste en gris =====
