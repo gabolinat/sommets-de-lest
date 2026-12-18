@@ -1174,7 +1174,7 @@ function tileMesh(z,x,y,b){const N=NN,n=2**z,V=N*N+4*N,pos=new Float32Array(V*3)
   const drop=E/n*0.04;
   [[0,1],[(N-1)*N,1],[0,N],[N-1,N]].forEach(([s0,st],e)=>{for(let t=0;t<N;t++){const a=s0+t*st,k=N*N+e*N+t;pos[k*3]=pos[a*3];pos[k*3+1]=pos[a*3+1]-drop;pos[k*3+2]=pos[a*3+2];uv[k*2]=uv[a*2];uv[k*2+1]=uv[a*2+1];el[k]=el[a];wat[k]=wat[a]}});
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('elev',new THREE.BufferAttribute(el,1));g.setAttribute('wat',new THREE.BufferAttribute(wat,1));g.setAttribute('uv',new THREE.BufferAttribute(uv,2));g.setIndex(IDX||(IDX=tileIndex()));
-  const m=new THREE.Mesh(g,TMAT);m.frustumCulled=false;m.userData.zxy=[z,x,y];return m}
+  const m=new THREE.Mesh(g,TMAT);m.frustumCulled=false;m.matrixAutoUpdate=false;m.userData.zxy=[z,x,y];return m}   // tuile immobile : pas de recalcul de matrice à chaque image
 // --- satellite sur toute la carte : Sentinel-2 cloudless (EOX, CC BY 4.0), une image 512 px par tuile ---
 const SATURL=(z,x,y)=>`https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/${z}/${y}/${x}.jpg`;
 // cache des images satellite par tuile (indépendant des maillages) ; une tuile pas encore chargée
