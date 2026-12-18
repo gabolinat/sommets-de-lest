@@ -2890,7 +2890,7 @@ function fxRegionsPlace(){const R=HFX.regs;if(!R)return;const box=$('#fxregions'
     if(o.rings){let d='';for(const r of o.rings){d+='M';for(let i=0;i<r.length;i++){fxv.copy(r[i]).applyMatrix4(world.matrixWorld).project(cam);d+=(i?'L':'')+((fxv.x+1)/2*w).toFixed(1)+' '+((1-fxv.y)/2*h).toFixed(1)}d+='Z'}o.path.setAttribute('d',d);o.path.classList.add('real')}
     else{const hl=fxHull(sp);o.path.setAttribute('d',hl.length===1?`M${hl[0][0]} ${hl[0][1]}h0.1`:'M'+hl.map(q=>q[0].toFixed(0)+' '+q[1].toFixed(0)).join('L')+(hl.length>2?'Z':''))}
     fxv.copy(o.p).applyMatrix4(world.matrixWorld).project(cam);const bw=o.w||(o.w=o.b.offsetWidth),bh=o.h||(o.h=o.b.offsetHeight);
-    let x=(fxv.x+1)/2*w-bw/2,y=(1-fxv.y)/2*h-bh/2;if(fxv.z>1)y=h;x=Math.max(8,Math.min(w-bw-8,x));y=Math.max(HFX.top||8,Math.min(h-bh-(HFX.bot||8),y));P.push({o,x,y,bw,bh})}
+    let x=(fxv.x+1)/2*w-bw/2,y=(1-fxv.y)/2*h-bh/2;if(fxv.z>1)y=h;const offs=HFX.user&&(fxv.z>1||x<-bw*0.3||x>w-bw*0.7||y<-bh||y>h);if(o.b.style.visibility!==(offs?'hidden':''))o.b.style.visibility=offs?'hidden':'';x=Math.max(8,Math.min(w-bw-8,x));y=Math.max(HFX.top||8,Math.min(h-bh-(HFX.bot||8),y));P.push({o,x,y,bw,bh})}
   P.sort((a,b)=>a.y-b.y);for(let i=0;i<P.length;i++)for(let j=0;j<i;j++){const a=P[j],b=P[i];if(b.x<a.x+a.bw+6&&a.x<b.x+b.bw+6&&b.y<a.y+a.bh+4)b.y=a.y+a.bh+4}
   for(const q of P)q.o.b.style.transform=`translate(${q.x.toFixed(0)}px,${Math.min(h-q.bh-(HFX.bot||8),q.y).toFixed(0)}px)`}
 function fxLoadRegions(){if(HFX.rd||HFX.rdp)return;HFX.rdp=fetch('data/regions.json').then(r=>r.ok?r.json():null).then(d=>{if(!d)return;HFX.rd=d;if(HFX.regs){HFX.regs=null;const fr=$('#fxregions');if(fr)fr.innerHTML='';if(HFX.on&&HFX.z>0){fxRegions();kick(400)}}}).catch(()=>{HFX.rdp=null})}
