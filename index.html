@@ -882,7 +882,7 @@ body.cine #zLay{opacity:0;pointer-events:none}
 <script src="vendor/three/lines/Line2.js"></script>
 <script>/* filet de sécurité : si le programme du site ne démarre pas (bibliothèque bloquée, 3D impossible…), on le dit au lieu d'afficher une page figée */
 window.__ok=0;window.__errs=[];addEventListener('error',function(e){if(e&&e.target&&e.target!==window&&e.target.src){__errs.push('non chargé : '+String(e.target.src).split('/').slice(-2).join('/'))}else if(e&&e.message){__errs.push(e.message+' (l. '+e.lineno+')')}},true);
-addEventListener('load',function(){setTimeout(function(){if(window.__ok||document.getElementById('bootfail'))return;var en=false;try{en=JSON.parse(localStorage.getItem('lang')||'""')==='en'}catch(e){}
+addEventListener('load',function(){setTimeout(function(){if(window.__ok||document.getElementById('bootfail'))return;var en=false;try{var lv=JSON.parse(localStorage.getItem('lang')||'""');en=lv==='en'||(lv!=='fr'&&!/^fr/i.test(navigator.language||'fr'))}catch(e){}
 var d=document.createElement('div');d.id='bootfail';d.setAttribute('role','alert');d.innerHTML=en?'<p><b>The site could not start.</b> Part of the program did not load (slow or blocked connection), or this browser cannot display 3D.</p><button type="button">Reload</button><small>If it keeps happening, try another browser or turn off content blockers for this site.</small>':'<p><b>Le site n\u2019a pas pu démarrer.</b> Une partie du programme ne s\u2019est pas chargée (connexion lente ou bloquée), ou ce navigateur ne peut pas afficher la 3D.</p><button type="button">Recharger</button><small>Si ça recommence, essayez un autre navigateur ou désactivez les bloqueurs de contenu pour ce site.</small>';
 d.querySelector('button').onclick=function(){location.reload()};if(window.__errs.length){var x=document.createElement('code');x.textContent=window.__errs.slice(0,3).join(' · ')+' · 3D : '+(typeof THREE);d.appendChild(x)}document.body.appendChild(d)},10000)});</script>
 <script>
@@ -1081,14 +1081,16 @@ const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.par
 // ================= LANGUE : français / English =================
 const LANG=(()=>{const v=LS.get('lang',null);if(v==='fr'||v==='en')return v;return /^fr/i.test(navigator.language||'fr')?'fr':'en'})();
 document.documentElement.lang=LANG==='en'?'en':'fr';
-const I18N={ui:{},names:{},ready:null,on:false};
+const I18N={ui:{},names:{},re:[],ready:null,on:false};
 const NUMRE=/[+−-]?\d+(?:[\u00a0\u202f ]\d{3})*(?:[.,]\d+)?/g;
 const TYPEW={sportive:'sport',sportives:'sport',trad:'trad',moulinette:'top rope',bloc:'boulder',blocs:'boulders',glace:'ice',mixte:'mixed',alpine:'alpine',alpines:'alpine',artificielle:'aid',artificielles:'aid',rocher:'rock'};
 const LVLW={'débutant':'beginner','intermédiaire':'intermediate','avancé':'advanced','expert':'expert'};
 const PREF=[[/^Camping : /,'Campground: '],[/^Stationnement : /,'Parking: '],[/^Chute : /,'Waterfall: '],[/^Belvédère : /,'Lookout: '],[/^Refuge : /,'Hut: '],[/^Abri : /,'Shelter: ']];
+const enNum=x=>x.replace(/,(\d+)$/,'.$1').replace(/(\d)[\u00a0\u202f ](?=\d{3})/g,'$1,');   // 4,2 → 4.2 · 1 234 → 1,234
 function trCore(s){const D=I18N.ui;if(!s)return null;if(D[s]!=null)return D[s];if(I18N.names[s])return I18N.names[s];
-  const nums=s.match(NUMRE);if(nums){const k=s.replace(NUMRE,'#');if(D[k]!=null){let i=0;return D[k].replace(/#/g,()=>nums[i++]??'')}}
+  const nums=s.match(NUMRE);if(nums){const k=s.replace(NUMRE,'#');if(D[k]!=null){let i=0;return D[k].replace(/#/g,()=>enNum(nums[i++]??''))}}
   let m;
+  for(const [re,rep] of I18N.re)if(m=s.match(re))return rep.replace(/\$(\d)/g,(x,i)=>T(m[i]||''));   // motifs « re » de en.json : les morceaux variables sont traduits à leur tour
   for(const [re,rep] of PREF)if(re.test(s))return s.replace(re,rep);
   if(m=s.match(/^Boucle par (.+) et (.+)$/))return `Loop via ${m[1]} and ${m[2]}`;
   if(s==='Boucle sans nom')return 'Unnamed loop';
@@ -1102,9 +1104,10 @@ function trCore(s){const D=I18N.ui;if(!s)return null;if(D[s]!=null)return D[s];i
 function T(s){if(!I18N.on||s==null)return s;const str=String(s),mm=str.match(/^([\s·:]*)([\s\S]*?)([\s·:]*)$/);let lead=mm[1],trail=mm[3],core=mm[2];if(!core)return str;
   {const t0=str.trim(),f=trCore(t0);if(f!=null)return str.match(/^\s*/)[0]+f+str.match(/\s*$/)[0]}
   let r=trCore(core);
-  if(r==null&&core.includes(' · ')){let hit=false;r=core.split(' · ').map(p=>{const x=trCore(p.trim());if(x!=null){hit=true;return x}return p}).join(' · ');if(!hit)r=null}
-  if(r==null&&/ : /.test(core)){const i=core.indexOf(' : '),a=trCore(core.slice(0,i).trim()),b=trCore(core.slice(i+3).trim());if(a!=null||b!=null)r=(a??core.slice(0,i))+': '+(b??core.slice(i+3))}
-  return r==null?str:lead+r+trail}
+  const col=c=>{if(!/ : /.test(c))return null;const i=c.indexOf(' : '),a=trCore(c.slice(0,i).trim()),b=trCore(c.slice(i+3).trim());return a!=null||b!=null?(a??c.slice(0,i))+': '+(b??c.slice(i+3)):null};
+  if(r==null&&core.includes(' · ')){let hit=false;r=core.split(' · ').map(p=>{const x=trCore(p.trim())??col(p);if(x!=null){hit=true;return x}return p}).join(' · ');if(!hit)r=null}
+  if(r==null)r=col(core);
+  return r==null?str:lead+r+trail.replace(/^ +:/,':')}
 const TRD=new WeakMap();
 function trText(n){const v=n.nodeValue;if(TRD.get(n)===v)return;const p=n.parentElement;if(!p||p.closest('script,style,textarea,[data-notr]'))return;const r=T(v);if(r!==v){n.nodeValue=r}TRD.set(n,n.nodeValue)}
 function trEl(el){for(const a of ['title','aria-label','placeholder','alt']){const v=el.getAttribute&&el.getAttribute(a);if(v){const k='_t'+a;if(el[k]===v)continue;const r=T(v);if(r!==v)el.setAttribute(a,r);el[k]=el.getAttribute(a)}}}
@@ -1116,7 +1119,7 @@ function applyDataEN(J){const d=J.data||{};
   if(d.ct)for(const [k,v] of Object.entries(d.ct))CT[k]=v;
   if(d.ice)for(const [k,v] of Object.entries(d.ice))ICECLS[k][0]=v;
   for(const m of M)if(m.t){const r=T(m.t);if(r!==m.t)m.t=r}}
-I18N.ready=LANG==='en'?fetch('i18n/en.json').then(r=>r.json()).then(J=>{I18N.ui=J.ui||{};I18N.on=true;I18N.J=J}).catch(()=>{}):Promise.resolve();
+I18N.ready=LANG==='en'?fetch('i18n/en.json').then(r=>r.json()).then(J=>{I18N.ui=J.ui||{};I18N.re=(J.re||[]).map(([a,b])=>[new RegExp('^'+a+'$'),b]);I18N.on=true;I18N.J=J}).catch(()=>{}):Promise.resolve();
 function startI18n(){if(!I18N.on)return;applyDataEN(I18N.J);document.title=T(document.title);
   trTree(document.body);new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')trText(m.target);else if(m.type==='attributes')trEl(m.target);else m.addedNodes.forEach(trTree)}}).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['title','aria-label','placeholder','alt']});
   const A=window.alert.bind(window),C=window.confirm.bind(window),P=window.prompt.bind(window);window.alert=m=>A(T(m));window.confirm=m=>C(T(m));window.prompt=(m,d)=>P(T(m),d)}
@@ -1768,7 +1771,7 @@ renderer.domElement.addEventListener('pointerdown',()=>stopFly());
 function gpx(it,ar){const t=it.d,c=Math.cos(curD.lat*D2R);let pts=it.main||[];if(pts.length<2)return;if(ar)pts=pts.concat(pts.slice(0,-1).reverse());
   let o='';for(const v of pts){const la=curD.lat-v.z/S/111320,lo=curD.lon+v.x/S/(111320*c),e=Math.round(curSM.at(v.x,v.z));o+=`<trkpt lat="${la.toFixed(6)}" lon="${lo.toFixed(6)}"><ele>${e}</ele></trkpt>\n`}
   const nm=`${t.n} – ${ar?'aller-retour':'montée'}`;
-  const x=`<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Sommets de l'Est" xmlns="http://www.topografix.com/GPX/1/1"><metadata><name>${esc(nm)}</name><desc>${esc(cur.n)} · tracé © contributeurs OpenStreetMap (ODbL), altitudes du modèle de terrain</desc></metadata><trk><name>${esc(nm)}</name><type>hiking</type><trkseg>\n${o}</trkseg></trk></gpx>`;
+  const x=`<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Sommets de l'Est" xmlns="http://www.topografix.com/GPX/1/1"><metadata><name>${esc(nm)}</name><desc>${esc(cur.n)} · ${esc(T('tracé © contributeurs OpenStreetMap (ODbL), altitudes du modèle de terrain'))}</desc></metadata><trk><name>${esc(nm)}</name><type>hiking</type><trkseg>\n${o}</trkseg></trk></gpx>`;
   saveFile(norm(t.n).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,50)+(ar?'-aller-retour':'-montee')+'.gpx',x,true)}
 function markDone(){document.querySelectorAll('#tl .rt').forEach(b=>{const k=+b.dataset.k,ok=b.querySelector('.ok');if(ok)ok.textContent=CK.t[cur.id+'/'+k]?'✓ ':CK.tw[cur.id+'/'+k]?'★ ':''})}
 
@@ -2058,7 +2061,7 @@ function findLoops(){if(LOOPS[cur.id])return LOOPS[cur.id];if(!G||G.id!==cur.id)
     const upL=Dt.dist[t];if(sh/tot>0.3||tot>upL*2.4)continue;
     const r=routeOf([up,dn]);if(r.km<1.5||r.km>32)continue;if(out.some(o=>Math.abs(o.r.km-r.km)<r.km*0.04&&Math.abs(o.r.up-r.up)<40))continue;out.push({segs:[up,dn],wps:[t,S0,t],r})}
   out.sort((a,b)=>a.r.km-b.r.km);return LOOPS[cur.id]=out.slice(0,6)}
-function loopName(r){const n=r.names.slice(0,2);return n.length?'Boucle par '+n.join(' et '):'Boucle sans nom'}
+function loopName(r){const n=r.names.slice(0,2);return n.length?(I18N.on?'Loop via '+n.join(' and '):'Boucle par '+n.join(' et ')):'Boucle sans nom'}   // en anglais directement : un nom de sentier peut contenir « et »
 function renderLoops(){const box=$('#loops');if(!box||!cur)return;let L;try{L=findLoops()}catch(e){console.error(e);L=[]}
   box.innerHTML=`<h2 class="s">Boucles suggérées${L.length?' · '+L.length:''}</h2>`+(L.length?L.map((o,i)=>{const r=o.r;return `<button class="rt" data-loop="${i}"><i style="background:${PAL.ink}">${i+1}</i><span class="t">${esc(loopName(r))}</span><span class="g">${r.km.toLocaleString('fr-CA')} km · +${fmt(r.up)} m · ${hm(TT(r.km,r.up,r.dn))} · départ à ${fmt(G.el[o.wps[0]]|0)} m</span></button>`}).join('')
    +`<p class="note" style="margin-top:6px">Calculées automatiquement sur le réseau de sentiers OpenStreetMap : montée et descente par des chemins différents. Vérifiez qu'ils sont ouverts.</p>`:`<p class="sub">Aucune boucle évidente jusqu'au sommet. Essayez « Tracer un itinéraire ».</p>`);
